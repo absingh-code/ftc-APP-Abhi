@@ -2,8 +2,8 @@ import Foundation
 import FirebaseFirestore
 import FirebaseAuth
 
-/// Deletes every document in the app's synced Firestore collections.
-/// Requires the user to be signed in and rules that allow write/delete for signed-in users.
+/// Deletes every document in the app's synced Firestore collections
+/// (except users/teamMembers — rules disallow client deletes there).
 @MainActor
 enum CloudWipeService {
 
@@ -21,12 +21,9 @@ enum CloudWipeService {
         "sponsors",
         "expenses",
         "chat",
-        "users",
-        "teamMembers",
         "seasonEvents"
     ]
 
-    /// Returns true if wipe finished (or nothing to do). Throws on hard failures.
     static func wipeAllTeamCollections() async throws {
         guard Auth.auth().currentUser != nil else {
             throw NSError(
@@ -44,7 +41,6 @@ enum CloudWipeService {
     }
 
     private static func deleteAllDocuments(in collection: CollectionReference) async throws {
-        // Page through all docs (Firestore batch limit 500).
         while true {
             let snapshot = try await collection.limit(to: 400).getDocuments()
             if snapshot.documents.isEmpty { return }
