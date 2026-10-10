@@ -24,7 +24,7 @@ service cloud.firestore {
       allow create, update: if activeTeamMember()
         && request.resource.data.authUID == request.auth.uid
         && request.resource.data.keys().hasOnly([
-          'email', 'name', 'roleRaw', 'avatarColorRaw', 'joinedAt', 'authUID'
+          'email', 'name', 'roleRaw', 'avatarColorRaw', 'joinedAt', 'authUID', 'passwordHash'
         ]);
       allow delete: if false;
     }
