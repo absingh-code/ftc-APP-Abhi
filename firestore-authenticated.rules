@@ -7,15 +7,12 @@ service cloud.firestore {
     }
 
     // teamMembers collection is optional / unused for access control now.
-    // Keep read of own doc so old clients don't hard-fail; no client writes.
     match /teamMembers/{uid} {
       allow get: if signedIn() && request.auth.uid == uid;
       allow list, create, update, delete: if false;
     }
 
     match /users/{profileId} {
-      // Legacy profiles with a non-empty hash are hidden until the user signs in
-      // through Firebase Auth, which overwrites the legacy field with an empty string.
       allow read: if signedIn() && resource.data.passwordHash.size() == 0;
       allow create, update: if signedIn()
         && request.resource.data.authUID == request.auth.uid
@@ -39,5 +36,8 @@ service cloud.firestore {
     match /sponsors/{id} { allow read, write: if signedIn(); }
     match /expenses/{id} { allow read, write: if signedIn(); }
     match /chat/{id} { allow read, write: if signedIn(); }
+
+    // Shared team season schedule (practice + league meets + tournament)
+    match /seasonEvents/{id} { allow read, write: if signedIn(); }
   }
 }
