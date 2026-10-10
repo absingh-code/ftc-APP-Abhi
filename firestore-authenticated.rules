@@ -1,0 +1,42 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null;
+    }
+    function activeTeamMember() {
+      return signedIn()
+        && exists(/databases/$(database)/documents/teamMembers/$(request.auth.uid))
+        && get(/databases/$(database)/documents/teamMembers/$(request.auth.uid)).data.active == true;
+    }
+    match /teamMembers/{uid} {
+      allow get: if signedIn() && request.auth.uid == uid;
+      allow list, create, update, delete: if false;
+    }
+    match /users/{profileId} {
+      // Legacy profiles with a non-empty hash are hidden until the user signs in
+      // through Firebase Auth, which overwrites the legacy field with an empty string.
+      allow read: if activeTeamMember() && resource.data.passwordHash.size() == 0;
+      allow create, update: if activeTeamMember()
+        && request.resource.data.authUID == request.auth.uid
+        && request.resource.data.passwordHash.size() == 0
+        && request.resource.data.keys().hasOnly([
+          'email', 'name', 'roleRaw', 'avatarColorRaw', 'joinedAt', 'authUID', 'passwordHash'
+        ]);
+      allow delete: if false;
+    }
+    match /tasks/{id} { allow read, write: if activeTeamMember(); }
+    match /activity/{id} { allow read, write: if activeTeamMember(); }
+    match /notebook/{id} { allow read, write: if activeTeamMember(); }
+    match /ideas/{id} { allow read, write: if activeTeamMember(); }
+    match /testRuns/{id} { allow read, write: if activeTeamMember(); }
+    match /batteries/{id} { allow read, write: if activeTeamMember(); }
+    match /checklists/{id} { allow read, write: if activeTeamMember(); }
+    match /inventory/{id} { allow read, write: if activeTeamMember(); }
+    match /scoutingReports/{id} { allow read, write: if activeTeamMember(); }
+    match /teamSettings/{id} { allow read, write: if activeTeamMember(); }
+    match /sponsors/{id} { allow read, write: if activeTeamMember(); }
+    match /expenses/{id} { allow read, write: if activeTeamMember(); }
+    match /chat/{id} { allow read, write: if activeTeamMember(); }
+  }
+}
