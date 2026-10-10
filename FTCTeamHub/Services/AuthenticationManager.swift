@@ -2,6 +2,7 @@ import Foundation
 import SwiftData
 import CryptoKit
 import Observation
+import FirebaseCore
 import FirebaseAuth
 import FirebaseFirestore
 import GoogleSignIn
@@ -60,6 +61,11 @@ final class AuthenticationManager {
         errorMessage = nil
         pendingApprovalUID = nil
         do {
+            // Prefer CLIENT_ID from GoogleService-Info.plist (via FirebaseApp options)
+            // so Info.plist / project.yml can never drift from the Firebase project.
+            if let clientID = FirebaseApp.app()?.options.clientID, !clientID.isEmpty {
+                GIDSignIn.sharedInstance.configuration = GIDConfiguration(clientID: clientID)
+            }
             let result = try await GIDSignIn.sharedInstance.signIn(withPresenting: viewController)
             guard let token = result.user.idToken?.tokenString else {
                 errorMessage = "Google sign-in did not return an ID token. Try again."
@@ -68,7 +74,9 @@ final class AuthenticationManager {
             let credential = GoogleAuthProvider.credential(withIDToken: token, accessToken: result.user.accessToken.tokenString)
             let authResult = try await Auth.auth().signIn(with: credential)
             _ = await finishSignIn(authResult.user, preferredName: result.user.profile?.name ?? authResult.user.displayName, role: .builder, avatarColor: .blue)
-        } catch { errorMessage = Self.message(for: error) }
+        } catch {
+            errorMessage = Self.message(for: error)
+        }
     }
 
     @discardableResult
@@ -137,14 +145,26 @@ final class AuthenticationManager {
     }
 
     private static func message(for error: Error) -> String {
-        switch AuthErrorCode(rawValue: (error as NSError).code) {
+        let ns = error as NSError
+        // Google Sign-In cancellation
+        if ns.domain == "com.google.GIDSignIn", ns.code == -5 {
+            return "Google sign-in was cancelled."
+        }
+        switch AuthErrorCode(rawValue: ns.code) {
         case .emailAlreadyInUse: return "An account with this email already exists. Sign in instead."
         case .invalidEmail: return "That email address doesn't look valid."
         case .weakPassword: return "Choose a stronger password with at least 6 characters."
         case .wrongPassword, .invalidCredential, .userNotFound: return "The email or password is incorrect."
         case .networkError: return "Network error. Check your connection and try again."
         case .tooManyRequests: return "Too many attempts. Wait before trying again."
-        default: return error.localizedDescription
+        case .accountExistsWithDifferentCredential:
+            return "An account already exists with this email using a different sign-in method."
+        default:
+            let desc = error.localizedDescription
+            if desc.lowercased().contains("client id") || desc.lowercased().contains("client_id") {
+                return "Google Sign-In is misconfigured (client ID mismatch). Reinstall the latest build."
+            }
+            return desc
         }
     }
 }
