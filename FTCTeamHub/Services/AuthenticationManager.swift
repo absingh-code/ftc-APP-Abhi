@@ -1,105 +1,150 @@
-//
-//  AuthenticationManager.swift
-//  FTCTeamHub
-//
-//  NEW: now takes an optional `syncService` so sign-up pushes the new
-//  user's profile to Firestore immediately — this is what makes a
-//  teammate's account visible in the Roster tab on OTHER devices, and
-//  lets them sign in from any device once their profile has synced down.
-//
-
 import Foundation
 import SwiftData
 import CryptoKit
 import Observation
+import FirebaseAuth
+import FirebaseFirestore
+import GoogleSignIn
+import UIKit
 
 @MainActor
 @Observable
 final class AuthenticationManager {
-
     private(set) var currentUser: AppUser?
     var errorMessage: String?
+    private(set) var pendingApprovalUID: String?
 
     private let modelContext: ModelContext
     private let syncService: FirebaseSyncService?
-    private let sessionKey = "com.ftcteamhub.session.userID"
 
     init(modelContext: ModelContext, syncService: FirebaseSyncService? = nil) {
         self.modelContext = modelContext
         self.syncService = syncService
-        restoreSession()
     }
 
-    func restoreSession() {
-        guard let idString = KeychainService.read(sessionKey),
-              let uuid = UUID(uuidString: idString) else { return }
-
-        let descriptor = FetchDescriptor<AppUser>(predicate: #Predicate { $0.id == uuid })
-        if let user = try? modelContext.fetch(descriptor).first {
-            currentUser = user
-        }
+    func restoreSession() async {
+        guard let user = Auth.auth().currentUser else { return }
+        _ = await finishSignIn(user, preferredName: user.displayName, role: .builder, avatarColor: .blue)
     }
 
-    func signUp(name: String, email: String, password: String, role: TeamRole, avatarColor: AvatarColor) {
+    func signUp(name: String, email: String, password: String, role: TeamRole, avatarColor: AvatarColor) async {
         errorMessage = nil
-
-        let trimmedName = name.trimmingCharacters(in: .whitespaces)
-        let normalizedEmail = email.trimmingCharacters(in: .whitespaces).lowercased()
-
-        guard !trimmedName.isEmpty, !normalizedEmail.isEmpty, password.count >= 4 else {
-            errorMessage = "Enter your name, email, and a password of at least 4 characters."
+        pendingApprovalUID = nil
+        let cleanName = name.trimmingCharacters(in: .whitespacesAndNewlines)
+        let cleanEmail = email.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+        guard !cleanName.isEmpty, cleanEmail.contains("@"), password.count >= 6 else {
+            errorMessage = "Enter your name, a valid email, and a password of at least 6 characters."
             return
         }
-
-        let descriptor = FetchDescriptor<AppUser>(predicate: #Predicate { $0.email == normalizedEmail })
-        if let existing = try? modelContext.fetch(descriptor), !existing.isEmpty {
-            errorMessage = "An account with that email already exists. Try signing in instead."
-            return
-        }
-
-        let user = AppUser(email: normalizedEmail, name: trimmedName, role: role, avatarColor: avatarColor,
-                            passwordHash: Self.hash(password), isLogged: true)
-        modelContext.insert(user)
-        try? modelContext.save()
-
-        // Push to Firestore so other devices see this team member and can
-        // sign in as them once it syncs down.
-        syncService?.pushUser(user)
-
-        KeychainService.save(sessionKey, value: user.id.uuidString)
-        currentUser = user
+        do {
+            let result = try await Auth.auth().createUser(withEmail: cleanEmail, password: password)
+            _ = await finishSignIn(result.user, preferredName: cleanName, role: role, avatarColor: avatarColor)
+        } catch { errorMessage = Self.message(for: error) }
     }
 
-    func signIn(email: String, password: String) {
+    func signIn(email: String, password: String) async {
         errorMessage = nil
-        let normalizedEmail = email.trimmingCharacters(in: .whitespaces).lowercased()
-
-        let descriptor = FetchDescriptor<AppUser>(predicate: #Predicate { $0.email == normalizedEmail })
-        guard let user = try? modelContext.fetch(descriptor).first else {
-            errorMessage = "No account found with that email on this device yet. If you signed up on another device, make sure both phones have been online recently so it can sync — then try again in a few seconds."
+        pendingApprovalUID = nil
+        let cleanEmail = email.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+        guard cleanEmail.contains("@"), !password.isEmpty else {
+            errorMessage = "Enter your email and password."
             return
         }
+        do {
+            let result = try await Auth.auth().signIn(withEmail: cleanEmail, password: password)
+            _ = await finishSignIn(result.user, preferredName: result.user.displayName, role: .builder, avatarColor: .blue)
+        } catch { errorMessage = Self.message(for: error) }
+    }
 
-        guard user.passwordHash == Self.hash(password) else {
-            errorMessage = "Incorrect password."
-            return
+    func signInWithGoogle(presenting viewController: UIViewController) async {
+        errorMessage = nil
+        pendingApprovalUID = nil
+        do {
+            let result = try await GIDSignIn.sharedInstance.signIn(withPresenting: viewController)
+            guard let token = result.user.idToken?.tokenString else {
+                errorMessage = "Google sign-in did not return an ID token. Try again."
+                return
+            }
+            let credential = GoogleAuthProvider.credential(withIDToken: token, accessToken: result.user.accessToken.tokenString)
+            let authResult = try await Auth.auth().signIn(with: credential)
+            _ = await finishSignIn(authResult.user, preferredName: result.user.profile?.name ?? authResult.user.displayName, role: .builder, avatarColor: .blue)
+        } catch { errorMessage = Self.message(for: error) }
+    }
+
+    @discardableResult
+    private func finishSignIn(_ firebaseUser: User, preferredName: String?, role: TeamRole, avatarColor: AvatarColor) async -> Bool {
+        do {
+            let doc = try await Firestore.firestore().collection("teamMembers").document(firebaseUser.uid).getDocument()
+            guard doc.data()?["active"] as? Bool == true else {
+                pendingApprovalUID = firebaseUser.uid
+                try? Auth.auth().signOut()
+                currentUser = nil
+                errorMessage = "This account isn't approved yet. Ask your team admin to add your Firebase UID to teamMembers and set active to true."
+                return false
+            }
+        } catch {
+            try? Auth.auth().signOut()
+            currentUser = nil
+            errorMessage = "Couldn't verify team access. Check your connection and Firestore rules."
+            return false
         }
 
+        let email = (firebaseUser.email ?? "").trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+        guard email.contains("@") else {
+            try? Auth.auth().signOut()
+            errorMessage = "Your account did not provide a valid email address."
+            return false
+        }
+
+        let id = Self.stableID(email)
+        let descriptor = FetchDescriptor<AppUser>(predicate: #Predicate { $0.email == email })
+        let existing = (try? modelContext.fetch(descriptor))?.first
+        let chosenName = preferredName?.trimmingCharacters(in: .whitespacesAndNewlines)
+        let name = (chosenName?.isEmpty == false ? chosenName! : email.components(separatedBy: "@").first ?? "Team Member")
+        let user = existing ?? AppUser(id: id, email: email, name: name, role: role, avatarColor: avatarColor, passwordHash: "")
+        user.id = id
+        user.email = email
+        if let chosenName, !chosenName.isEmpty { user.name = chosenName }
+        user.passwordHash = ""
         user.isLogged = true
-        try? modelContext.save()
-        KeychainService.save(sessionKey, value: user.id.uuidString)
+        if existing == nil { modelContext.insert(user) }
+        do { try modelContext.save() } catch {
+            try? Auth.auth().signOut()
+            currentUser = nil
+            errorMessage = "Your profile couldn't be saved on this device."
+            return false
+        }
         currentUser = user
+        pendingApprovalUID = nil
+        syncService?.pushUser(user)
+        return true
     }
 
     func signOut() {
         currentUser?.isLogged = false
         try? modelContext.save()
-        KeychainService.delete(sessionKey)
+        try? Auth.auth().signOut()
         currentUser = nil
+        errorMessage = nil
+        pendingApprovalUID = nil
     }
 
-    private static func hash(_ text: String) -> String {
-        let digest = SHA256.hash(data: Data(text.utf8))
-        return digest.map { String(format: "%02x", $0) }.joined()
+    private static func stableID(_ email: String) -> UUID {
+        var b = Array(SHA256.hash(data: Data(email.utf8)).prefix(16))
+        b[6] = (b[6] & 0x0f) | 0x50
+        b[8] = (b[8] & 0x3f) | 0x80
+        return UUID(uuid: (b[0],b[1],b[2],b[3],b[4],b[5],b[6],b[7],b[8],b[9],b[10],b[11],b[12],b[13],b[14],b[15]))
+    }
+
+    private static func message(for error: Error) -> String {
+        switch AuthErrorCode(rawValue: (error as NSError).code) {
+        case .emailAlreadyInUse: return "An account with this email already exists. Sign in instead."
+        case .invalidEmail: return "That email address doesn't look valid."
+        case .weakPassword: return "Choose a stronger password with at least 6 characters."
+        case .wrongPassword, .invalidCredential, .userNotFound: return "The email or password is incorrect."
+        case .networkError: return "Network error. Check your connection and try again."
+        case .tooManyRequests: return "Too many attempts. Wait before trying again."
+        default: return error.localizedDescription
+        }
     }
 }
