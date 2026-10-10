@@ -55,7 +55,7 @@ final class TeamCalendarEvent {
 }
 
 enum SeasonCalendarSeeder {
-    /// Seeds the 2025–26 NJ league schedule if the calendar is empty.
+    /// Seeds the team NJ league schedule if the calendar is empty.
     @MainActor
     static func seedIfNeeded(context: ModelContext) {
         let descriptor = FetchDescriptor<TeamCalendarEvent>()
@@ -68,13 +68,14 @@ enum SeasonCalendarSeeder {
             return cal.date(from: c) ?? .now
         }
 
+        // Schedule as provided by the team (practice through league tournament).
         let events: [TeamCalendarEvent] = [
             TeamCalendarEvent(
                 title: "Practice Event",
                 venue: "Rowan University",
                 address: "Rowan University, Glassboro, NJ",
-                startDate: day(2025, 10, 10, 8, 30),
-                endDate: day(2025, 10, 10, 15, 0),
+                startDate: day(2026, 10, 10, 8, 30),
+                endDate: day(2026, 10, 10, 15, 0),
                 notes: "Practice event — does not impact league standings. Attendance is important.",
                 isChampionship: false,
                 sortOrder: 0
@@ -83,8 +84,8 @@ enum SeasonCalendarSeeder {
                 title: "1st League Meet",
                 venue: "Holmdel High School",
                 address: "36 Crawfords Corner Rd, Holmdel, NJ 07733",
-                startDate: day(2025, 10, 24, 8, 30),
-                endDate: day(2025, 10, 24, 16, 30),
+                startDate: day(2026, 10, 24, 8, 30),
+                endDate: day(2026, 10, 24, 16, 30),
                 notes: "First official league meet. Plan travel and robot transport early.",
                 sortOrder: 1
             ),
@@ -92,8 +93,8 @@ enum SeasonCalendarSeeder {
                 title: "2nd League Meet",
                 venue: "Williamstown Middle School",
                 address: "561 Clayton Rd, Williamstown, NJ",
-                startDate: day(2025, 11, 15, 8, 30),
-                endDate: day(2025, 11, 15, 16, 30),
+                startDate: day(2026, 11, 15, 8, 30),
+                endDate: day(2026, 11, 15, 16, 30),
                 notes: "Second league meet. Bring scouting notes and spare batteries.",
                 sortOrder: 2
             ),
@@ -101,8 +102,8 @@ enum SeasonCalendarSeeder {
                 title: "3rd League Meet",
                 venue: "Howell High School",
                 address: "405 Squankum Yellowbrook Rd, Farmingdale, NJ",
-                startDate: day(2026, 1, 23, 8, 30),
-                endDate: day(2026, 1, 23, 16, 30),
+                startDate: day(2027, 1, 23, 8, 30),
+                endDate: day(2027, 1, 23, 16, 30),
                 notes: "Third league meet. Final chance to tune before the tournament.",
                 sortOrder: 3
             ),
@@ -110,8 +111,8 @@ enum SeasonCalendarSeeder {
                 title: "League Tournament",
                 venue: "North Burlington County Middle School",
                 address: "160 Mansfield Rd East, Columbus, NJ 08022",
-                startDate: day(2026, 2, 27, 8, 30),
-                endDate: day(2026, 2, 27, 16, 30),
+                startDate: day(2027, 2, 27, 8, 30),
+                endDate: day(2027, 2, 27, 16, 30),
                 notes: "League Tournament 🏆 — full-day competition. Arrive early for inspection.",
                 isChampionship: true,
                 sortOrder: 4
