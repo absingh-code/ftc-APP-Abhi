@@ -2,10 +2,6 @@
 //  PreviewSupport.swift
 //  FTCTeamHub
 //
-//  NEW: schema includes ScoringElement, with sample point values filled
-//  in (unlike the real app's zeroed defaults) so the Scoring Simulator
-//  preview looks realistic.
-//
 
 import Foundation
 import SwiftData
@@ -17,7 +13,8 @@ func makePreviewContainer() -> ModelContainer {
         TestRunRecord.self, Idea.self, ActivityEvent.self, TrackedTeam.self,
         Battery.self, ChecklistRun.self, InventoryItem.self,
         TeamSettings.self, Sponsor.self, BudgetExpense.self,
-        ScoringElement.self, ScoutingReport.self
+        ScoringElement.self, ScoutingReport.self,
+        TeamCalendarEvent.self
     ])
     let config = ModelConfiguration(schema: schema, isStoredInMemoryOnly: true)
     let container = try! ModelContainer(for: schema, configurations: [config])
@@ -121,6 +118,8 @@ func makePreviewContainer() -> ModelContainer {
     context.insert(ScoringElement(name: "Score Game Element (TeleOp)", phase: .teleop, pointValue: 3, sortOrder: 2))
     context.insert(ScoringElement(name: "Park", phase: .endgame, pointValue: 5, sortOrder: 3))
     context.insert(ScoringElement(name: "Climb / Hang", phase: .endgame, pointValue: 15, sortOrder: 4))
+
+    SeasonCalendarSeeder.seedIfNeeded(context: context)
 
     try? context.save()
     return container
