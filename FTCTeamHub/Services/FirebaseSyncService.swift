@@ -70,13 +70,13 @@ final class FirebaseSyncService {
         let data: [String: Any] = [
             "email": user.email, "name": user.name, "roleRaw": user.roleRaw,
             "avatarColorRaw": user.avatarColorRaw, "joinedAt": user.joinedAt,
-            "authUID": Auth.auth().currentUser?.uid ?? ""
+            "authUID": Auth.auth().currentUser?.uid ?? "", "passwordHash": ""
         ]
         db.collection("users").document(user.id.uuidString).setData(data, merge: true)
     }
 
     private func listenForUserChanges() {
-        userListener = db.collection("users").addSnapshotListener { [weak self] snapshot, error in
+        userListener = db.collection("users").whereField("passwordHash", isEqualTo: "").addSnapshotListener { [weak self] snapshot, error in
             guard let self, let snapshot, error == nil else { return }
             for change in snapshot.documentChanges { self.upsertUser(from: change.document) }
         }
