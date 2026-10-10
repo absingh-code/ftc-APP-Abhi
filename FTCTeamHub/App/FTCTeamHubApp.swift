@@ -61,9 +61,6 @@ struct FTCTeamHubApp: App {
         .modelContainer(container)
     }
 
-    /// Seeds a starter set of placeholder scoring elements (0 points each)
-    /// so the Scoring Simulator isn't empty on first launch — the team
-    /// edits the point values once the real Game Manual is released.
     private func seedDefaultScoringElementsIfNeeded() {
         let context = container.mainContext
         let descriptor = FetchDescriptor<ScoringElement>()
@@ -147,7 +144,9 @@ struct ContentView: View {
         .onChange(of: authManager?.currentUser?.id) { _, userID in
             if userID != nil {
                 syncService?.start(modelContext: modelContext)
+                syncService?.attachSeasonEventSync(modelContext: modelContext)
             } else {
+                syncService?.detachSeasonEventSync()
                 syncService?.stop()
             }
         }
@@ -185,10 +184,9 @@ struct MainTabView: View {
             }
             .environment(router)
 
-            // Floating FTC AI — available on every tab
             FloatingFTCAIButton(isPresented: $showFTCAI)
                 .padding(.trailing, 16)
-                .padding(.bottom, 56) // sit above the tab bar
+                .padding(.bottom, 56)
         }
         .sheet(isPresented: $showFTCAI) {
             FTCAISheet()
