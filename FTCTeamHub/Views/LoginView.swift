@@ -1,6 +1,36 @@
 import SwiftUI
 import UIKit
 
+/// Simple multicolor Google "G" mark for the Sign in with Google button.
+private struct GoogleGLogo: View {
+    var size: CGFloat = 20
+
+    var body: some View {
+        // Approximate official Google colors on a white tile (common for Sign in with Google).
+        ZStack {
+            RoundedRectangle(cornerRadius: 4, style: .continuous)
+                .fill(Color.white)
+                .frame(width: size + 6, height: size + 6)
+                .shadow(color: .black.opacity(0.08), radius: 1, y: 0.5)
+            Text("G")
+                .font(.system(size: size * 0.85, weight: .bold, design: .rounded))
+                .foregroundStyle(
+                    LinearGradient(
+                        colors: [
+                            Color(red: 0.26, green: 0.52, blue: 0.96), // blue
+                            Color(red: 0.22, green: 0.73, blue: 0.33), // green
+                            Color(red: 0.98, green: 0.74, blue: 0.02), // yellow
+                            Color(red: 0.92, green: 0.26, blue: 0.21)  // red
+                        ],
+                        startPoint: .topLeading,
+                        endPoint: .bottomTrailing
+                    )
+                )
+        }
+        .accessibilityHidden(true)
+    }
+}
+
 struct LoginView: View {
     @Environment(AuthenticationManager.self) private var authManager
     enum Mode: String, CaseIterable, Identifiable {
@@ -64,16 +94,27 @@ struct LoginView: View {
                             isSubmitting = false
                         }
                     } label: {
-                        HStack(spacing: 10) {
-                            Image(systemName: "g.circle.fill").font(.title3)
-                            Text("Continue with Google").fontWeight(.semibold)
+                        HStack(spacing: 12) {
+                            GoogleGLogo(size: 18)
+                            Text("Continue with Google")
+                                .fontWeight(.semibold)
+                                .foregroundStyle(.primary)
                         }
-                        .frame(maxWidth: .infinity).frame(height: 48)
+                        .frame(maxWidth: .infinity)
+                        .frame(height: 48)
+                        .background(
+                            RoundedRectangle(cornerRadius: 10, style: .continuous)
+                                .fill(Color(.systemBackground))
+                                .overlay(
+                                    RoundedRectangle(cornerRadius: 10, style: .continuous)
+                                        .strokeBorder(Color(.separator), lineWidth: 1)
+                                )
+                        )
                     }
-                    .buttonStyle(.bordered)
-                    .controlSize(.large)
+                    .buttonStyle(.plain)
                     .padding(.horizontal)
                     .disabled(isSubmitting)
+                    .accessibilityLabel("Continue with Google")
 
                     Spacer(minLength: 24)
                 }

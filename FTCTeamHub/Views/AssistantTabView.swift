@@ -20,11 +20,26 @@ struct AssistantTabView: View {
         NavigationStack {
             VStack(spacing: 0) {
                 if gemini.apiKey.isEmpty {
-                    ContentUnavailableView(
-                        "API key needed",
-                        systemImage: "key",
-                        description: Text("Add a Gemini API key to use the rulebook assistant.")
-                    )
+                    ContentUnavailableView {
+                        Label {
+                            Text("API key needed")
+                        } icon: {
+                            Image(systemName: "sparkles")
+                                .foregroundStyle(
+                                    LinearGradient(
+                                        colors: [
+                                            Color(red: 0.42, green: 0.45, blue: 0.98),
+                                            Color(red: 0.72, green: 0.35, blue: 0.95),
+                                            Color(red: 0.95, green: 0.45, blue: 0.55)
+                                        ],
+                                        startPoint: .topLeading,
+                                        endPoint: .bottomTrailing
+                                    )
+                                )
+                        }
+                    } description: {
+                        Text("Add a Gemini API key to use the rulebook assistant.")
+                    }
                     Button("Add API key") {
                         showKeySheet = true
                     }
@@ -44,10 +59,23 @@ struct AssistantTabView: View {
                         ScrollView {
                             LazyVStack(alignment: .leading, spacing: 12) {
                                 if history.isEmpty {
-                                    Text("Ask a question about the game manual or strategy.")
-                                        .font(.subheadline)
-                                        .foregroundStyle(.secondary)
-                                        .padding(.vertical, 8)
+                                    HStack(spacing: 8) {
+                                        Image(systemName: "sparkles")
+                                            .foregroundStyle(
+                                                LinearGradient(
+                                                    colors: [
+                                                        Color(red: 0.42, green: 0.45, blue: 0.98),
+                                                        Color(red: 0.72, green: 0.35, blue: 0.95)
+                                                    ],
+                                                    startPoint: .topLeading,
+                                                    endPoint: .bottomTrailing
+                                                )
+                                            )
+                                        Text("Ask Gemini about the game manual or strategy.")
+                                            .font(.subheadline)
+                                            .foregroundStyle(.secondary)
+                                    }
+                                    .padding(.vertical, 8)
 
                                     ForEach(suggestions, id: \.self) { s in
                                         Button {
@@ -66,9 +94,25 @@ struct AssistantTabView: View {
 
                                 ForEach(history) { msg in
                                     VStack(alignment: .leading, spacing: 4) {
-                                        Text(msg.role == "user" ? "You" : "Assistant")
-                                            .font(.caption)
-                                            .foregroundStyle(.secondary)
+                                        HStack(spacing: 4) {
+                                            if msg.role != "user" {
+                                                Image(systemName: "sparkles")
+                                                    .font(.caption2)
+                                                    .foregroundStyle(
+                                                        LinearGradient(
+                                                            colors: [
+                                                                Color(red: 0.42, green: 0.45, blue: 0.98),
+                                                                Color(red: 0.72, green: 0.35, blue: 0.95)
+                                                            ],
+                                                            startPoint: .leading,
+                                                            endPoint: .trailing
+                                                        )
+                                                    )
+                                            }
+                                            Text(msg.role == "user" ? "You" : "Gemini")
+                                                .font(.caption)
+                                                .foregroundStyle(.secondary)
+                                        }
                                         Text(msg.text)
                                             .font(.body)
                                     }
@@ -79,9 +123,14 @@ struct AssistantTabView: View {
                                 }
 
                                 if gemini.isLoading {
-                                    ProgressView()
-                                        .frame(maxWidth: .infinity)
-                                        .padding()
+                                    HStack(spacing: 8) {
+                                        ProgressView()
+                                        Text("Gemini is thinking…")
+                                            .font(.footnote)
+                                            .foregroundStyle(.secondary)
+                                    }
+                                    .frame(maxWidth: .infinity)
+                                    .padding()
                                 }
                             }
                             .padding()
@@ -111,7 +160,7 @@ struct AssistantTabView: View {
                     .background(Color(.systemBackground))
                 }
             }
-            .navigationTitle("Assist")
+            .navigationTitle("Gemini")
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
                     Button {
