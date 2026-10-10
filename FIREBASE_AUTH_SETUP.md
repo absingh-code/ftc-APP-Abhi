@@ -8,29 +8,24 @@ In Firebase Console, open **Authentication → Sign-in method** and enable **Ema
 
 Open `firestore-authenticated.rules` in this repository. In Firebase Console, open **Firestore Database → Rules**, replace the existing rules with the contents of that file, and publish them. Do not use open/test-mode rules with real team data.
 
-The rules deny shared-data access unless the signed-in Firebase UID has an active membership document. Client-side users cannot create or activate membership records.
+**Current policy:** any successfully signed-in Firebase user (Email/Password or Google) can read and write team data. No manual `teamMembers` documents are required.
 
-## 3. Approve a team member
+## 3. Approve team members
 
-1. Let the team member create an email/password or Google account in the app.
-2. If the account is not approved, the app displays the Firebase UID and a **Copy UID** action.
-3. In Firebase Console, open **Firestore Database → Data** and create a collection named `teamMembers` if needed.
-4. Create a document whose document ID is exactly that Firebase UID.
-5. Add `active` as a **boolean** field with value `true`.
+No per-user approval step is needed. Anyone who can create an account or sign in with Google is automatically allowed by the rules and the app.
 
-Only a trusted administrator should create or edit these documents. To revoke access, set `active` to `false` or delete the membership document.
+If you later want to restrict access again, restore the previous `activeTeamMember()` checks in `firestore-authenticated.rules` and the membership gate in `AuthenticationManager.swift`.
 
 ## 4. Legacy account data
 
-Firebase Authentication now validates email/password credentials; the app no longer compares locally stored hashes for login. Older roster documents may contain a `passwordHash` from the previous design. The new roster listener only reads profiles with an empty `passwordHash` field, and an approved user's next sign-in overwrites that field with an empty value. Profiles are migrated as users sign in. Do not use the old local-password system.
+Firebase Authentication now validates email/password credentials; the app no longer compares locally stored hashes for login. Older roster documents may contain a `passwordHash` from the previous design. The roster listener only reads profiles with an empty `passwordHash` field, and a user's next sign-in overwrites that field with an empty value. Profiles are migrated as users sign in. Do not use the old local-password system.
 
 ## 5. Test the app
 
 1. Run the **Build unsigned iOS IPA** workflow.
 2. Install the build using your existing sideloading method.
-3. Verify an unapproved account is blocked and displays its UID.
-4. Approve that UID using the steps above, then sign in again.
-5. Test email/password, Google sign-in, sign-out, app relaunch, and sync on a second approved device.
+3. Sign in with email/password or Google — access should work immediately with no UID approval step.
+4. Test sign-out, app relaunch, and sync on a second device.
 
 A successful unsigned build does not prove OAuth or Firestore rules work at runtime; test on a real device.
 

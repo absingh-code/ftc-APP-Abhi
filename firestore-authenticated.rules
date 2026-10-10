@@ -1,23 +1,23 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
+    // Any signed-in Firebase user is allowed. No manual teamMembers approval required.
     function signedIn() {
       return request.auth != null;
     }
-    function activeTeamMember() {
-      return signedIn()
-        && exists(/databases/$(database)/documents/teamMembers/$(request.auth.uid))
-        && get(/databases/$(database)/documents/teamMembers/$(request.auth.uid)).data.active == true;
-    }
+
+    // teamMembers collection is optional / unused for access control now.
+    // Keep read of own doc so old clients don't hard-fail; no client writes.
     match /teamMembers/{uid} {
       allow get: if signedIn() && request.auth.uid == uid;
       allow list, create, update, delete: if false;
     }
+
     match /users/{profileId} {
       // Legacy profiles with a non-empty hash are hidden until the user signs in
       // through Firebase Auth, which overwrites the legacy field with an empty string.
-      allow read: if activeTeamMember() && resource.data.passwordHash.size() == 0;
-      allow create, update: if activeTeamMember()
+      allow read: if signedIn() && resource.data.passwordHash.size() == 0;
+      allow create, update: if signedIn()
         && request.resource.data.authUID == request.auth.uid
         && request.resource.data.passwordHash.size() == 0
         && request.resource.data.keys().hasOnly([
@@ -25,18 +25,19 @@ service cloud.firestore {
         ]);
       allow delete: if false;
     }
-    match /tasks/{id} { allow read, write: if activeTeamMember(); }
-    match /activity/{id} { allow read, write: if activeTeamMember(); }
-    match /notebook/{id} { allow read, write: if activeTeamMember(); }
-    match /ideas/{id} { allow read, write: if activeTeamMember(); }
-    match /testRuns/{id} { allow read, write: if activeTeamMember(); }
-    match /batteries/{id} { allow read, write: if activeTeamMember(); }
-    match /checklists/{id} { allow read, write: if activeTeamMember(); }
-    match /inventory/{id} { allow read, write: if activeTeamMember(); }
-    match /scoutingReports/{id} { allow read, write: if activeTeamMember(); }
-    match /teamSettings/{id} { allow read, write: if activeTeamMember(); }
-    match /sponsors/{id} { allow read, write: if activeTeamMember(); }
-    match /expenses/{id} { allow read, write: if activeTeamMember(); }
-    match /chat/{id} { allow read, write: if activeTeamMember(); }
+
+    match /tasks/{id} { allow read, write: if signedIn(); }
+    match /activity/{id} { allow read, write: if signedIn(); }
+    match /notebook/{id} { allow read, write: if signedIn(); }
+    match /ideas/{id} { allow read, write: if signedIn(); }
+    match /testRuns/{id} { allow read, write: if signedIn(); }
+    match /batteries/{id} { allow read, write: if signedIn(); }
+    match /checklists/{id} { allow read, write: if signedIn(); }
+    match /inventory/{id} { allow read, write: if signedIn(); }
+    match /scoutingReports/{id} { allow read, write: if signedIn(); }
+    match /teamSettings/{id} { allow read, write: if signedIn(); }
+    match /sponsors/{id} { allow read, write: if signedIn(); }
+    match /expenses/{id} { allow read, write: if signedIn(); }
+    match /chat/{id} { allow read, write: if signedIn(); }
   }
 }

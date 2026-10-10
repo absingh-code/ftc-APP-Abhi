@@ -13,6 +13,7 @@ import UIKit
 final class AuthenticationManager {
     private(set) var currentUser: AppUser?
     var errorMessage: String?
+    /// Kept for UI compatibility; always nil now that any signed-in user is allowed.
     private(set) var pendingApprovalUID: String?
 
     private let modelContext: ModelContext
@@ -81,21 +82,7 @@ final class AuthenticationManager {
 
     @discardableResult
     private func finishSignIn(_ firebaseUser: User, preferredName: String?, role: TeamRole, avatarColor: AvatarColor) async -> Bool {
-        do {
-            let doc = try await Firestore.firestore().collection("teamMembers").document(firebaseUser.uid).getDocument()
-            guard doc.data()?["active"] as? Bool == true else {
-                pendingApprovalUID = firebaseUser.uid
-                try? Auth.auth().signOut()
-                currentUser = nil
-                errorMessage = "This account isn't approved yet. Ask your team admin to add your Firebase UID to teamMembers and set active to true."
-                return false
-            }
-        } catch {
-            try? Auth.auth().signOut()
-            currentUser = nil
-            errorMessage = "Couldn't verify team access. Check your connection and Firestore rules."
-            return false
-        }
+        // Any successfully signed-in Firebase user is allowed (no teamMembers doc required).
 
         let email = (firebaseUser.email ?? "").trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
         guard email.contains("@") else {
