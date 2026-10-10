@@ -55,7 +55,7 @@ targets:
         UIRequiresFullScreen: true
         NSCameraUsageDescription: "Camera is used to scan QR labels on inventory items."
         NSFaceIDUsageDescription: "Face ID keeps team data private."
-        GIDClientID: "YOUR_GOOGLE_CLIENT_ID.apps.googleusercontent.com"
+        GIDClientID: 929619150823-gckma6k3kb8kva4gl4ht63hebvv30dqm.apps.googleusercontent.com
 
 schemes:
   FTCTeamHub:
