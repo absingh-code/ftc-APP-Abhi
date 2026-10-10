@@ -14,7 +14,9 @@ final class GeminiService {
     private let endpoint = URL(string: "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent")!
 
     /// Set this from Keychain or a secure settings screen. Never hard-code in source.
-    var apiKey: String = "REDACTED_GEMINI_API_KEY"
+    var apiKey: String = KeychainService.read("com.ftcteamhub.gemini.apiKey") ?? "" {
+        didSet { _ = KeychainService.save("com.ftcteamhub.gemini.apiKey", value: apiKey) }
+    }
 
     private init() {}
 
