@@ -23,11 +23,13 @@ Full-feature FIRST Tech Challenge team management app.
 
 ## Setup
 
-1. `xcodegen` (or open in Xcode)
-2. Replace `YOUR_GOOGLE_CLIENT_ID` in project.yml / Info.plist
-3. Keep or replace `GoogleService-Info.plist` with your Firebase project
-4. Set Gemini API key at runtime via `GeminiService.shared.apiKey = "..."` (store in Keychain)
-5. Build
+1. Follow [Firebase Authentication and Team Sync Setup](FIREBASE_AUTH_SETUP.md).
+2. Confirm `FTCTeamHub/GoogleService-Info.plist` belongs to your Firebase project and the OAuth client IDs in `project.yml` match it.
+3. Enable Email/Password and Google providers in Firebase Authentication.
+4. Publish the rules in `firestore-authenticated.rules` and approve users through `teamMembers/{firebaseUID}` documents.
+5. Run `xcodegen` (or open in Xcode), then build.
+
+Do not embed API keys in source. The Gemini screen lets you enter a key, which is stored in the device Keychain; for production, use a backend proxy.
 
 ## Gemini Rulebook
 
