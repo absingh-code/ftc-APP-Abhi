@@ -1,0 +1,75 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function activeTeamMember() {
+      return signedIn()
+        && exists(/databases/$(database)/documents/teamMembers/$(request.auth.uid))
+        && get(/databases/$(database)/documents/teamMembers/$(request.auth.uid)).data.active == true;
+    }
+
+    // Membership records are provisioned by an administrator in Firebase Console.
+    // Client-side users may read their own membership state but cannot grant access.
+    match /teamMembers/{uid} {
+      allow get: if signedIn() && request.auth.uid == uid;
+      allow list, create, update, delete: if false;
+    }
+
+    // Team roster profiles contain no passwords or password hashes.
+    match /users/{profileId} {
+      allow read: if activeTeamMember();
+      allow create, update: if activeTeamMember()
+        && request.resource.data.authUID == request.auth.uid
+        && request.resource.data.keys().hasOnly([
+          'email', 'name', 'roleRaw', 'avatarColorRaw', 'joinedAt', 'authUID'
+        ]);
+      allow delete: if false;
+    }
+
+    // Shared FTC workspace data is available only to approved team members.
+    match /tasks/{id} {
+      allow read, write: if activeTeamMember();
+    }
+    match /activity/{id} {
+      allow read, write: if activeTeamMember();
+    }
+    match /notebook/{id} {
+      allow read, write: if activeTeamMember();
+    }
+    match /ideas/{id} {
+      allow read, write: if activeTeamMember();
+    }
+    match /testRuns/{id} {
+      allow read, write: if activeTeamMember();
+    }
+    match /batteries/{id} {
+      allow read, write: if activeTeamMember();
+    }
+    match /checklists/{id} {
+      allow read, write: if activeTeamMember();
+    }
+    match /inventory/{id} {
+      allow read, write: if activeTeamMember();
+    }
+    match /scoutingReports/{id} {
+      allow read, write: if activeTeamMember();
+    }
+    match /teamSettings/{id} {
+      allow read, write: if activeTeamMember();
+    }
+    match /sponsors/{id} {
+      allow read, write: if activeTeamMember();
+    }
+    match /expenses/{id} {
+      allow read, write: if activeTeamMember();
+    }
+    match /chat/{id} {
+      allow read, write: if activeTeamMember();
+    }
+
+    // No broad catch-all rule: unknown collections are denied by default.
+  }
+}
