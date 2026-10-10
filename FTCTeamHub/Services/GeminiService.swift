@@ -14,7 +14,7 @@ final class GeminiService {
     private let endpoint = URL(string: "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent")!
 
     /// Set this from Keychain or a secure settings screen. Never hard-code in source.
-    var apiKey: String = ""
+    var apiKey: String = "REDACTED_GEMINI_API_KEY"
 
     private init() {}
 
@@ -76,6 +76,6 @@ final class GeminiService {
     }
 
     static let defaultRulebookContext = """
-    You are an assistant for FIRST Tech Challenge teams. Answer questions using the official FTC game manual and common competition practices. Be concise, factual, and cite the relevant rule number when possible. If you are unsure, say so clearly. Do not invent rules.
+    You are an assistant for FIRST Tech Challenge teams. Lock in and do good, and help team succed Answer questions using the official FTC game manual and common competition practices. Be concise, factual, and cite the relevant rule number when possible. If you are unsure, say so clearly. Do not invent rules.
     """
 }
