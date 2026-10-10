@@ -2,9 +2,6 @@
 //  FTCTeamHubApp.swift
 //  FTCTeamHub
 //
-//  Fresh local store (FTCTeamHub.fresh2026) so old on-device data is left behind.
-//  Seeds season calendar + default scoring elements on first launch.
-//
 
 import SwiftUI
 import SwiftData
@@ -13,6 +10,9 @@ import GoogleSignIn
 
 @main
 struct FTCTeamHubApp: App {
+
+    /// Bump this string any time you need every install to start with an empty local DB.
+    private static let storeName = "FTCTeamHub.fresh2026b"
 
     let container: ModelContainer = {
         let schema = Schema([
@@ -23,9 +23,8 @@ struct FTCTeamHubApp: App {
             ScoringElement.self, ScoutingReport.self,
             TeamCalendarEvent.self
         ])
-        // New store name = brand-new empty local database after install/rebuild.
         let config = ModelConfiguration(
-            "FTCTeamHub.fresh2026",
+            Self.storeName,
             schema: schema,
             isStoredInMemoryOnly: false
         )
@@ -37,6 +36,7 @@ struct FTCTeamHubApp: App {
     private let chatService = ChatService()
 
     @AppStorage("accentColorRaw") private var accentColorRaw: String = AvatarColor.blue.rawValue
+    @AppStorage("didForceWipe.v2026b") private var didForceWipe = false
 
     init() {
         FirebaseApp.configure()
@@ -50,6 +50,7 @@ struct FTCTeamHubApp: App {
                 .environment(\.chatService, chatService)
                 .tint((AvatarColor(rawValue: accentColorRaw) ?? .blue).color)
                 .onAppear {
+                    forceLocalWipeIfNeeded()
                     NotificationScheduler.requestAuthorizationIfNeeded()
                     seedDefaultScoringElementsIfNeeded()
                     SeasonCalendarSeeder.seedIfNeeded(context: container.mainContext)
@@ -59,6 +60,19 @@ struct FTCTeamHubApp: App {
                 }
         }
         .modelContainer(container)
+    }
+
+    /// One-time wipe of local season data (not roster login session).
+    /// Still need to clear Firestore in Console or old cloud docs will reappear after login.
+    private func forceLocalWipeIfNeeded() {
+        guard !didForceWipe else { return }
+        do {
+            try DataResetManager.wipeAllLocalData(context: container.mainContext, includeRoster: true)
+            didForceWipe = true
+        } catch {
+            // If wipe fails, still mark so we do not loop; store name change already isolates data.
+            didForceWipe = true
+        }
     }
 
     private func seedDefaultScoringElementsIfNeeded() {
