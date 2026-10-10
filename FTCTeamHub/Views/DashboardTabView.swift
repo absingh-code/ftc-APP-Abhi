@@ -2,8 +2,6 @@
 //  DashboardTabView.swift
 //  FTCTeamHub
 //
-//  NEW: added a search toolbar button presenting GlobalSearchView.
-//
 
 import SwiftUI
 import SwiftData
@@ -19,16 +17,22 @@ struct DashboardTabView: View {
     @Query private var testRuns: [TestRunRecord]
     @Query(sort: \ActivityEvent.timestamp, order: .reverse) private var activity: [ActivityEvent]
     @Query(sort: \ChecklistRun.timestamp, order: .reverse) private var checklistRuns: [ChecklistRun]
+    @Query(sort: \TeamCalendarEvent.sortOrder) private var seasonEvents: [TeamCalendarEvent]
 
     @State private var nextEvent: FTCEventSummary?
     @State private var daysUntilEvent: Int?
     @State private var isLoadingEvent = true
     @State private var eventLoadError: String?
     @State private var isPresentingSearch = false
+    @State private var showSeasonSchedule = false
 
     private var myOpenTasks: [TaskItem] {
         guard let uid = authManager.currentUser?.id else { return [] }
         return allTasks.filter { $0.assignedToID == uid && $0.status != .done }
+    }
+
+    private var nextSeasonEvent: TeamCalendarEvent? {
+        seasonEvents.first { !$0.isPast } ?? seasonEvents.last
     }
 
     private var inventoryAlertCard: some View {
@@ -74,6 +78,8 @@ struct DashboardTabView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 20) {
                     header
+                    seasonCountdownCard
+                    seasonSchedulePreview
                     nextEventCard
                     statGrid
                     insightsSection
@@ -91,6 +97,9 @@ struct DashboardTabView: View {
                 }
             }
             .sheet(isPresented: $isPresentingSearch) { GlobalSearchView() }
+            .sheet(isPresented: $showSeasonSchedule) {
+                NavigationStack { SeasonScheduleView() }
+            }
             .task { await loadNextEvent() }
             .refreshable { await loadNextEvent() }
         }
@@ -120,7 +129,117 @@ struct DashboardTabView: View {
         }
     }
 
-    // MARK: - Next event
+    // MARK: - Season countdown (team calendar)
+
+    @ViewBuilder
+    private var seasonCountdownCard: some View {
+        if let event = nextSeasonEvent {
+            GroupBox {
+                Button { showSeasonSchedule = true } label: {
+                    HStack(alignment: .top, spacing: 12) {
+                        ZStack {
+                            Circle()
+                                .fill(event.isChampionship ? Color.yellow.opacity(0.25) : Color.accentColor.opacity(0.15))
+                                .frame(width: 48, height: 48)
+                            Image(systemName: event.isChampionship ? "trophy.fill" : "flag.checkered")
+                                .foregroundStyle(event.isChampionship ? .orange : Color.accentColor)
+                        }
+
+                        VStack(alignment: .leading, spacing: 4) {
+                            HStack {
+                                Text(event.isToday ? "Happening today" : event.isPast ? "Season wrap-up" : "Up next")
+                                    .font(.caption.weight(.semibold))
+                                    .foregroundStyle(.secondary)
+                                if event.isChampionship { Text("🏆") }
+                            }
+                            Text(event.title)
+                                .font(.headline)
+                                .foregroundStyle(.primary)
+                            Text(event.venue)
+                                .font(.subheadline)
+                                .foregroundStyle(.secondary)
+                            HStack(spacing: 8) {
+                                Label(
+                                    event.startDate.formatted(date: .abbreviated, time: .omitted),
+                                    systemImage: "calendar"
+                                )
+                                Text("·")
+                                Text("\(event.startDate.formatted(date: .omitted, time: .shortened))–\(event.endDate.formatted(date: .omitted, time: .shortened))")
+                            }
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+
+                            if !event.isPast && !event.isToday {
+                                Text(event.daysUntil == 1 ? "Tomorrow" : "In \(event.daysUntil) days")
+                                    .font(.subheadline.weight(.bold))
+                                    .foregroundStyle(Color.accentColor)
+                                    .padding(.top, 2)
+                            }
+                        }
+                        Spacer(minLength: 0)
+                        Image(systemName: "chevron.right")
+                            .font(.caption)
+                            .foregroundStyle(.tertiary)
+                    }
+                }
+                .buttonStyle(.plain)
+            }
+        }
+    }
+
+    private var seasonSchedulePreview: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            HStack {
+                Label("Season Schedule", systemImage: "calendar")
+                    .font(.headline)
+                Spacer()
+                Button("See all") { showSeasonSchedule = true }
+                    .font(.subheadline.weight(.semibold))
+            }
+
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 12) {
+                    ForEach(seasonEvents) { event in
+                        Button { showSeasonSchedule = true } label: {
+                            VStack(alignment: .leading, spacing: 6) {
+                                HStack {
+                                    Text(event.startDate.formatted(.dateTime.month(.abbreviated).day()))
+                                        .font(.caption.weight(.bold))
+                                        .foregroundStyle(event.isPast ? .secondary : Color.accentColor)
+                                    if event.isChampionship { Text("🏆").font(.caption2) }
+                                }
+                                Text(event.title)
+                                    .font(.subheadline.weight(.semibold))
+                                    .foregroundStyle(.primary)
+                                    .lineLimit(2)
+                                    .frame(maxWidth: .infinity, alignment: .leading)
+                                Text(event.venue)
+                                    .font(.caption2)
+                                    .foregroundStyle(.secondary)
+                                    .lineLimit(2)
+                            }
+                            .padding(12)
+                            .frame(width: 160, alignment: .leading)
+                            .background(
+                                RoundedRectangle(cornerRadius: 14, style: .continuous)
+                                    .fill(Color(.secondarySystemGroupedBackground))
+                                    .overlay(
+                                        RoundedRectangle(cornerRadius: 14, style: .continuous)
+                                            .strokeBorder(
+                                                event.isToday ? Color.green.opacity(0.5) : Color.clear,
+                                                lineWidth: 2
+                                            )
+                                    )
+                            )
+                        }
+                        .buttonStyle(.plain)
+                    }
+                }
+            }
+        }
+    }
+
+    // MARK: - Next event (FTCScout feed)
 
     @ViewBuilder
     private var nextEventCard: some View {
@@ -132,8 +251,9 @@ struct DashboardTabView: View {
                     .frame(width: 32)
 
                 VStack(alignment: .leading, spacing: 2) {
+                    Text("FTCScout feed").font(.caption2).foregroundStyle(.tertiary)
                     if isLoadingEvent {
-                        Text("Checking upcoming events…").font(.subheadline).foregroundStyle(.secondary)
+                        Text("Checking published events…").font(.subheadline).foregroundStyle(.secondary)
                     } else if let event = nextEvent, let days = daysUntilEvent {
                         Text(event.name).font(.subheadline.weight(.semibold)).lineLimit(1)
                         Text(days == 0 ? "Today" : days == 1 ? "Tomorrow" : "In \(days) days")
@@ -304,7 +424,7 @@ struct DashboardTabView: View {
             Text("Recent Activity").font(.headline)
 
             if activity.isEmpty {
-                Text("No activity yet.").font(.footnote).foregroundStyle(.secondary)
+                Text("No activity yet — start fresh this season.").font(.footnote).foregroundStyle(.secondary)
             } else {
                 VStack(spacing: 0) {
                     ForEach(Array(activity.prefix(6).enumerated()), id: \.element.id) { index, event in

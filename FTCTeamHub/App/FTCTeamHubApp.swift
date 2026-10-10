@@ -2,7 +2,8 @@
 //  FTCTeamHubApp.swift
 //  FTCTeamHub
 //
-//  NEW: schema includes ScoringElement (backing the Scoring Simulator).
+//  Fresh local store (FTCTeamHub.fresh2026) so old on-device data is left behind.
+//  Seeds season calendar + default scoring elements on first launch.
 //
 
 import SwiftUI
@@ -19,9 +20,15 @@ struct FTCTeamHubApp: App {
             TestRunRecord.self, Idea.self, ActivityEvent.self, TrackedTeam.self,
             Battery.self, ChecklistRun.self, InventoryItem.self,
             TeamSettings.self, Sponsor.self, BudgetExpense.self,
-            ScoringElement.self, ScoutingReport.self
+            ScoringElement.self, ScoutingReport.self,
+            TeamCalendarEvent.self
         ])
-        let config = ModelConfiguration(schema: schema, isStoredInMemoryOnly: false)
+        // New store name = brand-new empty local database after install/rebuild.
+        let config = ModelConfiguration(
+            "FTCTeamHub.fresh2026",
+            schema: schema,
+            isStoredInMemoryOnly: false
+        )
         return try! ModelContainer(for: schema, configurations: [config])
     }()
 
@@ -45,6 +52,7 @@ struct FTCTeamHubApp: App {
                 .onAppear {
                     NotificationScheduler.requestAuthorizationIfNeeded()
                     seedDefaultScoringElementsIfNeeded()
+                    SeasonCalendarSeeder.seedIfNeeded(context: container.mainContext)
                 }
                 .onOpenURL { url in
                     _ = GIDSignIn.sharedInstance.handle(url)
@@ -150,30 +158,41 @@ struct ContentView: View {
 
 struct MainTabView: View {
     @State private var router = TabRouter()
+    @State private var showFTCAI = false
 
     var body: some View {
-        TabView(selection: Binding(get: { router.rootSelection }, set: { router.selectRoot($0) })) {
-            DashboardTabView()
-                .tag(RootTab.dashboard)
-                .tabItem { Label("Dashboard", systemImage: "square.grid.2x2.fill") }
+        ZStack(alignment: .bottomTrailing) {
+            TabView(selection: Binding(get: { router.rootSelection }, set: { router.selectRoot($0) })) {
+                DashboardTabView()
+                    .tag(RootTab.dashboard)
+                    .tabItem { Label("Dashboard", systemImage: "square.grid.2x2.fill") }
 
-            WorkHubTabView()
-                .tag(RootTab.work)
-                .tabItem { Label("Build", systemImage: "hammer.fill") }
+                WorkHubTabView()
+                    .tag(RootTab.work)
+                    .tabItem { Label("Build", systemImage: "hammer.fill") }
 
-            PitOpsTabView()
-                .tag(RootTab.pitOps)
-                .tabItem { Label("Pit Ops", systemImage: "wrench.and.screwdriver.fill") }
+                PitOpsTabView()
+                    .tag(RootTab.pitOps)
+                    .tabItem { Label("Pit Ops", systemImage: "wrench.and.screwdriver.fill") }
 
-            LiveDataTabView()
-                .tag(RootTab.scouting)
-                .tabItem { Label("Scout", systemImage: "antenna.radiowaves.left.and.right") }
+                LiveDataTabView()
+                    .tag(RootTab.scouting)
+                    .tabItem { Label("Scout", systemImage: "antenna.radiowaves.left.and.right") }
 
-            TeamHubTabView()
-                .tag(RootTab.team)
-                .tabItem { Label("Team", systemImage: "gearshape.fill") }
+                TeamHubTabView()
+                    .tag(RootTab.team)
+                    .tabItem { Label("Team", systemImage: "gearshape.fill") }
+            }
+            .environment(router)
+
+            // Floating FTC AI — available on every tab
+            FloatingFTCAIButton(isPresented: $showFTCAI)
+                .padding(.trailing, 16)
+                .padding(.bottom, 56) // sit above the tab bar
         }
-        .environment(router)
+        .sheet(isPresented: $showFTCAI) {
+            FTCAISheet()
+        }
     }
 }
 
