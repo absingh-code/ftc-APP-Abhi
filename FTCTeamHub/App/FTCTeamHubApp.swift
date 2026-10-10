@@ -8,6 +8,7 @@
 import SwiftUI
 import SwiftData
 import FirebaseCore
+import GoogleSignIn
 
 @main
 struct FTCTeamHubApp: App {
@@ -42,9 +43,11 @@ struct FTCTeamHubApp: App {
                 .environment(\.chatService, chatService)
                 .tint((AvatarColor(rawValue: accentColorRaw) ?? .blue).color)
                 .onAppear {
-                    syncService.start(modelContext: container.mainContext)
                     NotificationScheduler.requestAuthorizationIfNeeded()
                     seedDefaultScoringElementsIfNeeded()
+                }
+                .onOpenURL { url in
+                    _ = GIDSignIn.sharedInstance.handle(url)
                 }
         }
         .modelContainer(container)
@@ -128,7 +131,16 @@ struct ContentView: View {
         .animation(.easeInOut(duration: 0.2), value: authManager?.currentUser?.id)
         .onAppear {
             if authManager == nil {
-                authManager = AuthenticationManager(modelContext: modelContext, syncService: syncService)
+                let manager = AuthenticationManager(modelContext: modelContext, syncService: syncService)
+                authManager = manager
+                Task { await manager.restoreSession() }
+            }
+        }
+        .onChange(of: authManager?.currentUser?.id) { _, userID in
+            if userID != nil {
+                syncService?.start(modelContext: modelContext)
+            } else {
+                syncService?.stop()
             }
         }
     }
