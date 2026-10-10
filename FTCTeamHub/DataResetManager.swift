@@ -1,22 +1,9 @@
-//
-//  DataResetManager.swift
-//  FTCTeamHub
-//
-//  Wipes local SwiftData records. Reached only through a hidden gesture
-//  (see SecretResetTrigger) — never a plainly visible button —
-//  specifically so it can't be tapped by accident in the pit.
-//
-//  NOTE: this clears the on-device database only. Firestore copies can
-//  re-sync down after login. Clear cloud collections in Firebase Console
-//  if you need a full cloud wipe too.
-//
-
 import Foundation
 import SwiftData
 
 enum DataResetManager {
 
-    /// Deletes all season data. Does NOT touch AppUser unless includeRoster is true.
+    /// Deletes all local season data. Optionally clears roster (AppUser).
     /// Re-seeds the official season calendar after wipe.
     @MainActor
     static func wipeAllLocalData(context: ModelContext, includeRoster: Bool) throws {
@@ -33,14 +20,13 @@ enum DataResetManager {
         try deleteAll(BudgetExpense.self, in: context)
         try deleteAll(TrackedTeam.self, in: context)
         try deleteAll(TeamCalendarEvent.self, in: context)
+        try deleteAll(TeamSettings.self, in: context)
 
         if includeRoster {
             try deleteAll(AppUser.self, in: context)
         }
 
         try context.save()
-
-        // Restore the fixed season schedule so the calendar is never empty.
         SeasonCalendarSeeder.seedIfNeeded(context: context)
     }
 

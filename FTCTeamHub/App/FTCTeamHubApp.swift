@@ -1,8 +1,3 @@
-//
-//  FTCTeamHubApp.swift
-//  FTCTeamHub
-//
-
 import SwiftUI
 import SwiftData
 import FirebaseCore
@@ -11,8 +6,8 @@ import GoogleSignIn
 @main
 struct FTCTeamHubApp: App {
 
-    /// Bump this string any time you need every install to start with an empty local DB.
-    private static let storeName = "FTCTeamHub.fresh2026b"
+    /// New store = new empty local database file.
+    private static let storeName = "FTCTeamHub.clean2026c"
 
     let container: ModelContainer = {
         let schema = Schema([
@@ -36,7 +31,8 @@ struct FTCTeamHubApp: App {
     private let chatService = ChatService()
 
     @AppStorage("accentColorRaw") private var accentColorRaw: String = AvatarColor.blue.rawValue
-    @AppStorage("didForceWipe.v2026b") private var didForceWipe = false
+    /// Bump the suffix whenever you need the wipe to run again on every device.
+    @AppStorage("didFullSeasonWipe.v2026c") private var didFullSeasonWipe = false
 
     init() {
         FirebaseApp.configure()
@@ -44,13 +40,19 @@ struct FTCTeamHubApp: App {
 
     var body: some Scene {
         WindowGroup {
-            ContentView()
+            ContentView(didFullSeasonWipe: $didFullSeasonWipe)
                 .environment(\.ftcScoutAPI, scoutAPI)
                 .environment(\.syncService, syncService)
                 .environment(\.chatService, chatService)
                 .tint((AvatarColor(rawValue: accentColorRaw) ?? .blue).color)
                 .onAppear {
-                    forceLocalWipeIfNeeded()
+                    // Local wipe immediately (before any UI reads data).
+                    if !didFullSeasonWipe {
+                        try? DataResetManager.wipeAllLocalData(
+                            context: container.mainContext,
+                            includeRoster: true
+                        )
+                    }
                     NotificationScheduler.requestAuthorizationIfNeeded()
                     seedDefaultScoringElementsIfNeeded()
                     SeasonCalendarSeeder.seedIfNeeded(context: container.mainContext)
@@ -60,19 +62,6 @@ struct FTCTeamHubApp: App {
                 }
         }
         .modelContainer(container)
-    }
-
-    /// One-time wipe of local season data (not roster login session).
-    /// Still need to clear Firestore in Console or old cloud docs will reappear after login.
-    private func forceLocalWipeIfNeeded() {
-        guard !didForceWipe else { return }
-        do {
-            try DataResetManager.wipeAllLocalData(context: container.mainContext, includeRoster: true)
-            didForceWipe = true
-        } catch {
-            // If wipe fails, still mark so we do not loop; store name change already isolates data.
-            didForceWipe = true
-        }
     }
 
     private func seedDefaultScoringElementsIfNeeded() {
@@ -124,16 +113,30 @@ extension EnvironmentValues {
     }
 }
 
-// MARK: - Root router
+// MARK: - Root
 
 struct ContentView: View {
     @Environment(\.modelContext) private var modelContext
     @Environment(\.syncService) private var syncService
+    @Binding var didFullSeasonWipe: Bool
     @State private var authManager: AuthenticationManager?
+    @State private var isWipingCloud = false
+    @State private var wipeMessage: String?
 
     var body: some View {
         Group {
-            if let authManager {
+            if isWipingCloud {
+                VStack(spacing: 16) {
+                    ProgressView()
+                    Text("Clearing old team data…")
+                        .font(.headline)
+                    Text("Removing previous tasks, chat, notebook, and cloud copies.")
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                        .multilineTextAlignment(.center)
+                        .padding(.horizontal)
+                }
+            } else if let authManager {
                 if authManager.currentUser != nil {
                     MainTabView()
                         .environment(authManager)
@@ -148,6 +151,15 @@ struct ContentView: View {
             }
         }
         .animation(.easeInOut(duration: 0.2), value: authManager?.currentUser?.id)
+        .overlay(alignment: .bottom) {
+            if let wipeMessage {
+                Text(wipeMessage)
+                    .font(.caption)
+                    .padding(10)
+                    .background(.ultraThinMaterial, in: Capsule())
+                    .padding(.bottom, 24)
+            }
+        }
         .onAppear {
             if authManager == nil {
                 let manager = AuthenticationManager(modelContext: modelContext, syncService: syncService)
@@ -157,17 +169,43 @@ struct ContentView: View {
         }
         .onChange(of: authManager?.currentUser?.id) { _, userID in
             if userID != nil {
-                syncService?.start(modelContext: modelContext)
-                syncService?.attachSeasonEventSync(modelContext: modelContext)
+                Task { await startSyncAfterOptionalCloudWipe() }
             } else {
                 syncService?.detachSeasonEventSync()
                 syncService?.stop()
             }
         }
     }
+
+    /// Wipe Firestore once, then start listeners so old docs never reappear.
+    private func startSyncAfterOptionalCloudWipe() async {
+        guard let syncService else { return }
+
+        if !didFullSeasonWipe {
+            isWipingCloud = true
+            wipeMessage = nil
+            do {
+                // Local again (in case anything was restored).
+                try DataResetManager.wipeAllLocalData(context: modelContext, includeRoster: true)
+                // Cloud — this is what was bringing old data back.
+                try await CloudWipeService.wipeAllTeamCollections()
+                SeasonCalendarSeeder.seedIfNeeded(context: modelContext)
+                didFullSeasonWipe = true
+                wipeMessage = "All old data cleared."
+            } catch {
+                wipeMessage = "Cloud wipe issue: \(error.localizedDescription). Delete collections in Firebase Console if needed."
+                // Still mark local wipe done so UI is usable; user can fix cloud in Console.
+                didFullSeasonWipe = true
+            }
+            isWipingCloud = false
+        }
+
+        syncService.start(modelContext: modelContext)
+        syncService.attachSeasonEventSync(modelContext: modelContext)
+    }
 }
 
-// MARK: - Main TabView
+// MARK: - Main tabs
 
 struct MainTabView: View {
     @State private var router = TabRouter()
