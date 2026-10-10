@@ -10,6 +10,7 @@
 import Foundation
 import SwiftData
 import FirebaseFirestore
+import FirebaseAuth
 
 @MainActor
 final class FirebaseSyncService {
@@ -68,7 +69,8 @@ final class FirebaseSyncService {
     func pushUser(_ user: AppUser) {
         let data: [String: Any] = [
             "email": user.email, "name": user.name, "roleRaw": user.roleRaw,
-            "avatarColorRaw": user.avatarColorRaw, "passwordHash": user.passwordHash, "joinedAt": user.joinedAt
+            "avatarColorRaw": user.avatarColorRaw, "joinedAt": user.joinedAt,
+            "authUID": Auth.auth().currentUser?.uid ?? ""
         ]
         db.collection("users").document(user.id.uuidString).setData(data, merge: true)
     }
@@ -90,7 +92,8 @@ final class FirebaseSyncService {
         user.name = data["name"] as? String ?? user.name
         user.roleRaw = data["roleRaw"] as? String ?? user.roleRaw
         user.avatarColorRaw = data["avatarColorRaw"] as? String ?? user.avatarColorRaw
-        user.passwordHash = data["passwordHash"] as? String ?? user.passwordHash
+        // Firebase Authentication manages credentials; never sync password hashes.
+        user.passwordHash = ""
         if existing == nil { context.insert(user) }
         try? context.save()
     }
