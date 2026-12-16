@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "node --test workspace.test.mjs"
+    "test": "node --test workspace.test.mjs edge-cases.test.mjs"
   },
   "devDependencies": {
     "@firebase/rules-unit-testing": "4.0.1",

@@ -1,0 +1,416 @@
+#!/usr/bin/env python3
+"""Static release audit for Wild Circuits Team Hub.
+
+Verifies that the shipped app target still matches the post-build source
+integrity manifest, that no cloud-AI provider or private signing material is
+present, and that the release configuration and documentation are intact.
+This is a source check; it does not replace an Xcode build or a device test.
+
+Usage:
+    python3 scripts/static-audit.py
+    python3 scripts/static-audit.py --write-manifest
+    python3 scripts/static-audit.py --self-test
+"""
+
+from __future__ import annotations
+
+import argparse
+import hashlib
+import plistlib
+import re
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+EXCLUDED_DIRS = {
+    ".git", "build", "DerivedData", "node_modules", ".tools", ".firebase", "xcuserdata",
+    "archive", "portfolio",
+}
+TEXT_SUFFIXES = {".swift", ".plist", ".yml", ".yaml", ".json", ".mjs", ".js", ".py", ".sh", ".md"}
+CLOUD_AI_PATTERN = re.compile(r"\b(gemini|openai|chatgpt|generativelanguage|api\.openai\.com)\b", re.I)
+SECRET_PATTERNS = {
+    "OpenAI-style key": re.compile(r"\bsk-[A-Za-z0-9]{20,}"),
+    "Google API key": re.compile(r"\bAIza[0-9A-Za-z_-]{30,}"),
+    "private key block": re.compile(r"-----BEGIN [A-Z ]*PRIVATE KEY-----"),
+}
+FORBIDDEN_SUFFIXES = {".p8", ".p12", ".mobileprovision", ".cer"}
+SAFE_ENV_NAMES = {".env.example", ".env.sample", ".env.template"}
+EXPECTED_COMMIT = "bc05ca7945c72a7d5e149bec4caf4617fb324b05"
+
+
+class Audit:
+    def __init__(self) -> None:
+        self.failures: list[str] = []
+        self.warnings: list[str] = []
+
+    def check(self, label: str, ok: bool, detail: str = "") -> None:
+        print(f"[{'PASS' if ok else 'FAIL'}] {label}" + (f": {detail}" if detail else ""))
+        if not ok:
+            self.failures.append(label)
+
+    def warn(self, label: str, detail: str = "") -> None:
+        print(f"[WARN] {label}" + (f": {detail}" if detail else ""))
+        self.warnings.append(label)
+
+    def report(self) -> int:
+        print()
+        print(f"Checks failed: {len(self.failures)}")
+        print(f"Warnings: {len(self.warnings)}")
+        if self.failures:
+            print("Failed: " + ", ".join(self.failures))
+        print("RESULT: " + ("PASS" if not self.failures else "FAIL"))
+        return 0 if not self.failures else 1
+
+
+def iter_text_files(root: Path):
+    for path in root.rglob("*"):
+        if not path.is_file():
+            continue
+        if any(part in EXCLUDED_DIRS for part in path.parts):
+            continue
+        if path.suffix.lower() in TEXT_SUFFIXES:
+            yield path
+
+
+def iter_all_files(root: Path):
+    for path in root.rglob("*"):
+        if not path.is_file():
+            continue
+        if any(part in EXCLUDED_DIRS for part in path.parts):
+            continue
+        yield path
+
+
+def forbidden_files(root: Path) -> list[str]:
+    """Every private-key/signing file and unapproved .env file, at any depth."""
+    found: list[str] = []
+    for path in iter_all_files(root):
+        relative = path.relative_to(root).as_posix()
+        if path.suffix.lower() in FORBIDDEN_SUFFIXES:
+            found.append(relative)
+        elif path.name.startswith(".env") and path.name not in SAFE_ENV_NAMES:
+            found.append(relative)
+    return found
+
+
+def normalized_source_files(root: Path) -> list[Path]:
+    roots = ["App", "Core", "Features", "Shared", "Previews", "Resources"]
+    files: list[Path] = []
+    for name in roots:
+        candidate = root / name
+        if candidate.is_dir():
+            files.extend(path for path in candidate.rglob("*") if path.is_file())
+    for name in ["project.yml", "firebase/firestore.rules", "firebase/firestore.indexes.json"]:
+        candidate = root / name
+        if candidate.is_file():
+            files.append(candidate)
+    return sorted(files)
+
+
+def manifest_hashes(root: Path) -> list[str]:
+    lines = []
+    for path in normalized_source_files(root):
+        relative = path.relative_to(root).as_posix()
+        if relative == "Resources/GoogleService-Info.plist":
+            continue
+        digest = hashlib.sha256(path.read_bytes()).hexdigest()
+        lines.append(f"{digest}  {relative}")
+    return lines
+
+
+def write_manifest(root: Path, manifest: Path) -> int:
+    lines = manifest_hashes(root)
+    manifest.parent.mkdir(parents=True, exist_ok=True)
+    manifest.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    print(f"Wrote {len(lines)} file hashes to {manifest}")
+    return 0
+
+
+def count_tests(path: Path) -> int:
+    if not path.is_file():
+        return 0
+    return len(re.findall(r"func test[A-Za-z0-9_]+", path.read_text(encoding="utf-8")))
+
+
+def git_value(root: Path, *arguments: str) -> str | None:
+    try:
+        result = subprocess.run(
+            ["git", "-C", str(root), *arguments],
+            capture_output=True, text=True, timeout=10, check=False,
+        )
+    except (OSError, subprocess.SubprocessError):
+        return None
+    if result.returncode != 0:
+        return None
+    return result.stdout.strip()
+
+
+def git_is_ancestor(root: Path, ancestor: str, descendant: str) -> bool:
+    try:
+        result = subprocess.run(
+            ["git", "-C", str(root), "merge-base", "--is-ancestor", ancestor, descendant],
+            capture_output=True, timeout=10, check=False,
+        )
+    except (OSError, subprocess.SubprocessError):
+        return False
+    return result.returncode == 0
+
+
+def self_test() -> int:
+    """Prove the forbidden-file scan rejects a key that the old scan missed."""
+    with tempfile.TemporaryDirectory() as directory:
+        root = Path(directory)
+        (root / "nested").mkdir()
+        (root / "nested" / "AuthKey.p8").write_text("not a real key", encoding="utf-8")
+        (root / ".env.production").write_text("SECRET=1", encoding="utf-8")
+        (root / ".env.example").write_text("SECRET=", encoding="utf-8")
+        found = forbidden_files(root)
+        expected = {"nested/AuthKey.p8", ".env.production"}
+        if set(found) == expected:
+            print(f"PASS: forbidden-file scan found {sorted(found)}")
+            return 0
+        print(f"FAIL: expected {sorted(expected)}, found {sorted(found)}")
+        return 1
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--root", type=Path, default=Path(__file__).resolve().parents[1])
+    parser.add_argument("--manifest", type=Path, default=None)
+    parser.add_argument("--write-manifest", action="store_true",
+                        help="regenerate the manifest from the current tree")
+    parser.add_argument("--self-test", action="store_true",
+                        help="test the forbidden-file scan against a temporary fixture")
+    parser.add_argument("--expected-commit", default=EXPECTED_COMMIT)
+    args = parser.parse_args()
+    root = args.root.resolve()
+    manifest = args.manifest or (root / "release/app-source-manifest.2.0.txt")
+
+    if args.self_test:
+        return self_test()
+    if args.write_manifest:
+        code = write_manifest(root, manifest)
+        if code:
+            return code
+
+    audit = Audit()
+
+    required = [
+        "App/FTCTeamHubApp.swift", "App/ContentView.swift", "App/WildCircuitsLaunchView.swift",
+        "Core/Auth/AuthenticationViewModel.swift", "Core/Auth/AuthenticationView.swift",
+        "Core/Auth/AppleSignIn.swift", "Core/Auth/DeleteAccountView.swift",
+        "Core/DesignSystem/DS.swift", "Core/DesignSystem/Console.swift",
+        "Core/Data/OperationsModels.swift", "Core/Data/OperationsMath.swift",
+        "Core/Network/FTCScoutAPIClient.swift", "Core/Data/SharedWorkspace.swift",
+        "Features/Today/TodayTabView.swift", "Features/Competition/CompetitionTabView.swift",
+        "Features/Scout/MatchReportView.swift", "Features/Teams/TeamsTabView.swift",
+        "Features/Work/WorkTabView.swift", "Features/Pit/PitTabView.swift",
+        "Features/Operations/OperationsHubView.swift", "Features/Operations/FinanceViews.swift",
+        "Features/Operations/ProcurementViews.swift", "Features/Operations/MeetingViews.swift",
+        "Features/Film/LocalAssistant.swift", "Features/Film/FilmLibrary.swift",
+        "firebase/firestore.rules", "firebase/firestore.indexes.json", "project.yml",
+        "firebase/edge-cases.test.mjs", "Resources/PrivacyInfo.xcprivacy",
+        "docs/app-store/README.md", "docs/app-store/privacy-policy.md",
+        "docs/app-store/support.md", "docs/app-store/app-store-listing.md",
+        "docs/app-store/review-notes.md",
+    ]
+    for relative in required:
+        audit.check(f"required file {relative}", (root / relative).is_file())
+
+    project = (root / "project.yml").read_text(encoding="utf-8") if (root / "project.yml").is_file() else ""
+    audit.check("bundle id is Wild Circuits", "PRODUCT_BUNDLE_IDENTIFIER: com.wildcircuits36611.teamhub" in project)
+    audit.check("release version is 2.0", 'MARKETING_VERSION: "2.0"' in project)
+    audit.check("release build is 11", 'CURRENT_PROJECT_VERSION: "11"' in project)
+    audit.check("iOS 17 deployment target", 'iOS: "17.0"' in project)
+    audit.check("Firebase pinned", 'exactVersion: "12.6.0"' in project)
+    audit.check("GoogleSignIn pinned", 'exactVersion: "9.0.0"' in project)
+    audit.check("MLX pinned", 'exactVersion: "2.31.3"' in project)
+    audit.check("device entitlements configured",
+                '"CODE_SIGN_ENTITLEMENTS[sdk=iphoneos*]": scripts/Device.entitlements' in project)
+
+    device_entitlements = (root / "scripts/Device.entitlements").read_text(encoding="utf-8") \
+        if (root / "scripts/Device.entitlements").is_file() else ""
+    simulator_entitlements = (root / "scripts/Simulator.entitlements").read_text(encoding="utf-8") \
+        if (root / "scripts/Simulator.entitlements").is_file() else ""
+    audit.check("Apple sign-in entitlement present for device and simulator",
+                "com.apple.developer.applesignin" in device_entitlements
+                and "com.apple.developer.applesignin" in simulator_entitlements)
+
+    info_path = root / "Resources/Info.plist"
+    if info_path.is_file():
+        info = plistlib.loads(info_path.read_bytes())
+        audit.check("launch screen key present", "UILaunchScreen" in info)
+        audit.check("camera purpose string present", bool(info.get("NSCameraUsageDescription")))
+        audit.check("bundle id uses build setting", info.get("CFBundleIdentifier") == "$(PRODUCT_BUNDLE_IDENTIFIER)")
+        audit.check("export compliance key declares exempt encryption only",
+                    info.get("ITSAppUsesNonExemptEncryption") is False)
+    else:
+        audit.check("Resources/Info.plist exists", False)
+
+    privacy_path = root / "Resources/PrivacyInfo.xcprivacy"
+    if privacy_path.is_file():
+        try:
+            privacy = plistlib.loads(privacy_path.read_bytes())
+            audit.check("privacy manifest disables tracking", privacy.get("NSPrivacyTracking") is False)
+            declared_types = {
+                item.get("NSPrivacyCollectedDataType")
+                for item in privacy.get("NSPrivacyCollectedDataTypes", [])
+                if isinstance(item, dict)
+            }
+            expected_types = {
+                "NSPrivacyCollectedDataTypeName", "NSPrivacyCollectedDataTypeEmailAddress",
+                "NSPrivacyCollectedDataTypePhoneNumber", "NSPrivacyCollectedDataTypeUserID",
+                "NSPrivacyCollectedDataTypeOtherFinancialInfo",
+                "NSPrivacyCollectedDataTypeEmailsOrTextMessages",
+                "NSPrivacyCollectedDataTypeOtherUserContent",
+            }
+            audit.check("privacy manifest covers collected data types",
+                        expected_types.issubset(declared_types),
+                        f"{len(declared_types)} types declared")
+            accessed = {
+                item.get("NSPrivacyAccessedAPIType"): set(item.get("NSPrivacyAccessedAPITypeReasons", []))
+                for item in privacy.get("NSPrivacyAccessedAPITypes", [])
+                if isinstance(item, dict)
+            }
+            audit.check("privacy manifest declares UserDefaults reason",
+                        "CA92.1" in accessed.get("NSPrivacyAccessedAPICategoryUserDefaults", set()))
+            audit.check("privacy manifest declares disk space reason",
+                        "E174.1" in accessed.get("NSPrivacyAccessedAPICategoryDiskSpace", set()))
+        except (plistlib.InvalidFileException, ValueError, TypeError):
+            audit.check("privacy manifest parses", False)
+
+    icon = root / "Resources/Assets.xcassets/AppIcon.appiconset/Contents.json"
+    if icon.is_file():
+        icon_json = icon.read_text(encoding="utf-8")
+        audit.check("single 1024 app icon", '"size" : "1024x1024"' in icon_json)
+        icon_png = root / "Resources/Assets.xcassets/AppIcon.appiconset/ftc-team-hub-app-icon.png"
+        audit.check("app icon image present", icon_png.is_file())
+        if icon_png.is_file():
+            raw = icon_png.read_bytes()
+            opaque = (len(raw) >= 26 and raw[:8] == b"\x89PNG\r\n\x1a\n"
+                      and raw[25] in (0, 2, 3) and b"tRNS" not in raw)
+            audit.check("app icon is opaque 1024 RGB PNG", opaque)
+    else:
+        audit.check("app icon catalog exists", False)
+
+    index_path = root / "firebase/firestore.indexes.json"
+    index_text = index_path.read_text(encoding="utf-8") if index_path.is_file() else ""
+    audit.check("chat composite index present",
+                '"collectionGroup": "messages"' in index_text and '"__name__"' in index_text)
+
+    ai_hits: list[str] = []
+    secret_hits: list[str] = []
+    for path in iter_text_files(root):
+        relative = path.relative_to(root).as_posix()
+        if "GoogleService-Info.plist" in relative:
+            # Firebase iOS configuration is a public client configuration injected by CI.
+            continue
+        try:
+            text = path.read_text(encoding="utf-8")
+        except UnicodeDecodeError:
+            continue
+        if path.suffix == ".swift" or path.suffix in {".plist", ".mjs"}:
+            for match in CLOUD_AI_PATTERN.finditer(text):
+                line = text.count("\n", 0, match.start()) + 1
+                ai_hits.append(f"{relative}:{line}:{match.group(0)}")
+        if path.suffix in {".swift", ".plist", ".yml", ".json", ".mjs", ".sh"}:
+            for label, pattern in SECRET_PATTERNS.items():
+                if pattern.search(text):
+                    secret_hits.append(f"{relative}:{label}")
+    forbidden = forbidden_files(root)
+    audit.check("no cloud-AI provider in runtime sources", not ai_hits, "; ".join(ai_hits[:5]))
+    audit.check("no private credentials or signing material", not secret_hits and not forbidden,
+                "; ".join((secret_hits + forbidden)[:5]))
+
+    rules = (root / "firebase/firestore.rules").read_text(encoding="utf-8") if (root / "firebase/firestore.rules").is_file() else ""
+    for marker in ["verifiedAccount()", "workspaces/{team}", "workspaceUsers/{uid}/memberships", "invites/{address}",
+                   "'apple.com'", "administrator(team)", "financeFields", "'financeEntry'", "'bomLine'", "'meeting'",
+                   "financeRecords", "createsWorkspace", "validApprover", "financeKind"]:
+        audit.check(f"rules include {marker}", marker in rules)
+
+    view_model = (root / "Core/Auth/AuthenticationViewModel.swift").read_text(encoding="utf-8") \
+        if (root / "Core/Auth/AuthenticationViewModel.swift").is_file() else ""
+    audit.check("Sign in with Apple implemented",
+                "func signInWithApple" in view_model and "ASAuthorizationAppleIDRequest" in view_model)
+    audit.check("provider reauthentication implemented",
+                all(name in view_model for name in
+                    ["reauthenticateWithApple", "reauthenticateWithGoogle", "reauthenticateWithPassword"]))
+    audit.check("account deletion with ownership handoff implemented",
+                "func deleteAccount" in view_model and "ownershipHandoffRequired" in view_model
+                and "AccountLocalData.scheduleRemoval" in view_model
+                and "performScheduledRemovals" in view_model)
+    audit.check("Apple token revocation attempted during deletion",
+                "revokeToken(withAuthorizationCode:" in view_model
+                and "authorizationCode" in view_model)
+
+    app_unit = count_tests(root / "Tests/FTCTeamHubTests.swift")
+    native = count_tests(root / "Tests/NativeCollaborationTests.swift")
+    ui_tests = count_tests(root / "UITests/WorkspaceSmokeTests.swift")
+    audit.check("app unit tests present", app_unit >= 18, f"{app_unit} test functions")
+    audit.check("native integration test present", native >= 1, f"{native} test function")
+    audit.check("UI smoke tests present", ui_tests >= 10, f"{ui_tests} test functions")
+
+    for relative in [
+        "docs/release-report.md", "docs/implementation-checklist.md", "docs/known-limitations.md",
+        "docs/release.md", "docs/signed-build.md", "docs/design-system.md", "docs/schema.md", "docs/architecture.md",
+        "docs/data-provenance.md", "docs/migration.md", "docs/assistant.md", "docs/account-lifecycle.md",
+        "docs/operations.md", "docs/source-inventory.md", "docs/screenshots/README.md", "release/README.md",
+        "release/SHA256SUMS.txt",
+    ]:
+        audit.check(f"release documentation {relative}", (root / relative).is_file())
+
+    shots = sorted((root / "docs/screenshots").glob("*.png"))
+    audit.check("17 CI screenshots present", len(shots) == 17, f"{len(shots)} PNG files")
+
+    restore = (root / "firebase/restore-workspace.mjs").read_text(encoding="utf-8") \
+        if (root / "firebase/restore-workspace.mjs").is_file() else ""
+    audit.check("workspace restore accepts operations records",
+                all(f"'{kind}'" in restore for kind in ["budget", "financeEntry", "purchase", "bomLine", "meeting"]))
+
+    if manifest.is_file():
+        expected = [line.strip() for line in manifest.read_text(encoding="utf-8").splitlines() if line.strip()]
+        actual = manifest_hashes(root)
+        audit.check("app target matches the source integrity manifest", expected == actual,
+                    f"{len(actual)} files hashed")
+        if expected != actual:
+            missing = sorted(set(expected) - set(actual))
+            added = sorted(set(actual) - set(expected))
+            if missing:
+                print("  missing or changed: " + ", ".join(item.split("  ", 1)[-1] for item in missing[:8]))
+            if added:
+                print("  new or changed: " + ", ".join(item.split("  ", 1)[-1] for item in added[:8]))
+    else:
+        audit.warn("source integrity manifest not present", str(manifest))
+
+    head = git_value(root, "rev-parse", "HEAD")
+    if head:
+        commit_file = root / "release/commit.txt"
+        if commit_file.is_file():
+            artifact_commit = commit_file.read_text(encoding="utf-8").strip()
+            audit.check("artifact commit.txt records the 1.5 release commit",
+                        artifact_commit == args.expected_commit, artifact_commit)
+        else:
+            audit.warn("release/commit.txt missing", "cannot cross-check the artifact commit")
+        if head.startswith(args.expected_commit[:12]):
+            audit.check("git HEAD is the release commit", True, head)
+        else:
+            audit.check("git history contains the 1.5 release commit",
+                        git_is_ancestor(root, args.expected_commit, head),
+                        f"HEAD {head[:12]}")
+        status = git_value(root, "status", "--porcelain")
+        if status:
+            audit.warn("working tree contains packaging changes",
+                       f"{len(status.splitlines())} entries; app-target drift is checked by the manifest")
+    else:
+        audit.warn("git metadata unavailable", "cannot verify HEAD; manifest still applies")
+
+    if not (root / "Resources/GoogleService-Info.plist").is_file():
+        audit.warn("Firebase plist absent from source checkout",
+                   "expected; CI secret FTCTEAMHUB_FIREBASE_PLIST_BASE64 injects it")
+
+    return audit.report()
+
+
+if __name__ == "__main__":
+    sys.exit(main())

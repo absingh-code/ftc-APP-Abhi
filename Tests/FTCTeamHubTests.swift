@@ -235,6 +235,66 @@ final class FTCTeamHubTests: XCTestCase {
         XCTAssertEqual(TeamDirectory().label(36611), "#36611")
     }
 
+    func testFinanceSummaryTracksPartialPaymentAndCancellation() {
+        let category = BudgetCategory(name: "Mechanical", plannedCents: 50_000, season: 2026)
+        let approved = FinanceEntry(amountCents: 10_000, paidCents: 6_000, status: .approved,
+                                    requestedBy: "mentor", season: 2026)
+        let canceled = FinanceEntry(amountCents: 5_000, status: .canceled, requestedBy: "mentor", season: 2026)
+        let submitted = FinanceEntry(amountCents: 2_500, status: .submitted, requestedBy: "scout", season: 2026)
+        let summary = OperationsMath.summary(categories: [category], entries: [approved, canceled, submitted])
+        XCTAssertEqual(summary.plannedCents, 50_000)
+        XCTAssertEqual(summary.spentCents, 6_000)
+        XCTAssertEqual(summary.committedCents, 4_000)
+        XCTAssertEqual(summary.remainingCents, 40_000)
+        XCTAssertEqual(summary.pendingCents, 2_500)
+        XCTAssertEqual(summary.pendingCount, 1)
+        XCTAssertEqual(summary.incomeCents, 0)
+    }
+
+    func testFinanceSummaryCountsOnlyReceivedIncome() {
+        let category = BudgetCategory(name: "Fundraising", plannedCents: 0, season: 2026)
+        let received = FinanceEntry(kind: .income, amountCents: 75_000, status: .received,
+                                    requestedBy: "mentor", season: 2026)
+        let promised = FinanceEntry(kind: .income, amountCents: 20_000, status: .submitted,
+                                    requestedBy: "mentor", season: 2026)
+        let summary = OperationsMath.summary(categories: [category], entries: [received, promised])
+        XCTAssertEqual(summary.incomeCents, 75_000)
+        XCTAssertEqual(summary.remainingCents, 0)
+    }
+
+    func testOperationsMoneyParsingAndShortageDoNotRoundSilently() {
+        XCTAssertEqual(OperationsMath.cents(from: "$1,234.56"), 123_456)
+        XCTAssertEqual(OperationsMath.cents(from: "0.05"), 5)
+        XCTAssertEqual(OperationsMath.cents(from: "500"), 50_000)
+        XCTAssertEqual(OperationsMath.plainMoney(123_456), "1234.56")
+        XCTAssertEqual(OperationsMath.plainMoney(50_000), "500")
+        XCTAssertNil(OperationsMath.cents(from: "1.234"))
+        XCTAssertNil(OperationsMath.cents(from: "-2"))
+        XCTAssertNil(OperationsMath.cents(from: "abc"))
+        XCTAssertNil(OperationsMath.cents(from: ""))
+        XCTAssertEqual(OperationsMath.shortage(required: 4, onHand: 1), 3)
+        XCTAssertEqual(OperationsMath.shortage(required: 1, onHand: 5), 0)
+        XCTAssertEqual(OperationsMath.shortageCents(required: 4, onHand: 1, unitCents: 3_499), 10_497)
+    }
+
+    @MainActor
+    func testOperationsRecordRoundTripPreservesPartialPaymentAndSeason() throws {
+        let schema = WorkspaceStore.current
+        let config = ModelConfiguration(schema: schema, isStoredInMemoryOnly: true, cloudKitDatabase: .none)
+        let container = try ModelContainer(for: schema, configurations: [config])
+        let entry = FinanceEntry(amountCents: 12_345, paidCents: 4_000, status: .approved,
+                                 vendor: "AndyMark", purpose: "Motor", requestedBy: "scout-a", season: 2026)
+        let record = try XCTUnwrap(SharedRecord.capture(entry))
+        try record.apply(in: container.mainContext, deleted: false)
+        try container.mainContext.save()
+        let rows = try container.mainContext.fetch(FetchDescriptor<FinanceEntry>())
+        XCTAssertEqual(rows.count, 1)
+        XCTAssertEqual(rows.first?.amountCents, 12_345)
+        XCTAssertEqual(rows.first?.paidCents, 4_000)
+        XCTAssertEqual(rows.first?.season, 2026)
+        XCTAssertEqual(rows.first?.statusValue, .approved)
+    }
+
     private func decodeMatch(_ json: String) throws -> FTCMatch {
         try JSONDecoder().decode(FTCMatch.self, from: Data(json.utf8))
     }

@@ -12,8 +12,45 @@ struct TeamTabView: View {
         List {
             if let team = auth.team {
                 Section {
-                    TeamIdentity(name: team.name, number: team.number)
-                    Link("FIRST Team Profile", destination: URL(string: "https://ftc-events.firstinspires.org/team/\(team.number)")!)
+                    VStack(alignment: .leading, spacing: DS.Spacing.sm) {
+                        ConsoleEyebrow(text: "FTC #\(team.number)")
+                        Text(team.name)
+                            .font(.system(.largeTitle, design: .default).weight(.bold))
+                            .fontWidth(.compressed)
+                            .lineLimit(2)
+                            .minimumScaleFactor(0.65)
+                            .accessibilityAddTraits(.isHeader)
+                        HStack(spacing: DS.Spacing.sm) {
+                            ConsoleStatus(title: team.roleLabel, tone: DS.Color.mint)
+                            if let workspace {
+                                ConsoleStatus(title: workspace.online ? "Synced" : "Offline",
+                                              tone: workspace.online ? DS.Color.muted : DS.Color.signal)
+                            }
+                            Spacer(minLength: 0)
+                        }
+                        Link("FIRST team profile", destination: URL(string: "https://ftc-events.firstinspires.org/team/\(team.number)")!)
+                            .font(.footnote)
+                    }
+                    .padding(.vertical, DS.Spacing.xs)
+                }
+            }
+            Section("Operations") {
+                NavigationLink { OperationsHubView() } label: {
+                    Label("Operations Overview", systemImage: "chart.bar.doc.horizontal")
+                }
+                if workspace?.team.canCoordinate == true {
+                    NavigationLink { FinanceOverviewView() } label: {
+                        Label("Finance & Budget", systemImage: "banknote")
+                    }
+                    NavigationLink { ProcurementView() } label: {
+                        Label("Procurement", systemImage: "shippingbox")
+                    }
+                }
+                NavigationLink { PartPlanView() } label: {
+                    Label("Part Plan", systemImage: "square.stack.3d.up")
+                }
+                NavigationLink { MeetingsView() } label: {
+                    Label("Meetings & Minutes", systemImage: "person.3")
                 }
             }
             Section("Competition & build") {
@@ -105,6 +142,10 @@ private struct RosterView: View {
                         if workspace.team.canCoordinate && member.id != workspace.uid && !["admin", "mentor"].contains(member.role) {
                             Button("Revoke Access", role: .destructive) { selected = member }
                         }
+                        if workspace.team.role == "admin" && member.id != workspace.uid
+                            && ["mentor", "member", "scout", "viewer"].contains(member.role) {
+                            Button("Make Administrator", systemImage: "key") { promote(member) }
+                        }
                     }
                     .navigationTitle("Member")
                 } label: {
@@ -138,6 +179,13 @@ private struct RosterView: View {
             Button("OK") { failure = nil }
         } message: { Text(failure ?? "") }
     }
+
+    private func promote(_ member: AppUser) {
+        Task {
+            do { try await workspace.promote(member) }
+            catch { failure = "Couldn’t promote this member. Try again." }
+        }
+    }
 }
 
 struct InitialsBadge: View {
@@ -168,9 +216,9 @@ private struct InviteView: View {
             Form {
                 if invited {
                     Section("Invitation ready") {
-                        Text("Invitation saved for \(email.trimmed). They can sign in using this exact verified email and tap Join Wild Circuits (for team 36611). Other teams can use the workspace code.")
+                        Text("Invitation saved for \(email.trimmed). They must sign in with a verified account using this exact email, then enter the workspace code.")
                         LabeledContent("Workspace code", value: workspace.team.id)
-                        ShareLink(item: "You are invited to \(workspace.team.name) Team Hub. Open the app, sign in with the invited email, then tap Join Wild Circuits if joining FTC 36611, or enter workspace code \(workspace.team.id).") {
+                        ShareLink(item: "You are invited to \(workspace.team.name) Team Hub. Open the app, sign in with a verified account using \(email.trimmed), then enter workspace code \(workspace.team.id).") {
                             Label("Share Invitation", systemImage: "square.and.arrow.up")
                         }
                     }
@@ -216,6 +264,7 @@ struct AccountSettingsView: View {
     @AppStorage("appearance") private var appearance = Appearance.dark.rawValue
     @AppStorage("localAssistantEnabled") private var localAssistantEnabled = true
     @State private var signOut = false
+    @State private var showingDeletion = false
     @State private var archive: LegacyArchive?
     @State private var exporting = false
     @State private var archiveStatus: String?
@@ -244,7 +293,9 @@ struct AccountSettingsView: View {
                 let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "—"
                 let build = Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? "—"
                 LabeledContent("Version", value: "\(version) (\(build))")
-                Link("Report an App Issue", destination: URL(string: "https://github.com/absingh-code/FTCTeamHub/issues")!)
+                Link("Privacy Policy", destination: URL(string: "https://github.com/absingh-code/ftc-engineering-portfolio/blob/main/docs/app-store/privacy-policy.md")!)
+                Link("Support", destination: URL(string: "https://github.com/absingh-code/ftc-engineering-portfolio/blob/main/docs/app-store/support.md")!)
+                Link("Report an App Issue", destination: URL(string: "https://github.com/absingh-code/ftc-engineering-portfolio/issues")!)
             }
             if let googleID = auth.previousGoogleID {
                 Section("Legacy records") {
@@ -260,7 +311,12 @@ struct AccountSettingsView: View {
                     if let archiveStatus { Text(archiveStatus).font(.footnote).foregroundStyle(.secondary) }
                 }
             }
-            Section { Button("Sign Out", role: .destructive) { signOut = true } }
+            Section {
+                if auth.canDeleteAccount {
+                    Button("Delete Account", role: .destructive) { showingDeletion = true }
+                }
+                Button("Sign Out", role: .destructive) { signOut = true }
+            }
             FormSaveError(message: auth.membershipError)
         }
         .navigationTitle("Settings")
@@ -274,6 +330,7 @@ struct AccountSettingsView: View {
             Button("Sign Out", role: .destructive, action: auth.signOut)
             Button("Cancel", role: .cancel) {}
         }
+        .sheet(isPresented: $showingDeletion) { NavigationStack { DeleteAccountView() } }
     }
 }
 

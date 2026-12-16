@@ -45,7 +45,10 @@ struct PendingWorkspaceWrite: Identifiable, Codable {
     var eventID: String?
     var requiresAcknowledgement: Bool?
 
-    var collection: String { record != nil ? "records" : announcement ? "announcements" : "messages" }
+    var collection: String {
+        if let record { return record.collectionName }
+        return announcement ? "announcements" : "messages"
+    }
     var documentID: String { record?.id ?? id }
     var label: String { record.map { $0.kind.title } ?? (announcement ? "Announcement" : "Message") }
 }
@@ -87,6 +90,9 @@ final class SharedWorkspace {
     private var messagesListener: ListenerRegistration?
     private var running = true
     private var flushing = false
+    private var loadedCollections: Set<String> = []
+    private var onlineCollections: Set<String> = []
+    private var requiredCollections: [String] { team.canCoordinate ? ["records", "financeRecords"] : ["records"] }
 
     private struct StoredRecord: Codable {
         let record: SharedRecord
@@ -121,18 +127,37 @@ final class SharedWorkspace {
         queueURL = folder.appendingPathComponent("outbox.json")
         composerURL = folder.appendingPathComponent("chat-draft.txt")
         snapshotURL = folder.appendingPathComponent("confirmed-records.json")
+        var restored: [String: StoredRecord] = [:]
         if let data = try? Data(contentsOf: snapshotURL),
            let saved = try? JSONDecoder().decode([String: StoredRecord].self, from: data) {
-            synchronized = saved
-            revisions = saved.mapValues(\.revision)
-            recordsReady = true
+            restored = saved
         }
         if FileManager.default.fileExists(atPath: queueURL.path) {
             pending = try JSONDecoder().decode([PendingWorkspaceWrite].self, from: Data(contentsOf: queueURL))
             for write in pending {
                 try write.record?.apply(in: container.mainContext, deleted: write.deleted)
             }
-            try container.mainContext.save()
+        }
+        if team.canCoordinate {
+            synchronized = restored
+            revisions = restored.mapValues(\.revision)
+            if !restored.isEmpty { recordsReady = true }
+            if !pending.isEmpty { try container.mainContext.save() }
+        } else {
+            // A member or viewer must never see finance data that may remain on
+            // this device from an earlier coordinator role or a shared fixture.
+            let kept = restored.filter { !$0.value.record.isFinance }
+            let keptPending = pending.filter { $0.record?.isFinance != true }
+            if kept.count != restored.count {
+                try JSONEncoder().encode(kept).write(to: snapshotURL,
+                    options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])
+            }
+            if keptPending.count != pending.count { try replaceQueue(keptPending) }
+            try purgeFinanceModels()
+            synchronized = kept
+            revisions = kept.mapValues(\.revision)
+            if !kept.isEmpty { recordsReady = true }
+            if !pending.isEmpty { try container.mainContext.save() }
         }
         start()
     }
@@ -298,6 +323,14 @@ final class SharedWorkspace {
         try await tenant.collection("members").document(member.id).updateData(["active": false])
     }
 
+    func promote(_ member: AppUser) async throws {
+        guard running, team.role == "admin", member.id != uid,
+              ["mentor", "member", "scout", "viewer"].contains(member.role) else {
+            throw WorkspaceError.message("Only an administrator can promote an active teammate.")
+        }
+        try await tenant.collection("members").document(member.id).updateData(["role": "admin"])
+    }
+
     func toggleVote(idea: UUID) async throws {
         let key = idea.uuidString
         let doc = tenant.collection("votes").document(key + ":" + uid)
@@ -345,8 +378,13 @@ final class SharedWorkspace {
             }
         })
         listeners.append(tenant.collection("records").addSnapshotListener(includeMetadataChanges: true) { [weak self] snap, error in
-            Task { @MainActor in self?.receiveRecords(snap, error) }
+            Task { @MainActor in self?.receiveRecords(snap, error, collection: "records") }
         })
+        if team.canCoordinate {
+            listeners.append(tenant.collection("financeRecords").addSnapshotListener(includeMetadataChanges: true) { [weak self] snap, error in
+                Task { @MainActor in self?.receiveRecords(snap, error, collection: "financeRecords") }
+            })
+        }
         listeners.append(tenant.collection("members").whereField("active", isEqualTo: true).addSnapshotListener(includeMetadataChanges: true) { [weak self] snap, error in
             Task { @MainActor in self?.receiveMembers(snap, error) }
         })
@@ -385,29 +423,42 @@ final class SharedWorkspace {
         members = people.sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
     }
 
-    private func receiveRecords(_ snapshot: QuerySnapshot?, _ error: Error?) {
+    private func receiveRecords(_ snapshot: QuerySnapshot?, _ error: Error?, collection: String) {
         guard running else { return }
         if let error {
             #if DEBUG
             let failure = error as NSError
-            print("Firestore records listener failed: \(failure.domain) [\(failure.code)] \(failure.localizedDescription)")
+            print("Firestore \(collection) listener failed: \(failure.domain) [\(failure.code)] \(failure.localizedDescription)")
             #endif
+            onlineCollections.remove(collection)
             online = false
             syncError = "Couldn’t connect to the team records. Retry from Team."
         }
         guard let snapshot else { return }
-        online = !snapshot.metadata.isFromCache
-        guard online, !snapshot.metadata.hasPendingWrites else { return }
+        let fresh = !snapshot.metadata.isFromCache
+        guard fresh, !snapshot.metadata.hasPendingWrites else {
+            if !fresh {
+                onlineCollections.remove(collection)
+                online = requiredCollections.allSatisfy { onlineCollections.contains($0) }
+            }
+            return
+        }
+        loadedCollections.insert(collection)
+        onlineCollections.insert(collection)
+        online = requiredCollections.allSatisfy { onlineCollections.contains($0) }
 
         let context = container.mainContext
         let pendingIDs = Set(pending.compactMap { $0.record?.id })
-        var next = synchronized
+        var next = synchronized.filter { $0.value.record.collectionName != collection }
         var unreadable = false
         do {
             for doc in snapshot.documents {
                 guard let kindValue = doc.get("kind") as? String, let kind = SharedRecordKind(rawValue: kindValue),
                       let key = doc.get("key") as? String, let data = doc.get("data") as? [String: Any],
                       let revision = doc.get("revision") as? String, let deleted = doc.get("deleted") as? Bool else { continue }
+                // Never project legacy finance documents from the shared
+                // collection for a role that cannot read finance records.
+                if !team.canCoordinate, SharedRecord.isFinance(kind) { continue }
                 guard JSONSerialization.isValidJSONObject(data),
                       let payload = try? JSONSerialization.data(withJSONObject: data) else {
                     unreadable = true
@@ -427,7 +478,7 @@ final class SharedWorkspace {
             if context.hasChanges { try context.save() }
             synchronized = next
             revisions = next.mapValues(\.revision)
-            recordsReady = true
+            if loadedCollections.isSuperset(of: requiredCollections) { recordsReady = true }
             do {
                 try JSONEncoder().encode(next).write(to: snapshotURL,
                     options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])
@@ -440,6 +491,20 @@ final class SharedWorkspace {
             context.rollback()
             syncError = "A team record couldn’t be read. Retry the sync from Team."
         }
+    }
+
+    /// Removes any finance rows left in the local SwiftData store for a role
+    /// that is no longer authorized to read them.
+    private func purgeFinanceModels() throws {
+        let context = container.mainContext
+        let budgets = try context.fetch(FetchDescriptor<BudgetCategory>())
+        let entries = try context.fetch(FetchDescriptor<FinanceEntry>())
+        let purchases = try context.fetch(FetchDescriptor<PurchaseRequest>())
+        guard !budgets.isEmpty || !entries.isEmpty || !purchases.isEmpty else { return }
+        for row in budgets { context.delete(row) }
+        for row in entries { context.delete(row) }
+        for row in purchases { context.delete(row) }
+        try context.save()
     }
 
     private static func message(_ doc: QueryDocumentSnapshot) -> WorkspaceMessage? {
@@ -579,6 +644,11 @@ extension SharedRecordKind {
         case .shortlist: "Alliance shortlist"
         case .scrimmage: "Scrimmage"
         case .scrimmageRound: "Scrimmage round"
+        case .budget: "Budget category"
+        case .financeEntry: "Finance entry"
+        case .purchase: "Purchase request"
+        case .bomLine: "Part plan line"
+        case .meeting: "Team meeting"
         }
     }
 }

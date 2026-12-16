@@ -1,0 +1,54 @@
+
+IPA: release\FTCTeamHub-1.5-10-xcode26-unsigned.ipa
+Size: 15,427,540 bytes
+SHA-256: 98d351fc892459e55734e1f2c2b7ee2288bb3910b6eb22cc3805d29cd31e2aa0
+[PASS] published SHA-256 matches: 98d351fc892459e55734e1f2c2b7ee2288bb3910b6eb22cc3805d29cd31e2aa0
+[PASS] ZIP integrity
+[PASS] Payload app bundle: Payload/FTCTeamHub.app
+[PASS] bundle identifier: com.wildcircuits36611.teamhub
+[PASS] marketing version: 1.5
+[PASS] build number: 10
+[PASS] minimum iOS version: 17.0
+[PASS] launch screen configured
+[PASS] camera usage description
+[PASS] iPhone and iPad device family: [1, 2]
+[PASS] arm64 device capability
+[PASS] declared executable exists: FTCTeamHub
+[PASS] Mach-O is an iOS device executable: iOS
+[PASS] Mach-O architecture: arm64
+[PASS] Mach-O minimum OS: 17.0.0
+[PASS] Mach-O SDK: 26.5.0
+[PASS] unsigned app bundle
+[PASS] no embedded provisioning profile
+[PASS] embedded Firebase bundle matches: com.wildcircuits36611.teamhub
+[PASS] embedded Firebase project: wild-circuits-team-hub-20fc8
+[PASS] Google callback URL scheme registered: com.googleusercontent.apps.235466738774-92qu1ae3ijfn6lrne3n3qufvvudrem7f
+[PASS] compiled asset catalog: Payload/FTCTeamHub.app/Assets.car
+RESULT: PASS
+
+IPA: release\FTCTeamHub-1.5-10-xcode27-unsigned.ipa
+Size: 15,104,828 bytes
+SHA-256: c85ad3edc903404036c5d729f0e0ba09ab9aba915e6382345fa98aa39f7ee6f5
+[PASS] published SHA-256 matches: c85ad3edc903404036c5d729f0e0ba09ab9aba915e6382345fa98aa39f7ee6f5
+[PASS] ZIP integrity
+[PASS] Payload app bundle: Payload/FTCTeamHub.app
+[PASS] bundle identifier: com.wildcircuits36611.teamhub
+[PASS] marketing version: 1.5
+[PASS] build number: 10
+[PASS] minimum iOS version: 17.0
+[PASS] launch screen configured
+[PASS] camera usage description
+[PASS] iPhone and iPad device family: [1, 2]
+[PASS] arm64 device capability
+[PASS] declared executable exists: FTCTeamHub
+[PASS] Mach-O is an iOS device executable: iOS
+[PASS] Mach-O architecture: arm64
+[PASS] Mach-O minimum OS: 17.0.0
+[PASS] Mach-O SDK: 27.1.0
+[PASS] unsigned app bundle
+[PASS] no embedded provisioning profile
+[PASS] embedded Firebase bundle matches: com.wildcircuits36611.teamhub
+[PASS] embedded Firebase project: wild-circuits-team-hub-20fc8
+[PASS] Google callback URL scheme registered: com.googleusercontent.apps.235466738774-92qu1ae3ijfn6lrne3n3qufvvudrem7f
+[PASS] compiled asset catalog: Payload/FTCTeamHub.app/Assets.car
+RESULT: PASS

@@ -1,0 +1,186 @@
+# Release Engineering
+
+## Toolchain
+
+| Requirement | Version used |
+|---|---|
+| macOS | Xcode 26.6 build host (`BuildMachineOSBuild 25G332`) and Xcode 27.1 host (`26A434`) |
+| Xcode | 26.6 (`DTXcode 2660`, `17F113`) and 27.1 (`DTXcode 2710`, `27A9275`) |
+| iOS SDK | `iphoneos26.5` / `iphoneos27.1` |
+| XcodeGen | Installed by CI if absent (`brew install xcodegen`) |
+| Python | 3.10+ for `configure-firebase.py`, `verify-ipa.py`, `static-audit.py` |
+| Node | 22 for Firebase emulator tests |
+| Java | 21 for the Firestore emulator |
+| pnpm | 11.25.0 for the Firebase test workspace |
+
+`project.yml` pins Firebase 12.6.0, GoogleSignIn 9.0.0, MLX 0.31.6, and MLXLM 2.31.3. The 2.0 source declares version 2.0, build 11. No 2.0 archive or IPA has been produced; the artifacts in `release/` are 1.5 (10).
+
+## Configuration
+
+The app needs an iOS Firebase configuration for `com.wildcircuits36611.teamhub`.
+
+- Local: place `GoogleService-Info.plist` at `Resources/GoogleService-Info.plist` (gitignored), or set `FTCTEAMHUB_FIREBASE_PLIST_BASE64` to its base64 encoding.
+- CI: repository secret `FTCTEAMHUB_FIREBASE_PLIST_BASE64`.
+- Optional phone auth: `FTCTEAMHUB_FIREBASE_PHONE_CALLBACK_SCHEME` set to the Firebase iOS app's Encoded App ID.
+- Sign in with Apple (source-only after the 1.5 build): enable the capability on App ID `com.wildcircuits36611.teamhub`, regenerate the provisioning profile, and enable the Apple provider in Firebase Authentication with the Services ID and OAuth code flow (needed for token revocation). `scripts/Device.entitlements` and `scripts/Simulator.entitlements` carry `com.apple.developer.applesignin`. The unsigned IPA cannot embed the entitlement, so Apple sign-in cannot complete there; when Apple returns the capability failure, the app shows an unavailable-build error. Use a signed build with the capability. See [`account-lifecycle.md`](account-lifecycle.md).
+
+`scripts/configure-firebase.py` validates the plist's bundle ID and Google client fields, writes the build copy, and injects the reversed client ID URL scheme into the built `Info.plist`. It does not put the plist in source control.
+
+Deploy the Firestore rules and the chat composite index before testing:
+
+```bash
+firebase deploy --only firestore:rules,firestore:indexes
+```
+
+The index is configured for the two-field chat ordering query, which Firestore indexes as a composite. The emulator does not enforce composite indexes, so a green emulator run does not prove a fresh project can load chat; verify on staging after deployment.
+
+The rules now accept verified `apple.com` accounts and authorize administrator handoff, role-normalized self-departure (`active: false` plus `role: member`), membership-index deletion after deactivation, administrator invite listing, coordinator invite deletion, and personal watchlist cleanup. Deploy the rules before testing Sign in with Apple or account deletion; the administrator invite-list query fails against the old rules. The rule change does not alter the delivered IPAs.
+
+Version 2.0 also adds the `budget`, `financeEntry`, `purchase`, `bomLine` and `meeting` record kinds, with finance kinds stored in the coordinator-only `financeRecords` collection. **Deploy the rules before testing Operations against a live project**: without them, these records are rejected even though the app can render locally. The emulator suite covers coordinator-only finance reads/writes, any-team workspace creation, code-based invites and the new roles, but the emulator does not enforce composite indexes and cannot prove the live deployment. Any pre-2.0 finance documents left in `records` need a one-time coordinator migration as described in [`operations.md`](operations.md).
+
+## Local build and test
+
+```bash
+python3 scripts/configure-firebase.py
+xcodegen generate
+bash scripts/test-ios.sh
+bash scripts/build-unsigned-ipa.sh
+```
+
+Outputs:
+
+- Archive: `build/release/FTCTeamHub.xcarchive`
+- IPA: `build/release/FTCTeamHub-<version>-<build>-unsigned.ipa`
+- Digest: `build/release/sha256.txt`
+- Commit: `build/release/commit.txt`
+- Build log: `build/release/xcodebuild.log`
+
+`test-ios.sh` picks the newest available iPhone runtime, or `FTCTEAMHUB_SIMULATOR_RUNTIME` (for example `iOS-26-2`), runs unit and UI tests, and exports screenshot attachments to `build/test/screenshots`.
+
+## Verify the 2.0 source tree without Xcode
+
+On Windows (or any host without Xcode) the source and Firebase rules can still be checked:
+
+```bash
+python3 scripts/swift-sanity.py
+python3 scripts/static-audit.py --self-test
+python3 scripts/static-audit.py
+PATH="../.tools/node/node-v22.14.0-win-x64:$PATH" \
+  node firebase/node_modules/firebase-tools/lib/bin/firebase.js emulators:exec \
+  --only firestore,auth --project demo-ftcteamhub \
+  "node --test firebase/workspace.test.mjs firebase/edge-cases.test.mjs"
+```
+
+Expected: `swift-sanity` passes, the static audit passes against `release/app-source-manifest.2.0.txt`, the self-test catches its forbidden fixtures, and the emulator reports 174/174. These checks do **not** compile SwiftUI, render a screen, or install an app. A green run is source evidence only.
+
+After changing app-target sources, regenerate the manifest deliberately:
+
+```bash
+python3 scripts/static-audit.py --write-manifest
+```
+
+The default manifest is now `release/app-source-manifest.2.0.txt`. `release/app-source-manifest.txt` remains the integrity record for the delivered 1.5 IPAs; do not overwrite it.
+
+## Signed build
+
+See [`signed-build.md`](signed-build.md) for the verified bundle ID/capability table, Firebase plist steps, paid-program and provisioning requirements, the Xcode GUI archive/export flow, and Windows limitations.
+
+Only on an authorized Mac with a valid codesigning identity, a provisioning profile for `com.wildcircuits36611.teamhub`, and a team-approved `ExportOptions.plist`:
+
+```bash
+cp scripts/ExportOptions.release-testing.plist.example scripts/ExportOptions.plist
+# Replace ABCDE12345 in scripts/ExportOptions.plist with the real 10-character team ID.
+export FTCTEAMHUB_APPLE_TEAM_ID=ABCDE12345
+export FTCTEAMHUB_EXPORT_OPTIONS_PLIST="$PWD/scripts/ExportOptions.plist"
+bash scripts/build-signed-ipa.sh
+```
+
+The script:
+
+1. Rejects a malformed team ID, a non-absolute/missing export plist, a mismatched `teamID`, a non-`export` destination, and an empty keychain.
+2. Refuses to start with any dirty worktree (including untracked files) and a modified `Resources/Info.plist`, so the recorded commit identifies the source; it restores the plist after the build.
+3. Configures Firebase, generates the project, archives with `DEVELOPMENT_TEAM`, `-skipPackagePluginValidation`, and provisioning updates, exports, and requires exactly one IPA.
+4. Verifies the ZIP, deep/strict signature, `TeamIdentifier`, bundle ID, embedded Firebase plist, and Sign in with Apple entitlement, then writes SHA-256 and commit files.
+
+Signing does not change the app source. Keep the bundle ID: the embedded Firebase iOS app and reversed Google client scheme are bound to it. A different bundle ID needs a matching Firebase app, plist, and OAuth client.
+
+## CI
+
+`.github/workflows/ios.yml` runs on pushes to `main` and `upgrade/**`, pull requests to `main`, and manual dispatch.
+
+| Job | Runner | What it proves |
+|---|---|---|
+| `ipa` | `macos-26` | Release archive and unsigned IPA on Xcode 26 |
+| `simulator` | `macos-26` | Firebase emulators, seeded native workspace, unit + UI tests, screenshot export |
+| `film-ipa` | `xcode-27` | Release archive with the iOS 27 film-vision path |
+| `firebase` | `ubuntu-latest` | Firestore rules and two-client collaboration tests |
+
+The `film-ipa` job requires a runner labeled `xcode-27`. Confirm the repository's runner group before depending on it.
+
+Run [47477616515](https://github.com/absingh-code/FTCTeamHub/actions/runs/47477616515) is the provenance for the delivered IPAs. Its Xcode 26 artifact digest is `sha256:6c323fb7…badf1f`; the Xcode 27 artifact digest is `sha256:9b26b7ca…ea1a9a8`. Both were recomputed locally.
+
+## Install an unsigned IPA
+
+An unsigned IPA is an archive, not an installable app. Sign it with a development or Ad Hoc identity and a profile that includes the target device UDID. Xcode's Devices window, Apple Configurator, or a reputable sideloading tool can do this. The signing identity need not be the team's distribution identity for a local test.
+
+Before installing:
+
+- Use a Firebase iOS app registered for the exact bundle ID, or update the plist/OAuth client and rebuild.
+- If the device is not in the profile, add it and regenerate the profile.
+- Expect Google sign-in to fail if the URL scheme or bundle ID no longer matches Firebase.
+
+The delivered archives are unsigned, so their `embedded.mobileprovision` is intentionally absent and `codesign --verify` will fail until they are signed. That is expected, not a packaging defect.
+
+## Verify the delivered package
+
+No Mac is needed:
+
+```bash
+(cd release && sha256sum -c SHA256SUMS.txt)
+python3 scripts/verify-ipa.py release/*.ipa
+python3 scripts/static-audit.py --self-test
+python3 scripts/static-audit.py
+```
+
+`verify-ipa.py` checks the ZIP, bundle, plist, Mach-O platform/CPU/min-OS, unsigned state, Firebase configuration, Google URL scheme, asset catalog, and published SHA-256. `static-audit.py` re-hashes every app-target file against a manifest, checks git HEAD, and rejects cloud-AI providers, private keys, signing files, and unapproved `.env` files. Its `--self-test` proves the forbidden-file scan rejects a temporary `.p8`/`.env` fixture.
+
+`release/app-source-manifest.txt` describes the source used for the delivered `1.5 (10)` IPAs. The working tree now also contains the source-only Sign in with Apple and account-deletion work, which has **not** been built. That tree is recorded separately in `release/app-source-manifest.auth-work.txt` and verified with:
+
+```bash
+python3 scripts/static-audit.py --manifest release/app-source-manifest.auth-work.txt
+```
+
+The default audit will report source drift until the new build exists; that is the intended drift detector working. After the new archive is built and tested, regenerate `release/app-source-manifest.txt`, remove the temporary manifest, and record the new commit. Never regenerate the release manifest to hide an unintended change: it is a drift detector, not proof that a binary came from the current tree.
+
+## Reproduce the exact source
+
+```bash
+git clone https://github.com/absingh-code/FTCTeamHub.git
+cd FTCTeamHub
+git checkout bc05ca7945c72a7d5e149bec4caf4617fb324b05
+python3 scripts/configure-firebase.py   # needs the authorized plist
+xcodegen generate
+bash scripts/build-unsigned-ipa.sh
+```
+
+A rebuild is byte-for-byte reproducible only with the same Xcode build, SDK, dependency resolution, and Firebase plist. The delivered SHA-256 values identify the exact archives from CI; a local rebuild may differ in timestamps or signing metadata even when behavior is identical.
+
+## Release checklist
+
+- [ ] `git status` clean; commit equals `bc05ca7` or a reviewed successor.
+- [ ] App-source manifest matches (`scripts/static-audit.py`).
+- [ ] `xcodegen generate` succeeds.
+- [ ] Unit and UI tests pass on the chosen simulator runtime.
+- [ ] Firebase emulator suite passes.
+- [ ] Firestore rules and the `messages` composite index are deployed; chat loads on a fresh project.
+- [ ] Archive succeeds for both Xcode 26 and 27 if the film path matters.
+- [ ] `verify-ipa.py` passes on every artifact.
+- [ ] SHA-256 and commit recorded next to each IPA.
+- [ ] Sign in with Apple capability enabled, provisioning profile regenerated, and `codesign -d --entitlements :-` shows `com.apple.developer.applesignin`.
+- [ ] Firebase Apple provider configured and the updated Firestore rules deployed.
+- [ ] Signed export verified with `codesign --verify --deep --strict`.
+- [ ] Physical-device smoke test: launch, sign in, event load, scout save, chat, camera, offline/reconnect.
+- [ ] Live-account test with two users and a revoked member.
+- [ ] Account lifecycle matrix passed: Apple sign-in (shared and relay email), password/Google/Apple reauthentication, stale-session refusal, sole-administrator handoff, sole-member warning with active-invite cancellation, invite/deletion race observation, forced local-cleanup retry, unverified-account deletion, and two-account isolation.
+- [ ] Confirm Apple token revocation succeeds from the signed build, and that the manual-removal notice appears when it cannot complete.
+- [ ] Known limitations reviewed with the team.

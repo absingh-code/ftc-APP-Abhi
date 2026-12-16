@@ -22,7 +22,20 @@ if ! security find-identity -v -p codesigning | grep -Eq '[1-9][0-9]* valid iden
 fi
 
 cd "$(dirname "$0")/.."
-git diff --quiet -- Resources/Info.plist || {
+info_backup="$(mktemp)"
+cp Resources/Info.plist "$info_backup"
+verification=""
+cleanup() {
+  cp "$info_backup" Resources/Info.plist
+  rm -f "$info_backup"
+  [[ -z "$verification" ]] || rm -rf "$verification"
+}
+trap cleanup EXIT
+if [[ -n "$(git status --porcelain)" ]]; then
+  echo "Commit or stash every source change before a signed build; the archive must identify one commit." >&2
+  exit 1
+fi
+git diff --quiet HEAD -- Resources/Info.plist || {
   echo "Start from a clean Resources/Info.plist to record the signed source commit." >&2
   exit 1
 }
@@ -38,9 +51,9 @@ test -f Resources/GoogleService-Info.plist || {
 xcodegen generate
 xcodebuild -project FTCTeamHub.xcodeproj -scheme FTCTeamHub -configuration Release \
   -destination 'generic/platform=iOS' -archivePath "$archive" DEVELOPMENT_TEAM="$team" \
-  archive 2>&1 | tee "$release/archive.log"
+  -skipPackagePluginValidation -allowProvisioningUpdates archive 2>&1 | tee "$release/archive.log"
 xcodebuild -exportArchive -archivePath "$archive" -exportPath "$release/export" \
-  -exportOptionsPlist "$export_options" 2>&1 | tee "$release/export.log"
+  -exportOptionsPlist "$export_options" -allowProvisioningUpdates 2>&1 | tee "$release/export.log"
 
 shopt -s nullglob
 ipas=("$release/export/"*.ipa)
@@ -49,12 +62,13 @@ if [[ "${#ipas[@]}" -ne 1 ]]; then
   exit 1
 fi
 verification="$(mktemp -d)"
-trap 'rm -rf "$verification"' EXIT
 unzip -tq "${ipas[0]}"
 unzip -q "${ipas[0]}" -d "$verification"
 app="$verification/Payload/FTCTeamHub.app"
 codesign --verify --deep --strict "$app"
 codesign -dv "$app" 2>&1 | grep -Fx "TeamIdentifier=$team"
+test -f "$app/GoogleService-Info.plist"
+codesign -d --entitlements :- "$app" 2>/dev/null | grep -q 'com.apple.developer.applesignin'
 test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$app/Info.plist")" = 'com.wildcircuits36611.teamhub'
 shasum -a 256 "${ipas[0]}" | tee "$release/sha256.txt"
 git rev-parse HEAD > "$release/commit.txt"

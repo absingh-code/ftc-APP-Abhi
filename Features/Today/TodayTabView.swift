@@ -11,6 +11,11 @@ struct TodayTabView: View {
     @Query private var tasks: [TaskItem]
     @Query(sort: \TeamEventRecord.date) private var localEvents: [TeamEventRecord]
     @Query(sort: \RobotIssue.updated, order: .reverse) private var issues: [RobotIssue]
+    @Query private var budgetCategories: [BudgetCategory]
+    @Query private var financeEntries: [FinanceEntry]
+    @Query private var purchaseRequests: [PurchaseRequest]
+    @Query private var partPlans: [PartPlanLine]
+    @Query private var teamMeetings: [TeamMeeting]
     @Environment(\.dynamicTypeSize) private var textSize
     @State private var addingIssue = false
     @State private var addingTask = false
@@ -25,6 +30,25 @@ struct TodayTabView: View {
         }.sorted { ($0.deadline ?? .distantFuture) < ($1.deadline ?? .distantFuture) }
     }
 
+    private var operationsSeason: Int { shared?.activeSeason ?? competition.season }
+    private var canCoordinate: Bool { shared?.team.canCoordinate ?? false }
+    private var financeSummary: FinanceSummary {
+        OperationsMath.summary(categories: budgetCategories.filter { $0.season == operationsSeason },
+                              entries: financeEntries.filter { $0.season == operationsSeason })
+    }
+    private var openPurchases: [PurchaseRequest] {
+        purchaseRequests.filter { $0.isOpen && $0.season == operationsSeason }
+    }
+    private var pendingApprovals: [PurchaseRequest] {
+        openPurchases.filter { $0.statusValue == .submitted }
+    }
+    private var nextMeeting: TeamMeeting? {
+        teamMeetings.filter(\.isUpcoming).sorted { $0.date < $1.date }.first
+    }
+    private var partShortages: [PartPlanLine] {
+        partPlans.filter { $0.shortage > 0 }
+    }
+
     var body: some View {
         NavigationStack {
             List {
@@ -32,6 +56,7 @@ struct TodayTabView: View {
                     homeHeader
                     nextMatch
                     shortcuts
+                    operationsSnapshot
                     operationsOverview
                 }
                 .listRowInsets(EdgeInsets(top: 5, leading: DS.Spacing.xl, bottom: 5, trailing: DS.Spacing.xl))
@@ -145,6 +170,61 @@ struct TodayTabView: View {
         }
     }
 
+    private var operationsSnapshot: some View {
+        NavigationLink {
+            OperationsHubView()
+        } label: {
+            VStack(alignment: .leading, spacing: DS.Spacing.md) {
+                HStack {
+                    ConsoleEyebrow(text: "Operations · Season \(operationsSeason)")
+                    Spacer()
+                    Image(systemName: "arrow.up.right")
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(DS.Color.muted)
+                        .accessibilityHidden(true)
+                }
+                ViewThatFits(in: .horizontal) {
+                    HStack(alignment: .top, spacing: DS.Spacing.lg) { operationsMetrics }
+                    VStack(alignment: .leading, spacing: DS.Spacing.sm) { operationsMetrics }
+                }
+                if !partShortages.isEmpty {
+                    Text("\(partShortages.count) part\(partShortages.count == 1 ? "" : "s") short for the current build")
+                        .font(.caption)
+                        .foregroundStyle(DS.Color.signal)
+                }
+            }
+            .padding(DS.Spacing.lg)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(DS.Color.surface)
+            .overlay(alignment: .leading) {
+                Rectangle().fill(DS.Color.mint).frame(width: 2)
+            }
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityHint("Open team operations")
+    }
+
+    @ViewBuilder private var operationsMetrics: some View {
+        if canCoordinate {
+            ConsoleMetric(label: "Remaining plan",
+                          value: financeSummary.plannedCents == 0 ? "—" : OperationsMath.compactMoney(financeSummary.remainingCents),
+                          detail: financeSummary.plannedCents == 0 ? "No budget yet" : "\(OperationsMath.compactMoney(financeSummary.spentCents)) paid",
+                          tone: financeSummary.overBudget ? DS.Color.allianceRed : DS.Color.ink)
+            ConsoleMetric(label: "Approvals",
+                          value: "\(pendingApprovals.count)",
+                          detail: pendingApprovals.isEmpty ? "Nothing waiting" : OperationsMath.compactMoney(pendingApprovals.reduce(0) { $0 + max(0, $1.estimatedCents) }),
+                          tone: pendingApprovals.isEmpty ? DS.Color.ink : DS.Color.signal)
+        } else {
+            ConsoleMetric(label: "Part shortages",
+                          value: "\(partShortages.count)",
+                          detail: partShortages.isEmpty ? "Build list is complete" : "Needs attention")
+        }
+        ConsoleMetric(label: "Next meeting",
+                      value: nextMeeting.map { $0.date.formatted(.dateTime.month(.abbreviated).day()) } ?? "—",
+                      detail: nextMeeting?.title ?? "None scheduled")
+    }
+
     private var operationsOverview: some View {
         VStack(alignment: .leading, spacing: DS.Spacing.md) {
             Text("Team readiness").font(.headline).accessibilityAddTraits(.isHeader)
@@ -208,11 +288,20 @@ struct TodayTabView: View {
                 .foregroundStyle(DS.Color.accent)
                 .accessibilityAddTraits(.isHeader)
             if let event = competition.selected, let match = competition.upcomingMatch, let detail = competition.detail {
-                Text(match.label).font(DS.Font.display).monospacedDigit()
+                HStack(alignment: .top, spacing: DS.Spacing.lg) {
+                    VStack(alignment: .leading, spacing: 2) {
+                        ConsoleEyebrow(text: "Match")
+                        Text(match.label)
+                            .font(.system(.largeTitle, design: .default).weight(.bold))
+                            .fontWidth(.compressed)
+                            .monospacedDigit()
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.55)
+                    }
+                    Spacer(minLength: 0)
+                    MatchClock(date: match.scheduledDate, zone: event.zone)
+                }
                 Text(event.name).font(.subheadline).foregroundStyle(DS.Color.detail)
-                MatchTime(match: match)
-                    .environment(\.timeZone, event.zone)
-                    .font(.subheadline.monospacedDigit())
                 if let entry = match.competitors.first(where: { $0.teamNumber == competition.teamNumber }) {
                     Label([entry.alliance.capitalized + " alliance", entry.station].compactMap { $0 }.joined(separator: " · "),
                           systemImage: "location")

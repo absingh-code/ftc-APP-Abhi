@@ -4,6 +4,7 @@
 **/xcuserdata/
 .DS_Store
 Resources/GoogleService-Info.plist
+scripts/ExportOptions.plist
 /firebase/node_modules/
 /*-debug.log
 /.firebase/

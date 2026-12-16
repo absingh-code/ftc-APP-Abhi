@@ -1,0 +1,2 @@
+FTCTeamHub-1.5-10-xcode27-unsigned.ipa: OK
+FTCTeamHub-1.5-10-xcode26-unsigned.ipa: OK

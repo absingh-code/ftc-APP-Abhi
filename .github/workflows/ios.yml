@@ -121,4 +121,4 @@ jobs:
       - name: Test Firebase rules and collaboration
         run: |
           pnpm --dir firebase install --frozen-lockfile --ignore-scripts
-          firebase/node_modules/.bin/firebase emulators:exec --only firestore,auth --project demo-ftcteamhub 'node --test firebase/workspace.test.mjs'
+          firebase/node_modules/.bin/firebase emulators:exec --only firestore,auth --project demo-ftcteamhub 'node --test firebase/workspace.test.mjs firebase/edge-cases.test.mjs'

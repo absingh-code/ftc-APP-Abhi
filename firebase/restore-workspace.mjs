@@ -6,7 +6,10 @@ import { collection, doc, getDoc, getDocs, runTransaction, serverTimestamp } fro
 const projectId = 'demo-ftcteamhub';
 const kinds = new Set(['task', 'note', 'idea', 'inventory', 'teamEvent', 'matchReport', 'pitReport',
   'scoutAssignment', 'issue', 'checklistTemplate', 'checklistRun', 'matchPlan', 'practiceSession',
-  'practiceTrial', 'shortlist', 'scrimmage', 'scrimmageRound']);
+  'practiceTrial', 'shortlist', 'scrimmage', 'scrimmageRound', 'budget', 'financeEntry', 'purchase',
+  'bomLine', 'meeting']);
+const financeKinds = new Set(['budget', 'financeEntry', 'purchase']);
+const collectionFor = (row) => financeKinds.has(row.kind) ? 'financeRecords' : 'records';
 const workspaceID = /^[a-z0-9-]{4,64}$/;
 const revisionID = /^[0-9A-F]{8}-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{12}$/;
 
@@ -41,8 +44,9 @@ export async function restoreWorkspace(db, archive, target, apply = false) {
   if (!entity.exists() || entity.get('number') !== archive.teamNumber) {
     throw new Error('Create the target emulator workspace and set its team number before restoring.');
   }
-  const existing = await getDocs(collection(tenant, 'records'));
-  const revisions = new Map(existing.docs.map((row) => [row.id, row.get('revision')]));
+  const existing = [...(await getDocs(collection(tenant, 'records'))).docs,
+    ...(await getDocs(collection(tenant, 'financeRecords'))).docs];
+  const revisions = new Map(existing.map((row) => [row.id, row.get('revision')]));
   const additions = archive.records.filter((row) => !revisions.has(row.id));
   const same = archive.records.filter((row) => revisions.get(row.id) === row.revision);
   const conflicts = archive.records.filter((row) => revisions.has(row.id) && revisions.get(row.id) !== row.revision);
@@ -53,7 +57,7 @@ export async function restoreWorkspace(db, archive, target, apply = false) {
   for (let offset = 0; offset < additions.length; offset += 100) {
     const chunk = additions.slice(offset, offset + 100);
     await runTransaction(db, async (transaction) => {
-      const refs = chunk.map((row) => doc(tenant, 'records', row.id));
+      const refs = chunk.map((row) => doc(tenant, collectionFor(row), row.id));
       const snapshots = await Promise.all(refs.map((ref) => transaction.get(ref)));
       if (snapshots.some((item) => item.exists())) throw new Error('The target changed. Review a new dry run.');
       for (const [index, row] of chunk.entries()) {

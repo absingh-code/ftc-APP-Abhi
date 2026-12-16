@@ -4,6 +4,7 @@ import SwiftData
 enum SharedRecordKind: String, Codable {
     case task, note, idea, inventory, teamEvent, matchReport, pitReport, scoutAssignment, issue, checklistTemplate, checklistRun, matchPlan
     case practiceSession, practiceTrial, shortlist, scrimmage, scrimmageRound
+    case budget, financeEntry, purchase, bomLine, meeting
 }
 
 struct SharedRecord: Codable {
@@ -14,6 +15,17 @@ struct SharedRecord: Codable {
 
     var id: String { Self.id(kind, key) }
     static func id(_ kind: SharedRecordKind, _ key: String) -> String { "\(kind.rawValue):\(key)" }
+
+    /// Budget, ledger and purchase records are the finance domain. They live
+    /// in a separate coordinator-only Firestore collection so Firestore rules
+    /// can keep them out of every other member's listener.
+    static func isFinance(_ kind: SharedRecordKind) -> Bool {
+        switch kind {
+        case .budget, .financeEntry, .purchase: true
+        default: false
+        }
+    }
+    var collectionName: String { Self.isFinance(kind) ? "financeRecords" : "records" }
 
     @MainActor
     static func capture(_ model: any PersistentModel, includeDrafts: Bool = false) throws -> Self? {
@@ -53,6 +65,16 @@ struct SharedRecord: Codable {
             return try make(.scrimmage, row.id.uuidString, nil, ScrimmagePayload(row))
         case let row as ScrimmageRound:
             return try make(.scrimmageRound, row.id.uuidString, nil, ScrimmageRoundPayload(row))
+        case let row as BudgetCategory:
+            return try make(.budget, row.id.uuidString, nil, BudgetCategoryPayload(row))
+        case let row as FinanceEntry:
+            return try make(.financeEntry, row.id.uuidString, row.requestedBy, FinanceEntryPayload(row))
+        case let row as PurchaseRequest:
+            return try make(.purchase, row.id.uuidString, row.requestedBy, PurchaseRequestPayload(row))
+        case let row as PartPlanLine:
+            return try make(.bomLine, row.id.uuidString, nil, PartPlanLinePayload(row))
+        case let row as TeamMeeting:
+            return try make(.meeting, row.id.uuidString, nil, TeamMeetingPayload(row))
         default: return nil
         }
     }
@@ -116,6 +138,16 @@ struct SharedRecord: Codable {
             try decoder.decode(ScrimmagePayload.self, from: payload).apply(in: context, deleted: deleted)
         case .scrimmageRound:
             try decoder.decode(ScrimmageRoundPayload.self, from: payload).apply(in: context, deleted: deleted)
+        case .budget:
+            try decoder.decode(BudgetCategoryPayload.self, from: payload).apply(in: context, deleted: deleted)
+        case .financeEntry:
+            try decoder.decode(FinanceEntryPayload.self, from: payload).apply(in: context, deleted: deleted)
+        case .purchase:
+            try decoder.decode(PurchaseRequestPayload.self, from: payload).apply(in: context, deleted: deleted)
+        case .bomLine:
+            try decoder.decode(PartPlanLinePayload.self, from: payload).apply(in: context, deleted: deleted)
+        case .meeting:
+            try decoder.decode(TeamMeetingPayload.self, from: payload).apply(in: context, deleted: deleted)
         }
     }
 }
@@ -825,5 +857,244 @@ private struct MatchPlanPayload: Codable {
         if let row = try context.fetch(FetchDescriptor<MatchPlan>(predicate: #Predicate { $0.matchKey == key })).first {
             context.delete(row)
         }
+    }
+}
+
+// MARK: - Operations records
+
+private struct BudgetCategoryPayload: Codable {
+    let id: UUID
+    let name: String
+    let plannedCents: Int
+    let season: Int
+    let created: Date
+    let updated: Date
+
+    init(_ row: BudgetCategory) {
+        id = row.id
+        name = row.name
+        plannedCents = row.plannedCents
+        season = row.season
+        created = row.created
+        updated = row.updated
+    }
+
+    @MainActor func apply(in context: ModelContext, deleted: Bool) throws {
+        let key = id
+        let existing = try context.fetch(FetchDescriptor<BudgetCategory>(predicate: #Predicate { $0.id == key })).first
+        if deleted {
+            if let existing { context.delete(existing) }
+            return
+        }
+        let row = existing ?? BudgetCategory(id: id, name: name, plannedCents: plannedCents, season: season, created: created)
+        row.name = name
+        row.plannedCents = plannedCents
+        row.season = season
+        row.updated = updated
+        if existing == nil { context.insert(row) }
+    }
+}
+
+private struct FinanceEntryPayload: Codable {
+    let id: UUID
+    let kind: String
+    let amountCents: Int
+    let paidCents: Int
+    let date: Date
+    let categoryID: UUID?
+    let vendor: String
+    let purpose: String
+    let status: String
+    let requestedBy: String
+    let approvedBy: String?
+    let season: Int
+    let created: Date
+    let updated: Date
+
+    init(_ row: FinanceEntry) {
+        id = row.id
+        kind = row.kind
+        amountCents = row.amountCents
+        paidCents = row.paidCents
+        date = row.date
+        categoryID = row.categoryID
+        vendor = row.vendor
+        purpose = row.purpose
+        status = row.status
+        requestedBy = row.requestedBy
+        approvedBy = row.approvedBy
+        season = row.season
+        created = row.created
+        updated = row.updated
+    }
+
+    @MainActor func apply(in context: ModelContext, deleted: Bool) throws {
+        let key = id
+        let existing = try context.fetch(FetchDescriptor<FinanceEntry>(predicate: #Predicate { $0.id == key })).first
+        if deleted {
+            if let existing { context.delete(existing) }
+            return
+        }
+        let row = existing ?? FinanceEntry(id: id, amountCents: amountCents, requestedBy: requestedBy, created: created)
+        row.kind = kind
+        row.amountCents = amountCents
+        row.paidCents = paidCents
+        row.date = date
+        row.categoryID = categoryID
+        row.vendor = vendor
+        row.purpose = purpose
+        row.status = status
+        row.requestedBy = requestedBy
+        row.approvedBy = approvedBy
+        row.season = season
+        row.updated = updated
+        if existing == nil { context.insert(row) }
+    }
+}
+
+private struct PurchaseRequestPayload: Codable {
+    let id: UUID
+    let title: String
+    let vendor: String
+    let estimatedCents: Int
+    let status: String
+    let categoryID: UUID?
+    let requestedBy: String
+    let approvedBy: String?
+    let expenseID: UUID?
+    let season: Int
+    let notes: String
+    let created: Date
+    let updated: Date
+
+    init(_ row: PurchaseRequest) {
+        id = row.id
+        title = row.title
+        vendor = row.vendor
+        estimatedCents = row.estimatedCents
+        status = row.status
+        categoryID = row.categoryID
+        requestedBy = row.requestedBy
+        approvedBy = row.approvedBy
+        expenseID = row.expenseID
+        season = row.season
+        notes = row.notes
+        created = row.created
+        updated = row.updated
+    }
+
+    @MainActor func apply(in context: ModelContext, deleted: Bool) throws {
+        let key = id
+        let existing = try context.fetch(FetchDescriptor<PurchaseRequest>(predicate: #Predicate { $0.id == key })).first
+        if deleted {
+            if let existing { context.delete(existing) }
+            return
+        }
+        let row = existing ?? PurchaseRequest(id: id, title: title, requestedBy: requestedBy, created: created)
+        row.title = title
+        row.vendor = vendor
+        row.estimatedCents = estimatedCents
+        row.status = status
+        row.categoryID = categoryID
+        row.requestedBy = requestedBy
+        row.approvedBy = approvedBy
+        row.expenseID = expenseID
+        row.season = season
+        row.notes = notes
+        row.updated = updated
+        if existing == nil { context.insert(row) }
+    }
+}
+
+private struct PartPlanLinePayload: Codable {
+    let id: UUID
+    let robotRevision: String
+    let partName: String
+    let partNumber: String
+    let requiredCount: Int
+    let onHandCount: Int
+    let unitCents: Int
+    let supplier: String
+    let notes: String
+    let created: Date
+    let updated: Date
+
+    init(_ row: PartPlanLine) {
+        id = row.id
+        robotRevision = row.robotRevision
+        partName = row.partName
+        partNumber = row.partNumber
+        requiredCount = row.requiredCount
+        onHandCount = row.onHandCount
+        unitCents = row.unitCents
+        supplier = row.supplier
+        notes = row.notes
+        created = row.created
+        updated = row.updated
+    }
+
+    @MainActor func apply(in context: ModelContext, deleted: Bool) throws {
+        let key = id
+        let existing = try context.fetch(FetchDescriptor<PartPlanLine>(predicate: #Predicate { $0.id == key })).first
+        if deleted {
+            if let existing { context.delete(existing) }
+            return
+        }
+        let row = existing ?? PartPlanLine(id: id, partName: partName, created: created)
+        row.robotRevision = robotRevision
+        row.partName = partName
+        row.partNumber = partNumber
+        row.requiredCount = requiredCount
+        row.onHandCount = onHandCount
+        row.unitCents = unitCents
+        row.supplier = supplier
+        row.notes = notes
+        row.updated = updated
+        if existing == nil { context.insert(row) }
+    }
+}
+
+private struct TeamMeetingPayload: Codable {
+    let id: UUID
+    let title: String
+    let date: Date
+    let facilitator: String
+    let agenda: String
+    let notes: String
+    let decisions: String
+    let attendance: [String]
+    let created: Date
+    let updated: Date
+
+    init(_ row: TeamMeeting) {
+        id = row.id
+        title = row.title
+        date = row.date
+        facilitator = row.facilitator
+        agenda = row.agenda
+        notes = row.notes
+        decisions = row.decisions
+        attendance = row.attendance
+        created = row.created
+        updated = row.updated
+    }
+
+    @MainActor func apply(in context: ModelContext, deleted: Bool) throws {
+        let key = id
+        let existing = try context.fetch(FetchDescriptor<TeamMeeting>(predicate: #Predicate { $0.id == key })).first
+        if deleted {
+            if let existing { context.delete(existing) }
+            return
+        }
+        let row = existing ?? TeamMeeting(id: id, title: title, date: date, created: created)
+        row.title = title
+        row.date = date
+        row.facilitator = facilitator
+        row.agenda = agenda
+        row.notes = notes
+        row.decisions = decisions
+        row.attendance = attendance
+        row.updated = updated
+        if existing == nil { context.insert(row) }
     }
 }

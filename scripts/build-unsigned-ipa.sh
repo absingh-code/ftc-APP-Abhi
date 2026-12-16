@@ -1,6 +1,15 @@
 #!/usr/bin/env bash
 set -euo pipefail
 cd "$(dirname "$0")/.."
+info_backup="$(mktemp)"
+cp Resources/Info.plist "$info_backup"
+staging=""
+cleanup() {
+  cp "$info_backup" Resources/Info.plist
+  rm -f "$info_backup"
+  [[ -z "$staging" ]] || rm -rf "$staging"
+}
+trap cleanup EXIT
 
 release="$PWD/build/release"
 archive="$release/FTCTeamHub.xcarchive"
@@ -27,7 +36,6 @@ if codesign -dv "$app" >/dev/null 2>&1; then
 fi
 
 staging="$(mktemp -d)"
-trap 'rm -rf "$staging"' EXIT
 mkdir "$staging/Payload"
 ditto "$app" "$staging/Payload/FTCTeamHub.app"
 version="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$app/Info.plist")"

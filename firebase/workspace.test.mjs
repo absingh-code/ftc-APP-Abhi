@@ -5,11 +5,12 @@ import { assertFails, initializeTestEnvironment } from '@firebase/rules-unit-tes
 import { initializeApp, deleteApp } from 'firebase/app';
 import { applyActionCode, connectAuthEmulator, createUserWithEmailAndPassword, GoogleAuthProvider,
   getAuth, sendEmailVerification, signInWithCredential } from 'firebase/auth';
-import { collection, connectFirestoreEmulator, disableNetwork, doc, enableNetwork, getDoc, getDocs, getFirestore, onSnapshot,
+import { collection, connectFirestoreEmulator, deleteDoc, disableNetwork, doc, enableNetwork, getDoc, getDocs, getFirestore, onSnapshot,
   query, orderBy, limit, serverTimestamp, setDoc, updateDoc, writeBatch } from 'firebase/firestore';
 import { restoreWorkspace } from './restore-workspace.mjs';
 
 const google = (email) => ({ email, name: email.split('@')[0], email_verified: true, firebase: { sign_in_provider: 'google.com' } });
+const apple = (email) => ({ email, name: email.split('@')[0], email_verified: true, firebase: { sign_in_provider: 'apple.com' } });
 const id = () => randomUUID().toUpperCase();
 const team = 'wild-circuits-sim';
 const otherTeam = 'other-workspace';
@@ -112,9 +113,18 @@ test('isolated Google identities accept email invitations without client-side pr
   await inviteAndJoin('viewer@example.test', 'viewer', 'viewer', viewer);
   assert.equal((await getDoc(doc(scout, 'workspaces', team))).data().number, 36611);
   assert.equal((await getDoc(doc(scout, membershipPath('scout')))).exists(), true);
+  await assertFails(deleteDoc(doc(scout, membershipPath('scout'))));
+  await assertFails(getDocs(collection(scout, 'workspaces', team, 'invites')));
+  await getDocs(collection(leader, 'workspaces', team, 'invites'));
   await assertFails(getDoc(doc(scout, 'workspaces', otherTeam)));
   await assertFails(getDoc(doc(outsider, invitationPath('scout@example.test'))));
   await assertFails(updateDoc(doc(scout, memberPath(team, 'scout')), { role: 'admin' }));
+
+  const departing = environment.authenticatedContext('departing', google('departing@example.test')).firestore();
+  await inviteAndJoin('departing@example.test', 'departing', 'scout', departing);
+  await assertFails(updateDoc(doc(departing, memberPath(team, 'departing')), { active: false }));
+  await updateDoc(doc(departing, memberPath(team, 'departing')), { active: false, role: 'member' });
+  await assertFails(getDoc(doc(departing, 'workspaces', team)));
 });
 
 test('two Auth emulator sessions receive chat and tasks live and replay an offline update', async (context) => {
@@ -225,7 +235,11 @@ test('email verification gates workspace access and personal watchlists stay acc
   await updateDoc(doc(db, path), { active: false, operation: id(), updatedAt: serverTimestamp() });
   assert.equal((await getDoc(doc(db, path))).data().active, false);
   await updateDoc(doc(leader, memberPath(team, uid)), { active: false });
-  await assertFails(getDoc(doc(db, path)));
+  await assertFails(getDoc(doc(db, 'workspaces', team)));
+  assert.equal((await getDoc(doc(db, path))).data().active, false);
+  await assertFails(updateDoc(doc(db, path), { active: true, operation: id(), updatedAt: serverTimestamp() }));
+  await deleteDoc(doc(db, path));
+  assert.equal((await getDoc(doc(db, path))).exists(), false);
 });
 
 test('scouting keys, votes and revocation remain enforced', async () => {
@@ -383,4 +397,232 @@ test('inventory changes require an atomic, attributed quantity history', async (
   assert.equal(history.size, 2);
   assert.equal((await getDoc(doc(leader, ref.path + '/stockChanges/' + second.revision))).data().before, 12);
   await assertFails(getDocs(collection(outsider, ref.path, 'stockChanges')));
+});
+
+test('verified Apple accounts get workspace access and unverified Apple accounts do not', async () => {
+  await environment.withSecurityRulesDisabled(async (context) => {
+    const db = context.firestore();
+    await setDoc(doc(db, memberPath(team, 'apple-member')), { name: 'Apple member', active: true, role: 'scout', joinedAt: serverTimestamp() });
+    await setDoc(doc(db, memberPath(team, 'apple-unverified')), { name: 'Unverified Apple', active: true, role: 'scout', joinedAt: serverTimestamp() });
+    await setDoc(doc(db, memberPath(team, 'apple-no-email')), { name: 'No email claim', active: true, role: 'scout', joinedAt: serverTimestamp() });
+  });
+  const verified = environment.authenticatedContext('apple-member', apple('apple-member@example.test')).firestore();
+  const unverified = environment.authenticatedContext('apple-unverified', {
+    ...apple('apple-unverified@example.test'), email_verified: false
+  }).firestore();
+  const noEmail = environment.authenticatedContext('apple-no-email', {
+    email_verified: true, firebase: { sign_in_provider: 'apple.com' }
+  }).firestore();
+  assert.equal((await getDoc(doc(verified, 'workspaces', team))).data().number, 36611);
+  await assertFails(getDoc(doc(unverified, 'workspaces', team)));
+  await assertFails(getDoc(doc(noEmail, 'workspaces', team)));
+  await assertFails(getDoc(doc(noEmail, membershipPath('apple-no-email'))));
+});
+
+test('administrator handoff is role-scoped and a departing member can remove their membership index', async () => {
+  const uid = 'handoff-member';
+  const handoff = environment.authenticatedContext(uid, google(uid + '@example.test')).firestore();
+  await inviteAndJoin(uid + '@example.test', uid, 'member', handoff);
+
+  await assertFails(updateDoc(doc(handoff, memberPath(team, uid)), { role: 'admin' }));
+  await assertFails(updateDoc(doc(viewer, memberPath(team, uid)), { role: 'admin' }));
+  await updateDoc(doc(leader, memberPath(team, uid)), { role: 'admin' });
+  assert.equal((await getDoc(doc(handoff, memberPath(team, uid)))).data().role, 'admin');
+  await assertFails(updateDoc(doc(leader, memberPath(team, uid)), { name: 'Renamed by another admin' }));
+
+  const savedPath = `workspaceUsers/${uid}/watchlists/${team}/teams/36611`;
+  await setDoc(doc(handoff, savedPath), { name: 'Wild Circuits', active: true, operation: id(), updatedAt: serverTimestamp() });
+  await assertFails(deleteDoc(doc(leader, savedPath)));
+
+  await updateDoc(doc(handoff, memberPath(team, 'viewer')), { role: 'admin' });
+  await assertFails(deleteDoc(doc(handoff, membershipPath(uid))));
+  const leave = writeBatch(handoff);
+  leave.update(doc(handoff, memberPath(team, uid)), { active: false, role: 'member' });
+  leave.delete(doc(handoff, membershipPath(uid)));
+  await leave.commit();
+  await assertFails(getDoc(doc(handoff, 'workspaces', team)));
+  await assertFails(updateDoc(doc(handoff, memberPath(team, uid)), { active: true }));
+  assert.equal((await getDoc(doc(handoff, membershipPath(uid)))).exists(), false);
+  await deleteDoc(doc(handoff, savedPath));
+  assert.equal((await getDoc(doc(handoff, savedPath))).exists(), false);
+});
+
+test('a sole administrator can cancel pending invitations and remove a personal membership index', async () => {
+  const uid = 'sole-admin';
+  const inviteEmail = 'pending@example.test';
+  const selfEmail = 'sole-admin@example.test';
+  await environment.withSecurityRulesDisabled(async (context) => {
+    const db = context.firestore();
+    await setDoc(doc(db, 'workspaces', 'sole-team'), { name: 'Sole team', number: 4242 });
+    await setDoc(doc(db, memberPath('sole-team', uid)), { name: 'Sole admin', active: true, role: 'admin', joinedAt: serverTimestamp() });
+    await setDoc(doc(db, 'workspaceUsers', uid, 'memberships', 'sole-team'), { joinedAt: serverTimestamp() });
+  });
+  const sole = environment.authenticatedContext(uid, google(uid + '@example.test')).firestore();
+  for (const address of [inviteEmail, selfEmail]) {
+    await setDoc(doc(sole, 'workspaces', 'sole-team', 'invites', address),
+      { role: 'member', active: true, invitedBy: uid, invitedAt: serverTimestamp() });
+  }
+  const activeInvites = await getDocs(collection(sole, 'workspaces', 'sole-team', 'invites'));
+  assert.equal(activeInvites.size, 2);
+  await assertFails(deleteDoc(doc(sole, 'workspaceUsers', 'mentor', 'memberships', team)));
+  const leave = writeBatch(sole);
+  leave.update(doc(sole, memberPath('sole-team', uid)), { active: false, role: 'member' });
+  leave.delete(doc(sole, 'workspaceUsers', uid, 'memberships', 'sole-team'));
+  leave.delete(doc(sole, 'workspaces', 'sole-team', 'invites', inviteEmail));
+  leave.delete(doc(sole, 'workspaces', 'sole-team', 'invites', selfEmail));
+  await leave.commit();
+  await assertFails(getDoc(doc(sole, 'workspaces', 'sole-team')));
+  assert.equal((await getDoc(doc(sole, 'workspaceUsers', uid, 'memberships', 'sole-team'))).exists(), false);
+  await environment.withSecurityRulesDisabled(async (context) => {
+    const db = context.firestore();
+    assert.equal((await getDoc(doc(db, 'workspaces', 'sole-team', 'invites', inviteEmail))).exists(), false);
+    assert.equal((await getDoc(doc(db, 'workspaces', 'sole-team', 'invites', selfEmail))).exists(), false);
+  });
+});
+
+test('finance records are coordinator-only in reads and writes', async () => {
+  const memberId = 'finance-member';
+  const member = environment.authenticatedContext(memberId, google(memberId + '@example.test')).firestore();
+  await inviteAndJoin(memberId + '@example.test', memberId, 'member', member);
+  const financeViewerId = 'finance-viewer';
+  const financeViewer = environment.authenticatedContext(financeViewerId,
+    google(financeViewerId + '@example.test')).firestore();
+  await inviteAndJoin(financeViewerId + '@example.test', financeViewerId, 'viewer', financeViewer);
+  const key = id();
+  const path = 'workspaces/' + team + '/financeRecords/financeEntry:' + key;
+  const base = {
+    id: key, kind: 'expense', amountCents: 10000, paidCents: 6000, date: Date.now(),
+    vendor: 'AndyMark', purpose: 'Replacement motor', status: 'submitted',
+    requestedBy: 'mentor', season: 2026, created: Date.now(), updated: Date.now()
+  };
+  const submitted = record({ kind: 'financeEntry', key, actor: 'mentor', fields: base });
+  await setDoc(doc(leader, path), submitted);
+  assert.equal((await getDoc(doc(leader, path))).data().data.amountCents, 10000);
+  assert.equal((await getDocs(collection(leader, 'workspaces', team, 'financeRecords'))).size, 1);
+
+  // Every non-coordinator role, and an outsider, cannot read or write finance.
+  for (const db of [member, financeViewer, outsider]) {
+    await assertFails(getDoc(doc(db, path)));
+    await assertFails(getDocs(collection(db, 'workspaces', team, 'financeRecords')));
+  }
+  await assertFails(setDoc(doc(member, 'workspaces', team, 'financeRecords', 'financeEntry:' + id()),
+    record({ kind: 'financeEntry', key: id(), actor: memberId, fields: { ...base, id: id(), requestedBy: memberId } })));
+  await assertFails(setDoc(doc(member, path), record({ kind: 'financeEntry', key, actor: memberId,
+    author: memberId, prior: submitted.revision, fields: { ...base, requestedBy: memberId } })));
+  await assertFails(setDoc(doc(member, path), { ...submitted, prior: submitted.revision, revision: id(), deleted: true }));
+  // Finance kinds cannot be smuggled back into the team-readable records collection.
+  const legacyPath = 'workspaces/' + team + '/records/financeEntry:' + id();
+  await assertFails(setDoc(doc(leader, legacyPath),
+    record({ kind: 'financeEntry', key: legacyPath.split(':')[1], actor: 'mentor', fields: base })));
+
+  // Coordinator-only validation.
+  await assertFails(setDoc(doc(leader, path), record({ kind: 'financeEntry', key, actor: 'mentor',
+    prior: submitted.revision, fields: { ...base, status: 'approved' } })));
+  await assertFails(setDoc(doc(leader, path), record({ kind: 'financeEntry', key, actor: 'mentor',
+    prior: submitted.revision, fields: { ...base, status: 'approved', approvedBy: 'not-a-coordinator' } })));
+  await assertFails(setDoc(doc(leader, path), record({ kind: 'financeEntry', key, actor: 'mentor',
+    prior: submitted.revision, fields: { ...base, status: 'paid', paidCents: 0, approvedBy: 'mentor' } })));
+  await assertFails(setDoc(doc(leader, path), record({ kind: 'financeEntry', key, actor: 'mentor',
+    prior: submitted.revision, fields: { ...base, paidCents: 10001 } })));
+  await assertFails(setDoc(doc(leader, path), record({ kind: 'financeEntry', key, actor: 'mentor',
+    prior: submitted.revision, fields: { ...base, vendor: 'x'.repeat(121) } })));
+  await assertFails(setDoc(doc(leader, path), record({ kind: 'financeEntry', key, actor: 'mentor',
+    prior: submitted.revision, fields: { ...base, unknown: true } })));
+
+  const approved = record({ kind: 'financeEntry', key, actor: 'mentor', prior: submitted.revision,
+    fields: { ...base, status: 'approved', approvedBy: 'mentor' } });
+  await setDoc(doc(leader, path), approved);
+  assert.equal((await getDoc(doc(leader, path))).data().data.status, 'approved');
+
+  const secondMentorId = 'finance-mentor-2';
+  await environment.withSecurityRulesDisabled(async (context) => {
+    const db = context.firestore();
+    await setDoc(doc(db, memberPath(team, secondMentorId)),
+      { name: 'Second finance mentor', role: 'mentor', active: true, joinedAt: serverTimestamp() });
+    await setDoc(doc(db, membershipPath(secondMentorId)), { joinedAt: serverTimestamp() });
+  });
+  const secondMentor = environment.authenticatedContext(secondMentorId,
+    google(secondMentorId + '@example.test')).firestore();
+  const paid = record({ kind: 'financeEntry', key, actor: secondMentorId, author: 'mentor', prior: approved.revision,
+    fields: { ...base, status: 'paid', approvedBy: 'mentor' } });
+  await setDoc(doc(secondMentor, path), paid);
+  assert.equal((await getDoc(doc(leader, path))).data().data.status, 'paid');
+  await assertFails(setDoc(doc(leader, path), record({ kind: 'financeEntry', key, actor: 'mentor',
+    prior: submitted.revision, fields: { ...base, status: 'canceled' } })));
+});
+
+test('purchase requests and budgets are coordinator-only while part plans and meetings keep their roles', async () => {
+  const uid = 'operations-member';
+  const member = environment.authenticatedContext(uid, google(uid + '@example.test')).firestore();
+  await inviteAndJoin(uid + '@example.test', uid, 'member', member);
+
+  const purchaseKey = id();
+  const purchaseCollection = 'workspaces/' + team + '/financeRecords';
+  const purchaseFields = {
+    id: purchaseKey, title: 'M3 locknuts', vendor: 'REV Robotics', estimatedCents: 4200,
+    status: 'submitted', requestedBy: 'mentor', season: 2026, notes: '', created: Date.now(), updated: Date.now()
+  };
+  await assertFails(setDoc(doc(member, purchaseCollection, 'purchase:' + purchaseKey),
+    record({ kind: 'purchase', key: purchaseKey, actor: uid,
+      fields: { ...purchaseFields, requestedBy: uid } })));
+  await assertFails(setDoc(doc(member, 'workspaces', team, 'records', 'purchase:' + purchaseKey),
+    record({ kind: 'purchase', key: purchaseKey, actor: uid,
+      fields: { ...purchaseFields, requestedBy: uid } })));
+  const purchaseRef = doc(leader, purchaseCollection, 'purchase:' + purchaseKey);
+  const request = record({ kind: 'purchase', key: purchaseKey, actor: 'mentor', fields: purchaseFields });
+  await setDoc(purchaseRef, request);
+  await assertFails(getDoc(doc(member, purchaseRef.path)));
+  await assertFails(getDoc(doc(outsider, purchaseRef.path)));
+  await assertFails(setDoc(doc(leader, purchaseRef.path), record({ kind: 'purchase', key: purchaseKey,
+    actor: 'mentor', prior: request.revision,
+    fields: { ...purchaseFields, status: 'approved' } })));
+  await assertFails(setDoc(doc(leader, purchaseRef.path), record({ kind: 'purchase', key: purchaseKey,
+    actor: 'mentor', prior: request.revision,
+    fields: { ...purchaseFields, status: 'approved', approvedBy: 'mentor', expenseID: id() } })));
+  const purchaseApproved = record({ kind: 'purchase', key: purchaseKey, actor: 'mentor',
+    prior: request.revision, fields: { ...purchaseFields, status: 'approved', approvedBy: 'mentor' } });
+  await setDoc(doc(leader, purchaseRef.path), purchaseApproved);
+  assert.equal((await getDoc(purchaseRef)).data().data.status, 'approved');
+
+  const secondMentorId = 'operations-mentor-2';
+  await environment.withSecurityRulesDisabled(async (context) => {
+    const db = context.firestore();
+    await setDoc(doc(db, memberPath(team, secondMentorId)),
+      { name: 'Second operations mentor', role: 'mentor', active: true, joinedAt: serverTimestamp() });
+    await setDoc(doc(db, membershipPath(secondMentorId)), { joinedAt: serverTimestamp() });
+  });
+  const secondMentor = environment.authenticatedContext(secondMentorId,
+    google(secondMentorId + '@example.test')).firestore();
+  const received = record({ kind: 'purchase', key: purchaseKey, actor: secondMentorId, author: 'mentor',
+    prior: purchaseApproved.revision, fields: { ...purchaseFields, status: 'received', approvedBy: 'mentor' } });
+  await setDoc(doc(secondMentor, purchaseRef.path), received);
+  assert.equal((await getDoc(purchaseRef)).data().data.status, 'received');
+
+  const budgetKey = id();
+  const budgetFields = { id: budgetKey, name: 'Mechanical parts', plannedCents: 50000, season: 2026,
+    created: Date.now(), updated: Date.now() };
+  await assertFails(setDoc(doc(member, purchaseCollection, 'budget:' + budgetKey),
+    record({ kind: 'budget', key: budgetKey, actor: uid, fields: budgetFields })));
+  await setDoc(doc(leader, purchaseCollection, 'budget:' + budgetKey),
+    record({ kind: 'budget', key: budgetKey, actor: 'mentor', fields: budgetFields }));
+  await assertFails(getDoc(doc(member, purchaseCollection, 'budget:' + budgetKey)));
+  assert.equal((await getDoc(doc(leader, purchaseCollection, 'budget:' + budgetKey))).data().data.plannedCents, 50000);
+
+  const partKey = id();
+  const partFields = { id: partKey, robotRevision: 'Comp v2', partName: 'goBILDA 5203 motor',
+    partNumber: '5203-2402', requiredCount: 4, onHandCount: 1, unitCents: 3499,
+    supplier: 'goBILDA', notes: '', created: Date.now(), updated: Date.now() };
+  await setDoc(doc(member, 'workspaces', team, 'records', 'bomLine:' + partKey),
+    record({ kind: 'bomLine', key: partKey, actor: uid, fields: partFields }));
+  assert.equal((await getDoc(doc(member, 'workspaces', team, 'records', 'bomLine:' + partKey))).data().data.partName, 'goBILDA 5203 motor');
+  await assertFails(getDoc(doc(outsider, 'workspaces', team, 'records', 'bomLine:' + partKey)));
+
+  const meetingKey = id();
+  const meetingFields = { id: meetingKey, title: 'Strategy review', date: Date.now(), facilitator: 'Mentor',
+    agenda: 'Pick list order', notes: '', decisions: '', attendance: [uid], created: Date.now(), updated: Date.now() };
+  await assertFails(setDoc(doc(member, 'workspaces', team, 'records', 'meeting:' + meetingKey),
+    record({ kind: 'meeting', key: meetingKey, actor: uid, fields: meetingFields })));
+  await setDoc(doc(leader, 'workspaces', team, 'records', 'meeting:' + meetingKey),
+    record({ kind: 'meeting', key: meetingKey, actor: 'mentor', fields: meetingFields }));
+  assert.equal((await getDoc(doc(member, 'workspaces', team, 'records', 'meeting:' + meetingKey))).data().data.attendance.length, 1);
 });

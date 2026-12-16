@@ -3,7 +3,7 @@ service cloud.firestore {
   match /databases/{database}/documents {
     function verifiedAccount() {
       return request.auth != null
-        && request.auth.token.firebase.sign_in_provider in ['google.com', 'password']
+        && request.auth.token.firebase.sign_in_provider in ['google.com', 'password', 'apple.com']
         && request.auth.token.email_verified == true
         && request.auth.token.email is string;
     }
@@ -17,6 +17,7 @@ service cloud.firestore {
     function role(team) { return get(memberPath(team, request.auth.uid)).data.role; }
     function writer(team) { return member(team) && role(team) in ['admin', 'mentor', 'member', 'scout']; }
     function coordinator(team) { return member(team) && role(team) in ['admin', 'mentor']; }
+    function administrator(team) { return member(team) && role(team) == 'admin'; }
     function invitePath(team, email) {
       return /databases/$(database)/documents/workspaces/$(team)/invites/$(email);
     }
@@ -37,6 +38,19 @@ service cloud.firestore {
         && data.active == true && data.joinedAt == request.time
         && getAfter(indexPath(team, uid)).data.joinedAt == request.time;
     }
+    // A verified account may create one brand-new workspace and become its first
+    // administrator in the same batch that creates the membership index. The
+    // workspace must not exist yet, so an existing team code cannot be claimed.
+    function createsWorkspace(team, uid) {
+      let data = request.resource.data;
+      let workspace = getAfter(/databases/$(database)/documents/workspaces/$(team)).data;
+      return !exists(/databases/$(database)/documents/workspaces/$(team))
+        && workspace.createdBy == uid
+        && data.keys().hasOnly(['name', 'role', 'active', 'joinedAt'])
+        && shortText(data.name, 1, 120) && data.role == 'admin' && data.active == true
+        && data.joinedAt == request.time
+        && getAfter(indexPath(team, uid)).data.joinedAt == request.time;
+    }
     function message(data) {
       return data.sender == request.auth.uid && data.createdAt == request.time
         && shortText(data.text, 1, 4000)
@@ -46,8 +60,10 @@ service cloud.firestore {
     function recordKind(kind) {
       return kind in ['task', 'note', 'idea', 'inventory', 'teamEvent', 'matchReport',
                       'pitReport', 'scoutAssignment', 'issue', 'checklistTemplate', 'checklistRun', 'matchPlan',
-                      'practiceSession', 'practiceTrial', 'shortlist', 'scrimmage', 'scrimmageRound'];
+                      'practiceSession', 'practiceTrial', 'shortlist', 'scrimmage', 'scrimmageRound',
+                      'budget', 'financeEntry', 'purchase', 'bomLine', 'meeting'];
     }
+    function financeKind(kind) { return kind in ['budget', 'financeEntry', 'purchase']; }
     function attributed(kind) { return kind in ['note', 'idea', 'matchReport', 'pitReport', 'scoutAssignment', 'practiceTrial']; }
     function assigned(team, data) {
       return !('assignedToID' in data) || (data.assignedToID is string
@@ -95,6 +111,81 @@ service cloud.firestore {
     }
     function hasSeasonHistory(team, data) {
       return getAfter(/databases/$(database)/documents/workspaces/$(team)/seasonHistory/$(string(data.active))).data == data;
+    }
+    function cents(value) { return value is int && value >= 0 && value <= 100000000; }
+    function operationsSeason(value) { return value is int && value >= 2019 && value <= 2100; }
+    function validApprover(team, value) {
+      return value is string && shortText(value, 1, 128)
+        && (value == request.auth.uid
+          || (exists(memberPath(team, value))
+            && get(memberPath(team, value)).data.active == true
+            && get(memberPath(team, value)).data.role in ['admin', 'mentor'])
+          || (resource != null && resource.data.data.get('approvedBy', '') == value));
+    }
+    function budgetFields(key, data) {
+      return uuid(key) && data.id == key
+        && data.keys().hasOnly(['id', 'name', 'plannedCents', 'season', 'created', 'updated'])
+        && shortText(data.name, 1, 80) && cents(data.plannedCents)
+        && operationsSeason(data.season) && data.created is number && data.updated is number;
+    }
+    function financeFields(team, author, key, data) {
+      let base = uuid(key) && data.id == key
+        && data.keys().hasOnly(['id', 'kind', 'amountCents', 'paidCents', 'date', 'categoryID', 'vendor',
+                                'purpose', 'status', 'requestedBy', 'approvedBy', 'season', 'created', 'updated'])
+        && data.kind in ['expense', 'income']
+        && cents(data.amountCents) && data.amountCents > 0
+        && cents(data.paidCents) && data.paidCents <= data.amountCents
+        && data.date is number && data.created is number && data.updated is number
+        && shortText(data.vendor, 0, 120) && shortText(data.purpose, 0, 300)
+        && data.requestedBy == author && operationsSeason(data.season)
+        && (!('categoryID' in data) || uuid(data.categoryID))
+        && ((data.status in ['submitted', 'canceled'] && !('approvedBy' in data))
+          || (data.status in ['approved', 'paid', 'received'] && 'approvedBy' in data
+              && validApprover(team, data.approvedBy)))
+        && (data.kind == 'expense'
+          ? data.status in ['submitted', 'approved', 'paid', 'canceled']
+          : data.status in ['submitted', 'received', 'canceled'])
+        && (data.status != 'paid' || data.paidCents > 0);
+      return base;
+    }
+    function purchaseFields(team, author, key, data) {
+      let base = uuid(key) && data.id == key
+        && data.keys().hasOnly(['id', 'title', 'vendor', 'estimatedCents', 'status', 'categoryID',
+                                'requestedBy', 'approvedBy', 'expenseID', 'season', 'notes', 'created', 'updated'])
+        && shortText(data.title, 1, 200) && shortText(data.vendor, 0, 120) && shortText(data.notes, 0, 2000)
+        && cents(data.estimatedCents) && data.estimatedCents > 0
+        && data.status in ['draft', 'submitted', 'approved', 'ordered', 'received', 'canceled']
+        && data.requestedBy == author && operationsSeason(data.season)
+        && data.created is number && data.updated is number
+        && (!('categoryID' in data) || uuid(data.categoryID))
+        && (!('expenseID' in data)
+          || (uuid(data.expenseID) && data.status in ['received', 'canceled']))
+        && ((data.status in ['draft', 'submitted', 'canceled'] && !('approvedBy' in data))
+          || (data.status in ['approved', 'ordered', 'received'] && 'approvedBy' in data
+              && validApprover(team, data.approvedBy)));
+      return base;
+    }
+    function partPlanFields(key, data) {
+      return uuid(key) && data.id == key
+        && data.keys().hasOnly(['id', 'robotRevision', 'partName', 'partNumber', 'requiredCount', 'onHandCount',
+                                'unitCents', 'supplier', 'notes', 'created', 'updated'])
+        && shortText(data.robotRevision, 0, 100) && shortText(data.partName, 1, 200)
+        && shortText(data.partNumber, 0, 120) && shortText(data.supplier, 0, 120)
+        && shortText(data.notes, 0, 2000)
+        && data.requiredCount is int && data.requiredCount >= 0 && data.requiredCount <= 99999
+        && data.onHandCount is int && data.onHandCount >= 0 && data.onHandCount <= 99999
+        && cents(data.unitCents)
+        && data.created is number && data.updated is number;
+    }
+    function meetingFields(key, data) {
+      return uuid(key) && data.id == key
+        && data.keys().hasOnly(['id', 'title', 'date', 'facilitator', 'agenda', 'notes', 'decisions',
+                                'attendance', 'created', 'updated'])
+        && shortText(data.title, 1, 200) && shortText(data.facilitator, 0, 120)
+        && shortText(data.agenda, 0, 20000) && shortText(data.notes, 0, 40000)
+        && shortText(data.decisions, 0, 20000)
+        && data.date is number && data.created is number && data.updated is number
+        && data.attendance is list && data.attendance.size() <= 200;
     }
     function recordFields(team, kind, key, data, author) {
       return kind == 'task' ? (uuid(key) && data.id == key && shortText(data.title, 1, 300)
@@ -167,6 +258,11 @@ service cloud.firestore {
           && data.status in ['Planned', 'On deck', 'Complete'] && internalScore(data, 'redScore') && internalScore(data, 'blueScore')
           && (data.status != 'Complete' || ('redScore' in data && 'blueScore' in data))
           && get(recordPath(team, 'scrimmage:' + data.scrimmageID)).data.deleted == false)
+        : kind == 'budget' ? (coordinator(team) && budgetFields(key, data))
+        : kind == 'financeEntry' ? (coordinator(team) && financeFields(team, author, key, data))
+        : kind == 'purchase' ? (coordinator(team) && purchaseFields(team, author, key, data))
+        : kind == 'bomLine' ? (writer(team) && partPlanFields(key, data))
+        : kind == 'meeting' ? (coordinator(team) && meetingFields(key, data))
         : false;
     }
     function record(team, id) {
@@ -197,9 +293,15 @@ service cloud.firestore {
         && request.resource.data.keys().hasOnly(['joinedAt']) && request.resource.data.joinedAt == request.time
         && getAfter(memberPath(team, uid)).data.active == true
         && getAfter(memberPath(team, uid)).data.joinedAt == request.time;
+      allow delete: if own(uid) && (
+        !exists(memberPath(team, uid))
+        || get(memberPath(team, uid)).data.active == false
+        || getAfter(memberPath(team, uid)).data.active == false
+      );
     }
     match /workspaceUsers/{uid}/watchlists/{team}/teams/{number} {
-      allow read: if own(uid) && member(team);
+      allow read: if own(uid);
+      allow delete: if own(uid);
       allow create, update: if own(uid) && member(team)
         && number.matches('[1-9][0-9]{0,5}')
         && request.resource.data.keys().hasOnly(['name', 'region', 'active', 'operation', 'updatedAt'])
@@ -211,6 +313,17 @@ service cloud.firestore {
     }
     match /workspaces/{team} {
       allow get: if member(team);
+      allow create: if verifiedAccount() && team.matches('[a-z0-9-]{4,64}')
+        && request.resource.data.keys().hasOnly(['name', 'number', 'createdBy', 'createdAt'])
+        && shortText(request.resource.data.name, 1, 80)
+        && request.resource.data.number is int && request.resource.data.number >= 1
+        && request.resource.data.number <= 999999
+        && request.resource.data.createdBy == request.auth.uid
+        && request.resource.data.createdAt == request.time
+        && getAfter(memberPath(team, request.auth.uid)).data.role == 'admin'
+        && getAfter(memberPath(team, request.auth.uid)).data.active == true
+        && getAfter(memberPath(team, request.auth.uid)).data.joinedAt == request.time
+        && getAfter(indexPath(team, request.auth.uid)).data.joinedAt == request.time;
       match /settings/season {
         allow get: if member(team);
         allow create: if coordinator(team) && seasonFields(request.resource.data)
@@ -227,14 +340,24 @@ service cloud.firestore {
       match /members/{uid} {
         allow get: if own(uid) || member(team);
         allow list: if member(team);
-        allow create: if own(uid) && acceptsInvite(team, uid);
+        allow create: if own(uid) && (acceptsInvite(team, uid) || createsWorkspace(team, uid));
         allow update: if (own(uid) && resource.data.active == false && acceptsInvite(team, uid))
+          || (own(uid) && resource.data.active == true
+            && request.resource.data.active == false
+            && request.resource.data.role == 'member'
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['active', 'role']))
           || (coordinator(team) && !own(uid) && invitationRole(resource.data.role)
             && request.resource.data.active == false
-            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['active']));
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['active']))
+          || (administrator(team) && !own(uid) && resource.data.active == true
+            && request.resource.data.active == true
+            && resource.data.role in ['mentor', 'member', 'scout', 'viewer']
+            && request.resource.data.role == 'admin'
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['role']));
       }
       match /invites/{address} {
         allow get: if verifiedAccount() && (address == email() || coordinator(team));
+        allow list: if administrator(team);
         allow create, update: if coordinator(team)
           && request.resource.data.keys().hasOnly(['role', 'active', 'invitedBy', 'invitedAt'])
           && request.resource.data.active == true && invitationRole(request.resource.data.role)
@@ -281,12 +404,18 @@ service cloud.firestore {
           && shortText(request.resource.data.reviewNote, 1, 1000);
       }
       match /records/{id} {
-        allow read: if member(team);
+        // Budget, ledger and purchase records live in financeRecords below and
+        // are readable only by coordinators. Legacy finance documents in this
+        // collection stay coordinator-only too.
+        allow get: if member(team) && (resource == null || coordinator(team) || !financeKind(resource.data.kind));
+        allow list: if member(team);
         allow create: if writer(team) && record(team, id)
+          && !financeKind(request.resource.data.kind)
           && request.resource.data.prior == '' && request.resource.data.deleted == false
           && (request.resource.data.kind != 'shortlist' || request.resource.data.data.previous.size() == 0)
           && (request.resource.data.kind != 'inventory' || pairedStockChange(team, id, request.resource.data, 0));
         allow update: if writer(team) && record(team, id)
+          && !financeKind(resource.data.kind)
           && request.resource.data.prior == resource.data.revision
           && request.resource.data.revision != resource.data.revision
           && request.resource.data.kind == resource.data.kind
@@ -312,6 +441,20 @@ service cloud.firestore {
             && request.resource.data.before == (exists(recordPath(team, id)) ? stockQuantity(get(recordPath(team, id)).data) : 0)
             && request.resource.data.after == stockQuantity(getAfter(recordPath(team, id)).data);
         }
+      }
+      // Finance domain: readable and writable only by administrators and
+      // mentors. The records listener never queries this collection for other
+      // roles, so Firestore rules and the client query agree.
+      match /financeRecords/{id} {
+        allow read: if coordinator(team);
+        allow create: if coordinator(team) && record(team, id)
+          && financeKind(request.resource.data.kind)
+          && request.resource.data.prior == '' && request.resource.data.deleted == false;
+        allow update: if coordinator(team) && record(team, id)
+          && financeKind(resource.data.kind)
+          && request.resource.data.prior == resource.data.revision
+          && request.resource.data.revision != resource.data.revision
+          && request.resource.data.kind == resource.data.kind;
       }
       match /votes/{id} {
         allow read: if member(team);

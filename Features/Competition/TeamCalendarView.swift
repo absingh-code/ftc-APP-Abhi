@@ -8,7 +8,9 @@ struct TeamCalendarView: View {
     var body: some View {
         List {
             Section {
-                Link("Wild Circuits Website", destination: URL(string: "https://wildcircuitsftc.dpdns.org/")!)
+                if workspace?.team.number == 36611 {
+                    Link("Wild Circuits Website", destination: URL(string: "https://wildcircuitsftc.dpdns.org/")!)
+                }
                 Text("Track competitions, outreach, practices and meetings here. Team events are shared across devices.").font(.footnote).foregroundStyle(.secondary)
             }
             Section("Upcoming") {

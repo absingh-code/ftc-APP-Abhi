@@ -16,6 +16,18 @@ enum DS {
         static let ready = adaptive(0x248A3D, 0x30D158)
         static let accent = SwiftUI.Color("AccentColor")
 
+        // Editorial operations layer. Canvas, ink and hairlines come from the
+        // monochrome reference compositions; signal is the single warm accent
+        // reserved for a live match or something that truly needs attention.
+        static let canvas = adaptive(0xF4F3EE, 0x0B0D10)
+        static let ink = adaptive(0x17181A, 0xF3F4F5)
+        static let muted = adaptive(0x6C6E70, 0xA4A9AF)
+        static let hairline = adaptive(0xDCDAD2, 0x2A2E34)
+        static let signal = adaptive(0xA65312, 0xFFB067)
+        static let mint = adaptive(0x0E7C66, 0x63E0BC)
+        static let allianceRed = adaptive(0xB3261E, 0xFF6B63)
+        static let allianceBlue = adaptive(0x1C58AF, 0x7CB4FF)
+
         private static func adaptive(_ light: UInt32, _ dark: UInt32) -> SwiftUI.Color {
             SwiftUI.Color(uiColor: UIColor { traits in
                 let value = traits.userInterfaceStyle == .dark ? dark : light
@@ -54,6 +66,7 @@ enum DS {
     enum Control {
         static let minimum: CGFloat = 44
         static let teamMark: CGFloat = 48
+        static let editorial: CGFloat = 52
     }
 }
 
@@ -88,7 +101,7 @@ struct HubPrimaryAction: ButtonStyle {
 
 struct TeamIdentity: View {
     let name: String
-    let number: Int
+    let number: Int?
 
     var body: some View {
         HStack(spacing: DS.Spacing.md) {
@@ -107,7 +120,11 @@ struct TeamIdentity: View {
             .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: DS.Spacing.xs) {
                 Text(name).font(.headline)
-                Text("FTC #\(String(number))").font(.subheadline.monospacedDigit()).foregroundStyle(.secondary)
+                if let number {
+                    Text("FTC #\(String(number))").font(.subheadline.monospacedDigit()).foregroundStyle(.secondary)
+                } else {
+                    Text("Private team workspace").font(.subheadline).foregroundStyle(.secondary)
+                }
             }
         }
         .accessibilityElement(children: .combine)

@@ -12,8 +12,8 @@ struct WildCircuitsLaunchView: View {
                     .clipShape(RoundedRectangle(cornerRadius: 24))
                     .scaleEffect(revealed ? 1 : 0.96)
                 VStack(spacing: 6) {
-                    Text("Wild Circuits").font(.largeTitle.weight(.bold)).tracking(-0.8)
-                    Text("Team Hub · FTC 36611").font(.subheadline.monospacedDigit()).foregroundStyle(DS.Color.detail)
+                    Text("Team Hub").font(.largeTitle.weight(.bold)).tracking(-0.8)
+                    Text("FTC team workspace").font(.subheadline).foregroundStyle(DS.Color.detail)
                 }
             }
             .opacity(revealed ? 1 : 0)

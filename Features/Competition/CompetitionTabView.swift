@@ -58,7 +58,7 @@ struct CompetitionTabView: View {
                             Task { await workspace.loadEvents(refresh: true) }
                         }
                     } else if workspace.events?.value.isEmpty == true && workspace.selected == nil {
-                        DataNotice(title: "No events for this season", detail: "Choose another season to see where Wild Circuits competed.", icon: "calendar")
+                        DataNotice(title: "No events for this season", detail: "Choose another season to see where your team competed.", icon: "calendar")
                     }
                 }
 

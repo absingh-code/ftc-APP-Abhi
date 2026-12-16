@@ -18,11 +18,19 @@ extension SharedWorkspace {
               let role = membership.get("role") as? String, ["admin", "mentor"].contains(role) else {
             throw WorkspaceError.message("Your account no longer has permission to export the workspace.")
         }
-        let snapshot = try await tenant.collection("records").getDocuments(source: .server)
-        guard !snapshot.metadata.isFromCache, !snapshot.metadata.hasPendingWrites else {
+        let standard = try await tenant.collection("records").getDocuments(source: .server)
+        let finance = try await tenant.collection("financeRecords").getDocuments(source: .server)
+        guard !standard.metadata.isFromCache, !standard.metadata.hasPendingWrites,
+              !finance.metadata.isFromCache, !finance.metadata.hasPendingWrites else {
             throw WorkspaceError.message("Wait for team records to finish syncing before exporting.")
         }
-        let records: [[String: Any]] = snapshot.documents.compactMap { doc in
+        // Finance records take precedence when a legacy finance document still
+        // exists in records with the same document ID; emit each ID once so
+        // the archive stays valid for restore.
+        var unique: [String: QueryDocumentSnapshot] = [:]
+        for doc in standard.documents { unique[doc.documentID] = doc }
+        for doc in finance.documents { unique[doc.documentID] = doc }
+        let records: [[String: Any]] = unique.values.sorted { $0.documentID < $1.documentID }.compactMap { doc in
             guard doc.get("deleted") as? Bool == false, let kind = doc.get("kind") as? String,
                   SharedRecordKind(rawValue: kind) != nil, let key = doc.get("key") as? String,
                   let author = doc.get("author") as? String, let actor = doc.get("actor") as? String,

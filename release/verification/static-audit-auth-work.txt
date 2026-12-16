@@ -1,0 +1,155 @@
+Wrote 70 file hashes to release\app-source-manifest.auth-work.txt
+[PASS] required file App/FTCTeamHubApp.swift
+[PASS] required file App/ContentView.swift
+[PASS] required file App/WildCircuitsLaunchView.swift
+[PASS] required file Core/Auth/AuthenticationViewModel.swift
+[PASS] required file Core/Auth/AuthenticationView.swift
+[PASS] required file Core/Auth/AppleSignIn.swift
+[PASS] required file Core/Auth/DeleteAccountView.swift
+[PASS] required file Core/DesignSystem/DS.swift
+[PASS] required file Core/Network/FTCScoutAPIClient.swift
+[PASS] required file Core/Data/SharedWorkspace.swift
+[PASS] required file Features/Today/TodayTabView.swift
+[PASS] required file Features/Competition/CompetitionTabView.swift
+[PASS] required file Features/Scout/MatchReportView.swift
+[PASS] required file Features/Teams/TeamsTabView.swift
+[PASS] required file Features/Work/WorkTabView.swift
+[PASS] required file Features/Pit/PitTabView.swift
+[PASS] required file Features/Film/LocalAssistant.swift
+[PASS] required file Features/Film/FilmLibrary.swift
+[PASS] required file firebase/firestore.rules
+[PASS] required file firebase/firestore.indexes.json
+[PASS] required file project.yml
+[PASS] bundle id is Wild Circuits
+[PASS] release version is 1.5
+[PASS] release build is 10
+[PASS] iOS 17 deployment target
+[PASS] Firebase pinned
+[PASS] GoogleSignIn pinned
+[PASS] MLX pinned
+[PASS] device entitlements configured
+[PASS] Apple sign-in entitlement present for device and simulator
+[PASS] launch screen key present
+[PASS] camera purpose string present
+[PASS] bundle id uses build setting
+[PASS] single 1024 app icon
+[PASS] app icon image present
+[PASS] chat composite index present
+[PASS] no cloud-AI provider in runtime sources
+[PASS] no private credentials or signing material
+[PASS] rules include verifiedAccount()
+[PASS] rules include workspaces/{team}
+[PASS] rules include workspaceUsers/{uid}/memberships
+[PASS] rules include invites/{address}
+[PASS] rules include 'apple.com'
+[PASS] rules include administrator(team)
+[PASS] Sign in with Apple implemented
+[PASS] provider reauthentication implemented
+[PASS] account deletion with ownership handoff implemented
+[PASS] Apple token revocation attempted during deletion
+[PASS] app unit tests present: 14 test functions
+[PASS] native integration test present: 1 test function
+[PASS] UI smoke tests present: 10 test functions
+[PASS] release documentation docs/release-report.md
+[PASS] release documentation docs/implementation-checklist.md
+[PASS] release documentation docs/known-limitations.md
+[PASS] release documentation docs/release.md
+[PASS] release documentation docs/signed-build.md
+[PASS] release documentation docs/design-system.md
+[PASS] release documentation docs/schema.md
+[PASS] release documentation docs/architecture.md
+[PASS] release documentation docs/data-provenance.md
+[PASS] release documentation docs/migration.md
+[PASS] release documentation docs/assistant.md
+[PASS] release documentation docs/account-lifecycle.md
+[PASS] release documentation docs/source-inventory.md
+[PASS] release documentation docs/screenshots/README.md
+[PASS] release documentation release/README.md
+[PASS] release documentation release/SHA256SUMS.txt
+[PASS] 17 CI screenshots present: 17 PNG files
+[PASS] app target matches the source integrity manifest: 70 files hashed
+[PASS] git HEAD is the release commit: bc05ca7945c72a7d5e149bec4caf4617fb324b05
+[PASS] artifact commit.txt matches git HEAD: bc05ca7945c72a7d5e149bec4caf4617fb324b05
+[WARN] working tree contains packaging changes: 21 entries; app-target drift is checked by the manifest
+[WARN] Firebase plist absent from source checkout: expected; CI secret FTCTEAMHUB_FIREBASE_PLIST_BASE64 injects it
+
+Checks failed: 0
+Warnings: 2
+RESULT: PASS
+[PASS] required file App/FTCTeamHubApp.swift
+[PASS] required file App/ContentView.swift
+[PASS] required file App/WildCircuitsLaunchView.swift
+[PASS] required file Core/Auth/AuthenticationViewModel.swift
+[PASS] required file Core/Auth/AuthenticationView.swift
+[PASS] required file Core/Auth/AppleSignIn.swift
+[PASS] required file Core/Auth/DeleteAccountView.swift
+[PASS] required file Core/DesignSystem/DS.swift
+[PASS] required file Core/Network/FTCScoutAPIClient.swift
+[PASS] required file Core/Data/SharedWorkspace.swift
+[PASS] required file Features/Today/TodayTabView.swift
+[PASS] required file Features/Competition/CompetitionTabView.swift
+[PASS] required file Features/Scout/MatchReportView.swift
+[PASS] required file Features/Teams/TeamsTabView.swift
+[PASS] required file Features/Work/WorkTabView.swift
+[PASS] required file Features/Pit/PitTabView.swift
+[PASS] required file Features/Film/LocalAssistant.swift
+[PASS] required file Features/Film/FilmLibrary.swift
+[PASS] required file firebase/firestore.rules
+[PASS] required file firebase/firestore.indexes.json
+[PASS] required file project.yml
+[PASS] bundle id is Wild Circuits
+[PASS] release version is 1.5
+[PASS] release build is 10
+[PASS] iOS 17 deployment target
+[PASS] Firebase pinned
+[PASS] GoogleSignIn pinned
+[PASS] MLX pinned
+[PASS] device entitlements configured
+[PASS] Apple sign-in entitlement present for device and simulator
+[PASS] launch screen key present
+[PASS] camera purpose string present
+[PASS] bundle id uses build setting
+[PASS] single 1024 app icon
+[PASS] app icon image present
+[PASS] chat composite index present
+[PASS] no cloud-AI provider in runtime sources
+[PASS] no private credentials or signing material
+[PASS] rules include verifiedAccount()
+[PASS] rules include workspaces/{team}
+[PASS] rules include workspaceUsers/{uid}/memberships
+[PASS] rules include invites/{address}
+[PASS] rules include 'apple.com'
+[PASS] rules include administrator(team)
+[PASS] Sign in with Apple implemented
+[PASS] provider reauthentication implemented
+[PASS] account deletion with ownership handoff implemented
+[PASS] Apple token revocation attempted during deletion
+[PASS] app unit tests present: 14 test functions
+[PASS] native integration test present: 1 test function
+[PASS] UI smoke tests present: 10 test functions
+[PASS] release documentation docs/release-report.md
+[PASS] release documentation docs/implementation-checklist.md
+[PASS] release documentation docs/known-limitations.md
+[PASS] release documentation docs/release.md
+[PASS] release documentation docs/signed-build.md
+[PASS] release documentation docs/design-system.md
+[PASS] release documentation docs/schema.md
+[PASS] release documentation docs/architecture.md
+[PASS] release documentation docs/data-provenance.md
+[PASS] release documentation docs/migration.md
+[PASS] release documentation docs/assistant.md
+[PASS] release documentation docs/account-lifecycle.md
+[PASS] release documentation docs/source-inventory.md
+[PASS] release documentation docs/screenshots/README.md
+[PASS] release documentation release/README.md
+[PASS] release documentation release/SHA256SUMS.txt
+[PASS] 17 CI screenshots present: 17 PNG files
+[PASS] app target matches the source integrity manifest: 70 files hashed
+[PASS] git HEAD is the release commit: bc05ca7945c72a7d5e149bec4caf4617fb324b05
+[PASS] artifact commit.txt matches git HEAD: bc05ca7945c72a7d5e149bec4caf4617fb324b05
+[WARN] working tree contains packaging changes: 21 entries; app-target drift is checked by the manifest
+[WARN] Firebase plist absent from source checkout: expected; CI secret FTCTEAMHUB_FIREBASE_PLIST_BASE64 injects it
+
+Checks failed: 0
+Warnings: 2
+RESULT: PASS

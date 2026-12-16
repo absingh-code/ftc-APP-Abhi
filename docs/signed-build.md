@@ -1,0 +1,233 @@
+# Signed iPhone build
+
+This is the build guide for the current working tree, including Sign in with Apple and in-app account deletion. The delivered `1.5 (10)` IPAs predate those changes and remain unsigned.
+
+## Verified project configuration
+
+| Item | Current value | Status |
+|---|---|---|
+| Bundle ID | `com.wildcircuits36611.teamhub` | Matches `project.yml`, the Firebase validation script, and the release archives. Keep it. |
+| Device entitlements | `scripts/Device.entitlements` | Contains `com.apple.developer.applesignin` with `Default`. |
+| Simulator entitlements | `scripts/Simulator.entitlements` | Contains the same Apple entitlement for simulator builds; not used for a device archive. |
+| Signing style | `CODE_SIGN_STYLE: Automatic` in `project.yml` | Xcode can create/update the development or Ad Hoc profile after you select a team. |
+| Xcode project | Generated from `project.yml` | There is no checked-in `.xcodeproj`; run `xcodegen generate`. `SystemCapabilities` declares Sign in with Apple so the capability survives regeneration. |
+| Firebase configuration | `Resources/GoogleService-Info.plist` | **Not present in source** (gitignored). Required for a usable signed build. |
+| Apple capability | App ID + provisioning profile | **Must be enabled in the Apple Developer portal**; the source entitlement alone is not enough. |
+| Apple Developer Program | Paid membership | Required for Sign in with Apple and for an installable Ad Hoc/App Store export. A free Personal Team cannot sign this capability. |
+| Export options | `scripts/ExportOptions.release-testing.plist.example` | Template; copy it, replace the team ID, and keep it out of git. |
+
+The Firebase plist and Apple signing assets are intentionally absent. They are account-specific credentials/configuration and are not committed.
+
+## What Windows can and cannot do
+
+| Task | Windows | Requirement |
+|---|---|---|
+| Edit the Swift source, rules, docs | Yes | This checkout |
+| Run the Firebase emulator/tests | Yes | Node 22, Java 21, pnpm |
+| Verify an existing IPA's hashes/contents | Yes | Python scripts in this repo |
+| `xcodegen generate` | Not practically | macOS with XcodeGen |
+| `xcodebuild archive` / sign / export an IPA | No | macOS with Xcode and the iOS SDK |
+| Test Sign in with Apple on a device | No | A signed build on a registered iPhone |
+
+Xcode is macOS-only. A Windows PC can prepare files and verify a delivered IPA, but it cannot compile this app or create a signed IPA. Use a Mac (Apple silicon recommended for the pinned MLX packages), a cloud Mac, or a macOS CI runner. Sideloadly/AltStore can re-sign an existing IPA on Windows, but that is not an Xcode build: the IPA must already contain the app, and the profile must include the Sign in with Apple capability and the target device. Re-signing the delivered `1.5 (10)` IPA cannot add Sign in with Apple or the newer account-deletion code; only a new archive from this source can. A free Apple ID cannot sign the Apple capability.
+
+## Prerequisites
+
+1. **Paid Apple Developer Program membership** for the team that owns the App ID. Sign in with Apple is a paid-program capability; a free Personal Team cannot produce a build with it.
+2. A Mac with **Xcode 26.6 or newer** (Xcode 27.1 for the iOS 27 film-review path). Install the iOS platform and accept the Xcode license.
+3. **XcodeGen**:
+   ```bash
+   brew install xcodegen
+   ```
+4. An iPhone/iPad running iOS 17 or later, with its UDID registered in the developer account for Ad Hoc distribution. For Development export, Xcode can register a connected device.
+5. A signing identity already present in the login keychain for the command-line script. Open the project in Xcode first, select the team, and run once on a connected device (or create an Apple Development certificate in the developer portal). Automatic signing can create/update a provisioning profile, but the script deliberately refuses to start with no signing identity.
+6. The **Firebase iOS app** registered for exactly `com.wildcircuits36611.teamhub`.
+7. A **Firebase project owner/admin** role to enable the Apple provider and deploy Firestore rules.
+
+## 1. Add the Firebase configuration
+
+In the Firebase console:
+
+1. Open the project used by the team.
+2. **Project settings → Your apps → Add app → iOS**.
+3. Enter bundle ID `com.wildcircuits36611.teamhub`.
+4. Download `GoogleService-Info.plist`.
+5. Place it at:
+   ```
+   FTCTeamHub/Resources/GoogleService-Info.plist
+   ```
+6. Confirm the plist's `BUNDLE_ID` is exactly `com.wildcircuits36611.teamhub`. It also needs `API_KEY`, `PROJECT_ID`, `GOOGLE_APP_ID`, `CLIENT_ID`, and `REVERSED_CLIENT_ID`.
+
+The file is gitignored. `scripts/configure-firebase.py` validates it and temporarily injects the Google callback scheme into `Resources/Info.plist` for the build. The signed/unsigned build scripts restore `Info.plist` after they finish. If you run `configure-firebase.py` manually before opening Xcode, restore it with `git checkout -- Resources/Info.plist` after archiving.
+
+## 2. Configure the App ID and Apple capability
+
+In [Apple Developer → Certificates, Identifiers & Profiles](https://developer.apple.com/account/resources/identifiers/list):
+
+1. Select the App ID `com.wildcircuits36611.teamhub` (create an explicit App ID if it does not exist).
+2. Enable **Sign in with Apple**. Click **Configure** and make this App ID the primary App ID. Save.
+3. Ensure the capability change is reflected in the provisioning profile. With automatic signing, Xcode regenerates it after you select the team. With manual signing, create/download a new profile.
+4. If you want Firebase to revoke Apple tokens on account deletion, also configure the **Services ID** and **key**:
+   - Create a Services ID (for example `com.wildcircuits36611.teamhub.web`).
+   - Enable Sign in with Apple for it and associate the primary App ID above.
+   - Add the return URL:
+     ```
+     https://<YOUR_FIREBASE_PROJECT_ID>.firebaseapp.com/__/auth/handler
+     ```
+     For the current release project this is `wild-circuits-team-hub-20fc8b`, so the URL is `https://wild-circuits-team-hub-20fc8b.firebaseapp.com/__/auth/handler`. Confirm your own project ID in the Firebase console.
+   - Create a **Sign in with Apple private key** (`.p8`) and record its Key ID. Do not put the `.p8` file in this repository.
+5. Note the 10-character **Team ID** from the Apple Developer account membership page.
+
+## 3. Enable Apple in Firebase Authentication
+
+Firebase console → **Authentication → Sign-in method → Apple**:
+
+- Enable the provider.
+- For native iOS sign-in, the Service ID/Team ID/Key ID/private-key fields can be left empty only if you do not need server-side token revocation. This app does call `revokeToken(withAuthorizationCode:)` during account deletion.
+- To make revocation work, fill in:
+  - Service ID (the Services ID from step 2)
+  - Apple Team ID
+  - Key ID
+  - The private key contents (paste into the Firebase console; never commit it)
+- Save.
+
+If revocation is not configured, Apple sign-in can still work, but deletion will show the app's manual-removal instructions instead of revoking automatically.
+
+Deploy the Firestore rules and indexes before testing:
+
+```bash
+firebase deploy --only firestore:rules,firestore:indexes
+```
+
+The administrator invite-list query requires the updated rules. The chat query requires the composite index.
+
+## 4. Create the provisioning assets
+
+### Automatic signing (recommended)
+
+Xcode → target **FTCTeamHub** → **Signing & Capabilities**:
+
+- Check **Automatically manage signing**.
+- Team: select the paid team.
+- Bundle Identifier: `com.wildcircuits36611.teamhub`.
+- Confirm **Sign in with Apple** appears in the capability list. The target uses `scripts/Device.entitlements` for device builds; the entitlement must also be present in the generated profile.
+- Add a connected iPhone as the run destination once to register it if you will use Development export.
+
+Xcode creates a development profile and certificate. For Ad Hoc, create an **Ad Hoc** profile in the developer portal that selects the same App ID, a distribution certificate, and the registered device UDIDs. Xcode can also manage this when you choose **Release Testing** in the export dialog.
+
+### Manual signing (alternative)
+
+Create or download:
+
+- An Apple Development certificate for a Development install, or an Apple Distribution certificate for Ad Hoc.
+- A Development or Ad Hoc provisioning profile for the explicit App ID, including the Sign in with Apple capability and the device UDIDs.
+- Install the certificate/profile in the login keychain, then choose the team/profile under Signing & Capabilities.
+
+Check the keychain:
+
+```bash
+security find-identity -v -p codesigning
+```
+
+## 5. Generate and archive
+
+From the repository root:
+
+```bash
+cd FTCTeamHub
+python3 scripts/configure-firebase.py
+xcodegen generate
+open FTCTeamHub.xcodeproj
+```
+
+In Xcode:
+
+1. Select the **FTCTeamHub** scheme and target.
+2. Confirm **Signing & Capabilities** shows the correct Team, the exact bundle ID, and **Sign in with Apple**.
+3. Set the run destination to **Any iOS Device (arm64)**. Do not archive a simulator destination.
+4. If Xcode asks you to trust the pinned MLX package plugin, choose **Trust & Enable**. The scripted path passes `-skipPackagePluginValidation` for the same reviewed dependencies.
+5. **Product → Archive**.
+6. In the Organizer, select the new archive and click **Distribute App**.
+7. Choose:
+   - **Release Testing** for an Ad Hoc IPA for registered devices, or
+   - **Debugging** for a Development-signed IPA for your own registered devices.
+8. Choose automatic signing and the correct team, or select the matching profile. Review the entitlements and export.
+9. Save the exported folder. It contains `FTCTeamHub.ipa` and an `ExportOptions.plist`.
+
+For a device you will hand to someone else, use Ad Hoc and make sure their UDID is in the profile. For your own connected device, Development/Debugging is sufficient.
+
+## 6. Scripted archive/export
+
+The repository also includes `scripts/build-signed-ipa.sh` for an authorized Mac. **Commit all source changes first, including untracked files**: the script refuses a dirty tree so `commit.txt` identifies exactly the source that produced the archive. If you intentionally want a temporary build without committing, use `git stash -u` and restore it afterward; do not stash the new Apple/deletion source if that is what you are testing.
+
+```bash
+cd FTCTeamHub
+git status --porcelain   # must print nothing before the signed build
+cp scripts/ExportOptions.release-testing.plist.example scripts/ExportOptions.plist
+# Edit scripts/ExportOptions.plist and replace ABCDE12345 with the real 10-character team ID.
+export FTCTEAMHUB_APPLE_TEAM_ID=ABCDE12345
+export FTCTEAMHUB_EXPORT_OPTIONS_PLIST="$PWD/scripts/ExportOptions.plist"
+bash scripts/build-signed-ipa.sh
+```
+
+The template uses the current `release-testing` export method (Ad Hoc, registered devices). For a Development export, change it to `debugging` and use a development certificate/profile.
+
+The script:
+
+- Requires a valid 10-character team ID, an absolute export options path, a matching `teamID`, `destination = export`, a clean tree, and a keychain signing identity.
+- Validates the Firebase plist and regenerates the Xcode project. `project.yml` declares the Sign in with Apple capability, so regeneration does not drop it.
+- Archives and exports one IPA.
+- Verifies the archive, signature, team identifier, bundle ID, embedded Firebase plist, and `com.apple.developer.applesignin` entitlement.
+- Restores `Resources/Info.plist` after the run.
+
+Output is under `build/signed/<timestamp>/export/`, with the archive, logs, and SHA-256 alongside it.
+
+## 7. Install and verify
+
+Install the IPA with Apple Configurator, Xcode's Devices and Simulators window, or your MDM. For an Ad Hoc build, the profile must include the device UDID. On the iPhone, trust the developer certificate if prompted (**Settings → General → VPN & Device Management**).
+
+Verify the signed package on the Mac:
+
+```bash
+unzip -tq FTCTeamHub.ipa
+unzip -q FTCTeamHub.ipa -d /tmp/teamhub-signed
+codesign --verify --deep --strict /tmp/teamhub-signed/Payload/FTCTeamHub.app
+codesign -dv /tmp/teamhub-signed/Payload/FTCTeamHub.app
+codesign -d --entitlements :- /tmp/teamhub-signed/Payload/FTCTeamHub.app
+/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' /tmp/teamhub-signed/Payload/FTCTeamHub.app/Info.plist
+```
+
+The entitlement output must contain `com.apple.developer.applesignin`, and the bundle ID must be `com.wildcircuits36611.teamhub`.
+
+## 8. Live test before calling it ready
+
+1. Launch on a physical device with a clean install.
+2. Sign in with Apple on the first authorization (test both a shared and a private-relay email).
+3. Sign out and sign in again; Apple does not return the name on the second authorization, so the existing profile name must remain.
+4. Create/join a team and verify Firestore rules accept the account.
+5. Test account deletion as:
+   - a sole administrator with an eligible successor;
+   - a sole administrator with only a non-promotable role (must be blocked with the roster-repair message);
+   - a sole member;
+   - a non-administrator.
+6. Verify the Apple token revocation path if configured; then verify the manual-removal notice by temporarily disabling the Apple OAuth configuration.
+7. Delete and reinstall to confirm local cleanup, then sign in as another account and confirm no old workspace data appears.
+8. Run the live account matrix in [`account-lifecycle.md`](account-lifecycle.md).
+
+## Common signing failures
+
+| Error | Fix |
+|---|---|
+| `Sign in with Apple` unavailable / entitlement missing | Enable the capability on the App ID, regenerate the profile, and confirm the device target uses `scripts/Device.entitlements`. |
+| `Provisioning profile doesn't include the com.apple.developer.applesignin entitlement` | The App ID or profile was created before the capability. Recreate/regenerate the profile after enabling it. |
+| `No signing certificate ... found` | Add the correct Apple Development/Distribution certificate to the login keychain, or enable automatic signing. Run a development install once in Xcode before using the script. |
+| Xcode asks to trust a package plugin | Choose **Trust & Enable** for the pinned MLX plugin; the script uses `-skipPackagePluginValidation` for the reviewed dependency graph. |
+| `Firebase configuration ... absent` / app shows config notice | Add `Resources/GoogleService-Info.plist` for the exact bundle ID. |
+| `The bundle ID does not match` / Google sign-in fails | Keep `com.wildcircuits36611.teamhub`; a different bundle ID needs a new Firebase iOS app, plist, and OAuth client. |
+| Ad Hoc IPA will not install | The device UDID is not in the profile, or the export used App Store/development instead of Release Testing/Ad Hoc. |
+| `exportOptionsPlist error for key 'method'` | Use `release-testing` for Ad Hoc, `debugging` for Development, or export once from Xcode and reuse its generated `ExportOptions.plist`. |
+| `The operation couldn’t be completed. Unable to log in with account` | Sign in to Xcode with the paid Apple Developer account and run with `-allowProvisioningUpdates`. |
+
+## Versioning
+
+The current source and release audit are pinned to `MARKETING_VERSION 1.5` and `CURRENT_PROJECT_VERSION 10`. A signed build from this tree will therefore carry the same `1.5 (10)` version as the delivered unsigned archives, which is acceptable for local testing but ambiguous for distribution. If you bump both in `project.yml` for a new distribution build, update the expected version/build in `scripts/static-audit.py`, regenerate the source manifest, and commit before archiving. Do not describe the old unsigned archives as containing this work.

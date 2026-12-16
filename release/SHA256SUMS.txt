@@ -1,0 +1,2 @@
+c85ad3edc903404036c5d729f0e0ba09ab9aba915e6382345fa98aa39f7ee6f5  FTCTeamHub-1.5-10-xcode27-unsigned.ipa
+98d351fc892459e55734e1f2c2b7ee2288bb3910b6eb22cc3805d29cd31e2aa0  FTCTeamHub-1.5-10-xcode26-unsigned.ipa

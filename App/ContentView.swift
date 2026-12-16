@@ -51,6 +51,7 @@ struct ContentView: View {
 @MainActor
 struct MainTabView: View {
     let team: TeamAccess
+    @Environment(AuthenticationViewModel.self) private var auth
     @Environment(\.teamWorkspace) private var shared
     @Environment(\.scenePhase) private var scenePhase
     @State private var selectedTab: Tab = .today
@@ -97,6 +98,26 @@ struct MainTabView: View {
         }
         .environment(competition)
         .environment(\.savedTeams, shared?.watchlist ?? previewWatchlist)
+        .safeAreaInset(edge: .top, spacing: 0) {
+            if let warning = auth.localCleanupWarning {
+                HStack(alignment: .top, spacing: DS.Spacing.sm) {
+                    Image(systemName: "exclamationmark.triangle.fill")
+                        .foregroundStyle(.orange)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("Device cleanup needs attention")
+                            .font(.subheadline.weight(.semibold))
+                        Text(warning)
+                            .font(.footnote)
+                            .foregroundStyle(DS.Color.detail)
+                    }
+                    Spacer(minLength: 0)
+                    Button("Dismiss") { auth.dismissLocalCleanupWarning() }
+                        .font(.footnote.weight(.semibold))
+                }
+                .padding(DS.Spacing.md)
+                .background(DS.Color.surface)
+            }
+        }
         .task(id: competition.season) { await competition.loadEvents() }
         .task(id: competition.selected?.id) { await competition.loadSelected() }
         .onChange(of: shared?.activeSeason, initial: true) { previous, current in
