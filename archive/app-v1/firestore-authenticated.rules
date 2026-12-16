@@ -1,0 +1,42 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    // Optional legacy collection — clients cannot write membership docs.
+    match /teamMembers/{uid} {
+      allow get: if signedIn() && request.auth.uid == uid;
+      allow list, create, update, delete: if false;
+    }
+
+    match /users/{profileId} {
+      // Safe if passwordHash is missing (treat as empty).
+      allow read: if signedIn()
+        && (!('passwordHash' in resource.data) || resource.data.passwordHash.size() == 0);
+
+      allow create, update: if signedIn()
+        && request.resource.data.authUID == request.auth.uid
+        && (!('passwordHash' in request.resource.data) || request.resource.data.passwordHash.size() == 0);
+
+      allow delete: if false;
+    }
+
+    match /tasks/{id} { allow read, write: if signedIn(); }
+    match /activity/{id} { allow read, write: if signedIn(); }
+    match /notebook/{id} { allow read, write: if signedIn(); }
+    match /ideas/{id} { allow read, write: if signedIn(); }
+    match /testRuns/{id} { allow read, write: if signedIn(); }
+    match /batteries/{id} { allow read, write: if signedIn(); }
+    match /checklists/{id} { allow read, write: if signedIn(); }
+    match /inventory/{id} { allow read, write: if signedIn(); }
+    match /scoutingReports/{id} { allow read, write: if signedIn(); }
+    match /teamSettings/{id} { allow read, write: if signedIn(); }
+    match /sponsors/{id} { allow read, write: if signedIn(); }
+    match /expenses/{id} { allow read, write: if signedIn(); }
+    match /chat/{id} { allow read, write: if signedIn(); }
+    match /seasonEvents/{id} { allow read, write: if signedIn(); }
+  }
+}

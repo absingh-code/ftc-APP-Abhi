@@ -1,0 +1,40 @@
+import Foundation
+import SwiftData
+
+enum DataResetManager {
+
+    /// Deletes all local season data. Optionally clears roster (AppUser).
+    /// Re-seeds the official season calendar after wipe.
+    @MainActor
+    static func wipeAllLocalData(context: ModelContext, includeRoster: Bool) throws {
+        try deleteAll(TaskItem.self, in: context)
+        try deleteAll(NotebookEntry.self, in: context)
+        try deleteAll(TestRunRecord.self, in: context)
+        try deleteAll(Idea.self, in: context)
+        try deleteAll(ActivityEvent.self, in: context)
+        try deleteAll(Battery.self, in: context)
+        try deleteAll(ChecklistRun.self, in: context)
+        try deleteAll(InventoryItem.self, in: context)
+        try deleteAll(ScoutingReport.self, in: context)
+        try deleteAll(Sponsor.self, in: context)
+        try deleteAll(BudgetExpense.self, in: context)
+        try deleteAll(TrackedTeam.self, in: context)
+        try deleteAll(TeamCalendarEvent.self, in: context)
+        try deleteAll(TeamSettings.self, in: context)
+
+        if includeRoster {
+            try deleteAll(AppUser.self, in: context)
+        }
+
+        try context.save()
+        SeasonCalendarSeeder.seedIfNeeded(context: context)
+    }
+
+    private static func deleteAll<T: PersistentModel>(_ type: T.Type, in context: ModelContext) throws {
+        let descriptor = FetchDescriptor<T>()
+        let items = try context.fetch(descriptor)
+        for item in items {
+            context.delete(item)
+        }
+    }
+}
