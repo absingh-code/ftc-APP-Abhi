@@ -55,10 +55,11 @@ Use `git log --graph --oneline --all` to see the merged lines. Native and protot
 - No private signing keys, APNs keys, service-account JSON, `.p8`, `.p12`, provisioning profiles or `.env` secrets were found in the merged trees. `.p8` and signing material are scanned by `scripts/static-audit.py` self-test.
 - No license file existed in any upstream repository. Choose and add a license before redistributing the source or archives.
 
-## New repository identity
+## Repository identity (live)
 
-- Intended canonical name: **`ftc-engineering-portfolio`**
-- Intended URL: `https://github.com/absingh-code/ftc-engineering-portfolio`
+- Canonical name: **`ftc-engineering-portfolio`**
+- Live URL: `https://github.com/absingh-code/ftc-engineering-portfolio` (pushed 2026-12-16; one branch `main` and five tags)
 - Default branch: `main`
-- Suggested description: "FTC Team Hub engineering portfolio: 3 merged repositories, timeline, screenshots, native SwiftUI app source and App Store readiness audit."
-- Suggested topics: `ftc`, `swiftui`, `ios`, `firebase`, `engineering-portfolio`, `robotics`.
+- Description: "FTC Team Hub engineering portfolio: 3 merged repositories, timeline, screenshots, native SwiftUI app source and App Store readiness audit."
+- Topics: `ftc`, `swiftui`, `ios`, `firebase`, `engineering-portfolio`, `robotics`.
+- Verified live (2026-12-16): repository page, Privacy Policy, Support and Issues URLs return HTTP 200.

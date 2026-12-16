@@ -24,7 +24,7 @@ This is a draft for macOS / App Store Connect submission. Verify every field aga
 | Marketing URL (optional) | `https://github.com/absingh-code/ftc-engineering-portfolio` |
 | Copyright | `© 2026 Wild Circuits FTC Team 36611` |
 
-These URLs only work after the new repository is pushed to GitHub under `absingh-code/ftc-engineering-portfolio`. If the repository name changes, update the links in `Features/Team/TeamTabView.swift` (Settings), this file, `privacy-policy.md`, `support.md`, `README.md`/`index.html`, and the app's page links.
+These URLs are live and verified HTTP 200 (checked 2026-12-16) under `absingh-code/ftc-engineering-portfolio`. If the repository name changes, update the links in `Features/Team/TeamTabView.swift` (Settings), this file, `privacy-policy.md`, `support.md`, `README.md`/`index.html`, and the app's page links.
 
 ## Promotional text (170 characters max)
 

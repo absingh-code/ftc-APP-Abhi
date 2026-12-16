@@ -2,6 +2,8 @@
 
 **One structured home for the Team Hub app journey: three original repositories, 229 upstream commits, 17 real CI screenshots, 174 emulator tests and the current 2.0 SwiftUI source.**
 
+**Live repository:** [github.com/absingh-code/ftc-engineering-portfolio](https://github.com/absingh-code/ftc-engineering-portfolio) (branch `main`). The Privacy Policy, Support and issue links used by the app are live and verified HTTP 200.
+
 Team Hub is a native iOS/iPadOS workspace for FIRST Tech Challenge teams. It covers match-day briefings, scouting, team lookup, watchlists, engineering records, robot readiness, practice, team chat, match film, an on-device assistant, and coordinator-only finance and operations.
 
 > **App Store status:** the 2.0 source is prepared for a Mac verification pass. It is **not ready to submit yet**: no 2.0 compile/archive, signed build, device test, App Store screenshots or App Store Connect record exists. Read the verdict and checklist in [`docs/app-store/README.md`](docs/app-store/README.md).
@@ -151,6 +153,6 @@ Expected: Swift structural check passes; static audit passes; emulator reports *
 ## Provenance and license
 
 - Merged upstream repositories: `https://github.com/FTC-wildcircuits/FTC-2026-2027`, `https://github.com/absingh-code/app`, `https://github.com/absingh-code/FTCTeamHub`.
-- Intended new repository: `https://github.com/absingh-code/ftc-engineering-portfolio` (branch `main`).
+- Live repository: `https://github.com/absingh-code/ftc-engineering-portfolio` (branch `main`; 5 tags; Privacy Policy, Support and issue links verified HTTP 200 on 2026-12-16).
 - No license file existed in the upstream repositories; no open-source license is granted by this merge. Add a license before redistributing source or archives.
 - Team Hub is an independent FTC team project and is not affiliated with, sponsored by, or endorsed by FIRST. Public competition data comes from FTCScout; verify official results with FIRST.
