@@ -27,6 +27,8 @@ Both supplied repositories were cloned and all remote branches were fetched.
 | `main` | `8cbc0a1` | Legacy app; 60 tracked files, 46 Swift files, 9,518 lines |
 | `security/firebase-auth-google-firestore` | `10eb8d1` | Security work on the legacy app |
 
+> These are upstream tip SHAs recorded at inspection time. In the portfolio repository, the classic-app stream is archived with a redacted history: upstream `main` `8cbc0a1` maps to `277ea1d` and upstream security branch tip `10eb8d1` maps to `c517288` (same final tree). An embedded Gemini API key from upstream commits `6451ab9`..`eceb86f` was replaced with `REDACTED_GEMINI_API_KEY` during import; rotate the key if active. See `archive/README.md`.
+
 ## 2. Why `bc05ca7`
 
 - It is the only branch with the complete feature stack: competition workspace, scouting, native collaboration, practice, film, local assistant, scrimmages, moderation, portability, and search.

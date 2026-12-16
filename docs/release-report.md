@@ -168,7 +168,7 @@ The source tree now contains Sign in with Apple, provider-aware reauthentication
 
 Both supplied repositories were fetched with all branches and tags.
 
-- `absingh-code/app` at `8cbc0a1` was inspected for Firebase/Google configuration, the legacy SwiftData models, the original sign-in and collaboration screens, and its destructive reset paths. Its `com.ftcteamhub.app` Firebase plist belongs to a different Firebase project and a different collection schema, so it was not merged into this build. The legacy models and a read-only legacy export path are preserved.
+- `absingh-code/app` at `8cbc0a1` (archived in this portfolio as sanitized tip `277ea1d`, same tree; see `archive/README.md`) was inspected for Firebase/Google configuration, the legacy SwiftData models, the original sign-in and collaboration screens, and its destructive reset paths. Its `com.ftcteamhub.app` Firebase plist belongs to a different Firebase project and a different collection schema, so it was not merged into this build. The legacy models and a read-only legacy export path are preserved.
 - `absingh-code/FTCTeamHub` at `c9c98b1` is the native rebuild. Its `upgrade/teamhub-experience-ci` tip `bc05ca7` is the strongest verified implementation: 12,051 Swift lines, 86 tracked files, four green CI jobs, and the only branch with the full scouting, competition, practice, film, assistant, scrimmage, portability, and rules-test stack.
 - All other named branches were compared by log and tree. The bundle-identifier, collaboration-CI, emulator-retry, and shared-workspace fixes are already contained in the chosen tip.
 

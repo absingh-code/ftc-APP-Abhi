@@ -25,7 +25,6 @@ from pathlib import Path
 
 EXCLUDED_DIRS = {
     ".git", "build", "DerivedData", "node_modules", ".tools", ".firebase", "xcuserdata",
-    "archive", "portfolio",
 }
 TEXT_SUFFIXES = {".swift", ".plist", ".yml", ".yaml", ".json", ".mjs", ".js", ".py", ".sh", ".md"}
 CLOUD_AI_PATTERN = re.compile(r"\b(gemini|openai|chatgpt|generativelanguage|api\.openai\.com)\b", re.I)
@@ -310,7 +309,9 @@ def main() -> int:
             text = path.read_text(encoding="utf-8")
         except UnicodeDecodeError:
             continue
-        if path.suffix == ".swift" or path.suffix in {".plist", ".mjs"}:
+        parts = path.relative_to(root).parts
+        historical = "archive" in parts or "portfolio" in parts
+        if not historical and (path.suffix == ".swift" or path.suffix in {".plist", ".mjs"}):
             for match in CLOUD_AI_PATTERN.finditer(text):
                 line = text.count("\n", 0, match.start()) + 1
                 ai_hits.append(f"{relative}:{line}:{match.group(0)}")
@@ -319,9 +320,9 @@ def main() -> int:
                 if pattern.search(text):
                     secret_hits.append(f"{relative}:{label}")
     forbidden = forbidden_files(root)
-    audit.check("no cloud-AI provider in runtime sources", not ai_hits, "; ".join(ai_hits[:5]))
-    audit.check("no private credentials or signing material", not secret_hits and not forbidden,
-                "; ".join((secret_hits + forbidden)[:5]))
+    audit.check("no cloud-AI provider in current runtime sources", not ai_hits, "; ".join(ai_hits[:5]))
+    audit.check("no private credentials or signing material anywhere (including archive)",
+                not secret_hits and not forbidden, "; ".join((secret_hits + forbidden)[:5]))
 
     rules = (root / "firebase/firestore.rules").read_text(encoding="utf-8") if (root / "firebase/firestore.rules").is_file() else ""
     for marker in ["verifiedAccount()", "workspaces/{team}", "workspaceUsers/{uid}/memberships", "invites/{address}",

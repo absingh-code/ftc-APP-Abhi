@@ -1,6 +1,6 @@
 # Wild Circuits Team Hub — Documentation
 
-Source tree: 2.0 (11) on `upgrade/teamhub-2-unified`, based on commit `bc05ca7945c72a7d5e149bec4caf4617fb324b05` plus uncommitted 2.0 work. Delivered binaries: 1.5 (10) from `bc05ca7`; no 2.0 archive or IPA exists yet.
+Source tree: 2.0 (11) on `main`, based on commit `bc05ca7945c72a7d5e149bec4caf4617fb324b05` plus the 2.0 source/App Store readiness commit `c1553ce` and the portfolio merge. Delivered binaries: 1.5 (10) from `bc05ca7`; no 2.0 archive or IPA exists yet. Portfolio narrative: [`../portfolio/README.md`](../portfolio/README.md).
 
 Start with the release report, then use the requirement checklist to see exactly what is and is not implemented.
 
@@ -24,6 +24,7 @@ Start with the release report, then use the requirement checklist to see exactly
 | [app-store/app-store-listing.md](app-store/app-store-listing.md) | App Store Connect listing, screenshot plan, privacy answers |
 | [app-store/review-notes.md](app-store/review-notes.md) | Reviewer access and test instructions template |
 | [remaining-plan.md](remaining-plan.md) | Ranked plan for remaining master-prompt domains |
+| [app-overview.md](app-overview.md) | Previous pre-portfolio 2.0 source README, preserved for reference |
 | [source-inventory.md](source-inventory.md) | Repo/branch forensics, chosen base, legacy parity decisions |
 | [screenshots/README.md](screenshots/README.md) | Provenance and index of the 17 CI captures |
 

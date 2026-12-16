@@ -77,4 +77,4 @@ Our service providers may process data in countries other than yours. Where requ
 
 We may update this policy when the app or legal requirements change. The effective date at the top will change, and material updates will be noted in the repository or app support page.
 
-Questions or requests: use the **Support** page or open a private issue at `https://github.com/absingh-code/ftc-engineering-portfolio/issues`. Do not post personal data in a public issue.
+Questions or requests: use the **Support** page or open an issue at `https://github.com/absingh-code/ftc-engineering-portfolio/issues` titled "Privacy request" with **no personal data**, and ask for a private contact channel. Do not post personal data, account details, or student information in a public issue.

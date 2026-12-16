@@ -1,131 +1,156 @@
-# Wild Circuits Team Hub
+# FTC Engineering Portfolio — Team Hub
 
-Native SwiftUI app for FIRST Tech Challenge on iOS 17 or later. The source tree is version 2.0, build 11; the checked-in IPAs remain version 1.5, build 10, and do not contain the 2.0 work. The shared workspace requires Firebase Authentication and an active team membership. Wild Circuits is FTC team 36611. [FTCScout team record](https://api.ftcscout.org/rest/v1/teams/36611) · [FIRST team page](https://ftc-events.firstinspires.org/team/36611)
+**One structured home for the Team Hub app journey: three original repositories, 229 upstream commits, 17 real CI screenshots, 174 emulator tests and the current 2.0 SwiftUI source.**
 
-**Unsigned release:** [Xcode 27 build](release/FTCTeamHub-1.5-10-xcode27-unsigned.ipa) (primary) and [Xcode 26 compatibility build](release/FTCTeamHub-1.5-10-xcode26-unsigned.ipa). Both are real arm64 device archives built from `bc05ca7` by [CI run 47477616515](https://github.com/absingh-code/FTCTeamHub/actions/runs/47477616515). Checksums, verification evidence, the 57-section requirement matrix, and known gaps are in [`docs/`](docs/README.md).
+Team Hub is a native iOS/iPadOS workspace for FIRST Tech Challenge teams. It covers match-day briefings, scouting, team lookup, watchlists, engineering records, robot readiness, practice, team chat, match film, an on-device assistant, and coordinator-only finance and operations.
 
-## 2.0 source work
+> **App Store status:** the 2.0 source is prepared for a Mac verification pass. It is **not ready to submit yet**: no 2.0 compile/archive, signed build, device test, App Store screenshots or App Store Connect record exists. Read the verdict and checklist in [`docs/app-store/README.md`](docs/app-store/README.md).
 
-- **Operations** adds a real season back office: budget categories and a ledger with integer-cent arithmetic, approved commitments and partial payment, purchase requests with a request-linked received-expense action, a part plan by robot revision with shortage cost, and meetings with agenda, minutes, decisions, voluntary attendance and a follow-up task. Home and Hub show finance details only to administrators and mentors; other roles see part shortages, the next meeting and a restricted-finance notice. See [`docs/operations.md`](docs/operations.md).
-- **Finance privacy** — `budget`, `financeEntry` and `purchase` live in a coordinator-only `financeRecords` collection with rules-enforced read/write checks. Non-coordinators never start that listener, and cached finance rows, snapshot entries and pending finance writes are purged from the device store when they open a workspace. Finance CSV export and Team Handoff (which now includes finance records) are coordinator-only. Legacy finance documents written to `records` before 2.0 must be migrated; see [`docs/operations.md`](docs/operations.md).
-- **Any-team onboarding** — any verified signed-in account can create a new private workspace and becomes its first administrator in one atomic batch (workspace, admin membership and membership index). Existing workspace IDs cannot be claimed. Teammates join by accepting an email-bound invitation with the workspace code; invitations support member, scout and viewer roles, and administrators can promote an active teammate to admin from the Roster member screen.
-- **Shared records and verification** use the existing workspace envelope, offline outbox, revision checks and Firestore rules. The emulator suite is now **174/174 passing** (14 collaboration tests plus 160 edge-case tests covering workspace creation, invites/Google sessions, 17-member teams, multi-team isolation, role and outsider denial, finance validation, restore routing, and more).
-- **Editorial Console UI** rebuilds the most-used surfaces: a compressed match block and real start time on Home, a grouped Hub directory with a team masthead, and Operations screens built from hairlines, figures and rules rather than stacked cards. The design is documented in [`docs/design-system.md`](docs/design-system.md).
-- **Not shipped:** no 2.0 archive, screenshot, VoiceOver pass or device run was produced on this Windows host. Use macOS/Xcode to build, capture and test before treating 2.0 as delivered.
+**Visual portfolio page:** open [`index.html`](index.html) in a browser, or enable GitHub Pages on `main` (root) to publish it at `https://absingh-code.github.io/ftc-engineering-portfolio/`.
 
-## 1.5 release candidate
+---
 
-- Home, Events, Scout, Teams and Hub support match briefing, event following, results, scouting, public team lookup and a personal watchlist. Team leads can edit an event's separate alliance shortlist. Revision checks prevent overwriting a teammate's intervening edit. The preceding order can be restored in the shortlist editor.
-- Prepare for Offline saves the schedule, available team names and standings, and your open scouting assignments. The Shareable Schedule preview includes public schedule data and its preparation time. The brief shows the source and retrieval time. Event-time exports use the venue time zone if the provider supplies one.
-- A restored account can reopen its own downloaded workspace during a connection failure for up to 12 hours after the last confirmed membership lookup. Coordinator workspaces require a fresh online role check before opening, so cached finance data is not reopened offline. Firestore checks active membership on remote access and checks revisions before acknowledging queued edits. Sign-out and detected role changes invalidate the membership snapshot. Verify venue conditions and revocation catch-up on authorized phones before rollout.
-- Practice Lab keeps trials tied to a session and robot revision. Finished attempts drive the success count and median duration. A failed trial can link to a normal robot issue and repair. Scrimmage rounds have their own schedule, assignments and internal scores. Announcements can request a deliberate acknowledgement. Leads can review flagged chat messages and document an action.
-- Match Film imports MOV, MP4 and M4V files up to 250 MB each with a 1 GB local library limit. Clips and manual markers stay within the importing account's workspace on that device. The native player seeks to saved timestamps.
-- Local Assistant uses Apple Foundation Models' system model. General questions and explicitly selected FTCScout schedule context require a compatible iPhone with Apple Intelligence and iOS 26 or later. Film review requires an Xcode 27 build and iOS 27. It samples three frames and returns actual frame timestamps. CI builds both the Xcode 26 compatibility archive and the Xcode 27 vision-capable archive. Physical airplane-mode and performance testing is pending. [Apple on-device model](https://developer.apple.com/documentation/foundationmodels/systemlanguagemodel) · [Apple on-device image prompts](https://developer.apple.com/documentation/foundationmodels/analyzing-images-with-multimodal-prompting)
-- Team Handoff previews season rollover and exports confirmed records as versioned JSON. Verification contacts, private watchlists, local drafts, chat and video files are outside that export. `firebase/restore-workspace.mjs` previews adds, repeats and revision conflicts on the local emulator. It requires an explicit `--apply` to add records to a separate workspace with the same team number. A live ownership or data transfer still needs a team-admin migration with reviewed UID mapping and backups.
+## Portfolio map
 
-## Feature parity and verification
+| Start here | What it contains |
+|---|---|
+| **[portfolio/timeline.md](portfolio/timeline.md)** | Chronological story from the Sep 5 prototype to Team Hub 2.0, with dates, commit IDs and honest screenshot coverage |
+| **[portfolio/changelog.md](portfolio/changelog.md)** | Detailed explanation of every major change and addition, grouped by era and feature |
+| **[portfolio/commit-history.md](portfolio/commit-history.md)** | Complete ledger of all 233 commits (229 upstream + integration) grouped by repository stream |
+| **[portfolio/repositories.md](portfolio/repositories.md)** | Repository lineage, branch inventory, merge method and provenance |
+| **[portfolio/screenshots.md](portfolio/screenshots.md)** | All 17 real 1.5 CI simulator captures and the gaps before 2.0 screenshots exist |
+| **[portfolio/architecture.md](portfolio/architecture.md)** | 2.0 architecture, roles, finance boundary, offline model and verification design |
+| **[portfolio/app-store.md](portfolio/app-store.md)** | App Store readiness summary and blockers |
+| **[archive/README.md](archive/README.md)** | Notes on the two archived upstream repositories and preserved branches |
+| **[docs/README.md](docs/README.md)** | Full technical documentation for the app: release, operations, schema, architecture, account lifecycle, assistant, known limits |
+| **[docs/remaining-plan.md](docs/remaining-plan.md)** | Ranked plan for the remaining master-prompt domains |
+| **[index.html](index.html)** | Self-contained visual portfolio page with timeline and screenshot gallery |
 
-The baseline is PR #1 at `9aa2fce`. It added competition and pit workflows, a dual-appearance design system, account-scoped SwiftData stores and reproducible iOS CI. The default branch at `c9c98b1` was inspected for regressions and the original model and feature behavior. The team-provided repository at `4aa3c13` was inspected for its app asset, existing back end and independent data model. [Original app](https://github.com/absingh-code/FTCTeamHub/tree/c9c98b16e0effbca3efc8a35422b993f7f09c3d1) · [Previous upgrade](https://github.com/absingh-code/FTCTeamHub/pull/1) · [Team reference](https://github.com/FTC-wildcircuits/FTC-2026-2027/tree/4aa3c130ed878f46e53eb0acc1d6164d5e0d9615)
+## At a glance
 
-| Feature | Original behavior | Previous upgrade behavior | 1.5 implementation and verification |
-| --- | --- | --- | --- |
-| Identity | Google SDK mapped an iOS account to a local profile. Plist used OAuth placeholders. | Optional Google profile with separate local store. Device workspace was offered at sign-in. | Firebase credential exchange, session listener, account switching via sign-out and Google-branded login. Live Google exchange and restoration require the configured iOS client. Auth emulator checks use two independent SDK identities with mock provider credentials. |
-| Team and roster | Local SwiftData roster list. No verified membership. | Local contacts and settings. | Active memberships, invite acceptance, roles, roster, team selection and revocation. Firestore rules and invitation batches exercised in the emulator. |
-| Chat | Placeholder conversation backed by an in-memory array. | Chat removed. | Team conversation with server timestamps, newest-page listener, older-page cursor, durable outbox, composer and retry. Emulator confirms delivery between distinct identities and denies spoofed sender, viewer writes and revoked access. |
-| Announcements | Missing. | Missing. | Coordinator-only posts with optional HTTPS resources. Latest post appears on Today. Emulator checks role restrictions. |
-| Today | Local tasks, upcoming team events, inventory alerts. | Added active event, next match, readiness and critical issues. | Uses team-scoped records and actual team number. Added team entry, announcement and sync state. Populated simulator fixtures cover layout. |
-| Tasks | Local statuses, assignment IDs and notes. | Search, priority, deadlines and local contacts. | Real roster assignment, shared task statuses and existing filters. Two emulator sessions covered bidirectional edits, stale revision denial and offline replay. |
-| Engineering notebook | Local entries and templates. | Expanded decision, test, meeting, outreach and resource templates. | Existing templates and search on shared records. Structured robot configuration and autonomous trial libraries are deferred. |
-| Ideas | Local vote tally could be incremented repeatedly. | Local counter remained. | Per-member vote document with reversible vote and independent concurrent voters. Rule tests cover vote ownership. |
-| Inventory | Local stock, thresholds, maintenance and QR placeholder. | Search, location, editable counts and maintenance status. | Shared item, atomic attributed quantity changes and searchable stock. Emulator validates paired inventory history. QR labels, scanning and battery history are implemented. Loan tracking and packing assignments remain deferred. |
-| Competition | Basic FTCScout team and event queries. | Added rankings, schedules, profiles, match results, comparisons and caching. | Preserves those views and connects historical event participation to rankings, matches and teams. Match detail includes available alliance breakdowns and profiles. |
-| Scouting and export | Local reports and CSV. | BIOBUZZ schema, local drafts, submission, pit reports and CSV. | Private drafts, shared submissions and corrections, pit reports and CSV. Stable keys include match, team and scout. Rule tests cover duplicates, invalid counts and authorization. |
-| Scouting coordination | Missing. | Self-assignment with coverage gaps. | Team assignments and coordinator roster selection from a match. Coverage and report state read the shared records. Dedicated coordinator review and observation adjudication are deferred. |
-| Strategy | Missing. | Local match plan, auto notes and partner pit observations. | Shared match plan and linked match/issues. Ranked pick lists, watchlists and dedicated debrief templates are deferred. |
-| Pit workflow | Local maintenance status. | Issue resolution and separate editable readiness runs. | Shared issue owners and readiness records, existing state machine and linked matches. Simulator smoke tests exercise issue resolution and separate readiness runs. |
-| Appearance | Dark mode only. | Light, dark and system with shared SwiftUI tokens. | Refined team entry and navigation, distinct login/chat/profile/scouting layouts and fixture-only screenshot paths. |
-| Data recovery | SwiftData default store. | One store per Google subject or device-only workspace. | Existing stores remain in place. A verified owner can export a previous account store as JSON from Settings. Existing remote data requires an explicit migration. |
+| Metric | Value |
+|---|---|
+| Repositories merged | **3** (`FTC-wildcircuits/FTC-2026-2027`, `absingh-code/app`, `absingh-code/FTCTeamHub`) |
+| Upstream commits preserved | **229** across four branch streams |
+| Current app version | **2.0 (11)** source; last built artifact is **1.5 (10)** unsigned IPA from `bc05ca7` |
+| Firestore/Auth emulator tests | **174/174 passing** (14 collaboration + 160 edge-case tests) |
+| Real CI screenshots | **17** (iPhone 17 Pro, iOS 26.2, 1.5 build) |
+| Swift source files | 66 app Swift files; 18 unit tests, 1 native integration test, 10 UI smoke tests in source |
+| Static checks | `swift-sanity.py`, `static-audit.py` self-test and audit, source manifest for 78 files |
+| App Store | Source blockers fixed (privacy manifest, export key, policy/support/listing docs); **build/signing/live tests still required** |
 
-## Configure Google and Firebase
+## Real screenshots (1.5 build)
 
-The team reference app uses the bundle ID `com.ftcteamhub.app` and has a Firebase registration plist. Its checked-in plist lacks both `CLIENT_ID` and `REVERSED_CLIENT_ID`. Its existing sync service uses root-level collections and a separate local account schema. Verify or migrate applicable team data before switching clients. [Team Firebase setup](https://github.com/FTC-wildcircuits/FTC-2026-2027/blob/main/FIREBASE_SETUP.md)
+These are real simulator captures from the native 1.5 (10) release commit `bc05ca7`, not mockups. See [`portfolio/screenshots.md`](portfolio/screenshots.md) for all 17 and the documented layout issues that still need work.
 
-1. In a staging Firebase project, register the Apple app with bundle ID `com.wildcircuits36611.teamhub`. Enable **Authentication → Sign-in method → Google** and select its support email. Download a fresh iOS `GoogleService-Info.plist`. Confirm the iOS OAuth client and reversed scheme appear in it. [Firebase Google setup for Apple platforms](https://firebase.google.com/docs/auth/ios/google-signin)
-2. Place the plist at the gitignored `Resources/GoogleService-Info.plist` locally. For the archive workflow, add its base64 encoding as the repository Actions secret `FTCTEAMHUB_FIREBASE_PLIST_BASE64`. The configure script validates the IDs and injects the callback scheme into the build copy of Info.plist. Generate or archive from a clean checkout.
-3. Create Firestore in the target staging project and deploy the checked-in rules and indexes: `firebase deploy --only firestore:rules,firestore:indexes`. The `messages` composite index is configured for chat; Firestore requires it for the two-field order, and the emulator does not prove it exists. Verify chat on staging after deployment. Review existing uses of the project's Firestore rules before replacing them. The included rules authorize the new workspace namespace. The prior reference app uses other collections.
-4. Launch the configured build and sign in with the intended initial mentor's Google account. Use its Firebase UID for a trusted setup operation. Create these documents with the Firebase Admin SDK or Firebase Console.
+| Home (light) | Match Day Brief (dark) | Engineering Sprint (dark) | Sign-in (light) |
+|---|---|---|---|
+| ![Home light](docs/screenshots/today-light.png) | ![Match Day Brief dark](docs/screenshots/match-day-brief-dark.png) | ![Engineering Sprint dark](docs/screenshots/engineering-sprint-dark.png) | ![Sign-in light](docs/screenshots/sign-in-light.png) |
 
-| Document | Fields |
-| --- | --- |
-| `workspaces/{workspaceID}` | `name` string `Wild Circuits`, `number` integer `36611` |
-| `workspaces/{workspaceID}/members/{firebaseUID}` | `name` string, `role` string `admin`, `active` boolean `true`, `joinedAt` timestamp |
-| `workspaceUsers/{firebaseUID}/memberships/{workspaceID}` | `joinedAt` timestamp |
+**Screenshot gaps:** the September prototype and October classic app have no committed UI screenshots. The 2.0 source has never been compiled or captured. The 1.5 captures also show known issues: floating tab-bar overlap, Accessibility XXXL sign-in hyphenation and one device size only. Do not use them as App Store screenshots.
 
-Choose a lowercase workspace ID using letters, digits and hyphens, 4 to 64 characters. The workspace code helps users find an invitation. Access requires a matching verified email and a successful atomic membership write. Any verified signed-in user can also create a new team workspace from the app’s Team Access screen and becomes its first administrator. Administrators and mentors can invite members, scouts and viewers. The mentor role and other privileged provisioning use trusted administration; an administrator can promote an active teammate to admin.
+## The story in four paragraphs
 
-For email onboarding, enable **Email/Password** in Firebase Authentication and configure the **Email address verification** and **Password reset** templates. Enable email-enumeration protection and check the project's password policy. The Firebase-hosted verification page handles the link, including openings on another device. On returning to the app, the verification screen reloads the account and refreshes its Firebase token. Account deletion is implemented in source but is not in the delivered build; complete the signed rebuild, live-account matrix, and distribution review before enabling public account creation in production. [Firebase password accounts](https://firebase.google.com/docs/auth/ios/password-auth) · [Firebase user management](https://firebase.google.com/docs/auth/ios/manage-users)
+1. **Prototype (Sep 5–Oct 5, 2026) — `FTC-wildcircuits/FTC-2026-2027`.** The app starts as a SwiftUI test project with SwiftData models, scouting, tasks, notebook, ideas, chat and Firebase sync. Two parallel HIG/desktop branches add refresh work, Xcode 26 builds, iPad orientations and sideloading docs (122 main commits + 15 desktop + 9 HIG branch commits).
+2. **Classic app (Oct 10, 2026) — `absingh-code/app`.** Firebase Authentication and Google Sign-In replace local password checks; rules become membership-gated; the embedded Gemini key moves to the Keychain; season events sync and a cloud wipe service ship (34 commits). A leaked Gemini API key found in upstream classic-app history was redacted when the archive was imported, so its archived tip is `277ea1d` (same tree as upstream `8cbc0a1`); rotate that key if it is still active. The cloud Gemini assistant is later retired.
+3. **Native revamp (Oct 9–Dec 4, 2026) — `absingh-code/FTCTeamHub`.** A native rewrite grows through match-day, scouting, watchlist, practice, repairs, scrimmages, moderation, calendar, local MLX assistant, Beta 7–10 and an OLED/monochrome design system. CI run `47477616515` produces the verified unsigned 1.5 (10) IPA and 17 screenshots (49 commits).
+4. **Team Hub 2.0 and this portfolio (Dec 15–16, 2026).** Operations (budget, ledger, procurement, part plan, meetings), coordinator-only `financeRecords` privacy, any-team creation/invites with workspace codes, Apple Sign-In and account deletion source work, Console UI, 160 edge-case tests (174 total), App Store readiness fixes, and the merge of all three repositories with preserved history.
 
-For **Sign in with Apple** in a new build, enable the Sign in with Apple capability for `com.wildcircuits36611.teamhub`, regenerate the provisioning profile with that capability, and enable the **Apple** provider in Firebase Authentication using a Service ID, Team ID, Key ID, OAuth code flow, and private key held outside this repository. The app already contains the entitlement files, official Apple button, hashed-nonce exchange, reauthentication, and deletion flow, including active-invite cancellation when a sole administrator leaves and a local-cleanup retry journal, but the delivered `1.5 (10)` IPAs predate them. The unsigned IPA cannot complete Apple sign-in because it cannot embed the entitlement; use a signed build with the capability for testing. Deploy the updated `firestore.rules` before testing, then run the live-account matrix in [`docs/account-lifecycle.md`](docs/account-lifecycle.md). Account deletion is implemented in source with a sole-administrator handoff; Apple access is revoked through Firebase when deletion uses Apple confirmation, and the app shows manual removal instructions if that call cannot complete.
+Read the detailed version in [`portfolio/timeline.md`](portfolio/timeline.md) and [`portfolio/changelog.md`](portfolio/changelog.md).
 
-For optional phone verification in staging, enable **Phone** in Firebase Authentication, configure the SMS region policy and use Firebase test numbers. Set `FTCTEAMHUB_FIREBASE_PHONE_CALLBACK_SCHEME` to the **Encoded App ID** for this iOS app in Firebase Project Settings. The build script inserts the reCAPTCHA callback. For APNs app verification, enable Push Notifications and the Remote notifications and Background fetch modes in the authorized Xcode signing setup, then upload the APNs key to the Firebase project's Cloud Messaging configuration. Check reCAPTCHA fallback on a device with background refresh disabled. The UI links the verified number to the current Firebase UID after a recent login. [Firebase phone verification setup](https://firebase.google.com/docs/auth/ios/phone-auth)
+## Repository structure
 
-Take the staged build through sign-in, restoration, membership, chat, shared tasks, scouting submission, reconnection and revocation with two real Google accounts before rollout. Cross-device evidence from the emulator covers SDK and rules behavior with synthetic identities.
+```text
+.
+├── README.md                  ← this portfolio landing page
+├── index.html                 ← visual portfolio page (timeline + gallery)
+├── App/ Core/ Features/ ...   ← Team Hub 2.0 source (newest app at root)
+├── Resources/PrivacyInfo.xcprivacy
+├── firebase/                  ← Firestore rules, indexes, emulator suites (174 tests)
+├── docs/                      ← full app documentation + docs/app-store/
+├── portfolio/                 ← timeline, changelog, commit ledger, screenshots, architecture
+├── archive/
+│   ├── ftc-2026-2027/         ← prototype snapshot (desktop branch tip a2996fa) with full history
+│   ├── ftc-2026-2027-hig-revamp/ ← parallel HIG branch snapshot (06d072c)
+│   └── app-v1/                ← classic app snapshot (277ea1d; redacted history, same tree as upstream 8cbc0a1)
+├── release/                   ← verified 1.5 (10) unsigned IPAs, CI logs, checksums, manifests
+├── scripts/                   ← configure-firebase, build/test, static audit, swift sanity, verify-ipa
+├── project.yml                ← XcodeGen project (2.0 build 11)
+└── Tests/ UITests/            ← Swift unit/UI tests (need macOS/Xcode)
+```
 
-## Shared storage and migration
+The root is the newest native app so it can be opened directly on macOS. The archived repositories are read-only reference snapshots; XcodeGen does not scan them.
 
-- Firestore is authoritative for team records, roster, votes and chat. The iOS projection and outgoing queue are scoped by Firebase project, account and team. Firestore's client cache is memory-only. Protected local snapshots support limited offline reopening under the same restored account.
-- The durable queue writes one operation ID before confirming a local write. Firestore checks record revisions, attributes the actor and timestamps updates. Inventory quantity changes and history commit together. Chat uses stable IDs for resend. A revision conflict pauses writes to that record. Sync shows retry and discard controls.
-- Unsubmitted match reports are private SwiftData drafts, and the previously shared revision remains visible to teammates during a correction. Outgoing records and drafts persist through a restart. First access requires connectivity to check membership. Chat history loads in pages of 40 and stock history shows the latest 25 changes.
-- To recover a previous Google-scoped local store, use **Settings → Legacy records → Export Previous Workspace** while signed in with that Google account on the original device. The JSON includes records and drafts, legacy scouting fields and local contact labels. It omits credentials. A single-account original store is recognized only when ownership can be established. The device-only store has no verified account owner and needs an explicitly reviewed migration from the original device.
-- For the team reference back end, first take an administrator backup and inventory which records were actually written. Resolve each prior roster ID to a verified Firebase UID. Preserve source IDs, event/season, authorship and original dates where they can be established. Review and import as an administrator into the new tenant. Exclude password hashes, tokens and unverifiable membership fields. Legacy root data is not imported by the app.
-- Validate imported totals and task assignments with real members before adoption. Keep the old database export and scope change separate from any rollback of the new iOS binary.
+## Test on Mac tomorrow (2.0 checklist)
 
-## Native design and public FTC data
+The full checklist is in [`docs/app-store/README.md`](docs/app-store/README.md) and build commands are in [`docs/release.md`](docs/release.md) and [`docs/signed-build.md`](docs/signed-build.md). Minimum path:
 
-The app uses native navigation, type, accessibility settings and appearance, with a compact team mark and restrained accent. Reminders' grouped work lists informed task filters. Messages informed the bottom composer and inline retry. Apple Sports informed the transition from a compact score row to a match detail. Apple's data-entry guidance informed grouped scouting controls and review before submission. The Mobbin public index was available, and individual screens were unavailable for review. The app mark matches the supplied team's app asset byte for byte. [Reminders lists](https://support.apple.com/en-mide/guide/iphone/iph2c6cf708e/ios) · [Messages conversations](https://support.apple.com/guide/iphone/send-and-reply-to-messages-iph82fb73ba3/26/ios/26) · [Apple Sports schedules and scores](https://support.apple.com/en-au/guide/apple-sports-app/apd5a38547d1/web) · [Apple data entry](https://developer.apple.com/design/human-interface-guidelines/entering-data) · [Mobbin iOS index](https://mobbin.com/discover/apps/ios) · [Team-owned app icon](https://github.com/FTC-wildcircuits/FTC-2026-2027/tree/main/FTCTeamHub/Assets.xcassets/AppIcon.appiconset)
+```bash
+# 1. Supply Firebase configuration (gitignored)
+cp /path/to/GoogleService-Info.plist Resources/GoogleService-Info.plist
+python3 scripts/configure-firebase.py
 
-FTCScout is the public provider. REST covers team identity, event matches and participation, and GraphQL covers connected event and roster queries. Identity keys use team number, provider season start year, uppercase event code and match ID. Match breakdowns are alliance totals and OPR is an external estimate. Scouting observations have their own source, sample and season. Failed refresh may use previously fetched public data with a fetch date. FIRST's API requires a username/token and has use restrictions, so this client uses FTCScout with no embedded FIRST credentials. The BIOBUZZ form follows the current FIRST game manual and preserves its schema identifier. [FTCScout API](https://ftcscout.org/api) · [FIRST API policy](https://ftc-events.firstinspires.org/services/API) · [BIOBUZZ game details](https://ftc-resources.firstinspires.org/ftc/game/manual-10)
+# 2. Generate the Xcode project and run the test scheme
+xcodegen generate
+bash scripts/test-ios.sh
 
-## Build and verify
+# 3. Open in Xcode, select the FTCTeamHub scheme, verify Sign in with Apple
+#    capability + signing, then Archive → Distribute App.
+open FTCTeamHub.xcodeproj
+```
 
-macOS with Xcode and XcodeGen is required for the native build. **Windows cannot run Xcode or produce a signed IPA**; see [`docs/signed-build.md`](docs/signed-build.md) for the verified configuration, paid-account/Apple-capability requirements, and exact Xcode archive/export steps.
+Before running on a device or submitting:
+
+1. Deploy `firebase/firestore.rules` and `firebase/firestore.indexes.json` to a staging/production Firebase project.
+2. Enable Google, Email/Password and Apple providers in Firebase Authentication (optional Phone). Configure the Apple Service ID/OAuth code flow for token revocation.
+3. Enable Sign in with Apple capability on App ID `com.wildcircuits36611.teamhub` and regenerate the provisioning profile.
+4. Run the live-account matrix: create team, invite + workspace code, 17-member team, multi-team isolation, finance denial for members/scouts/viewers, admin promotion, account deletion, offline member/coordinator behavior, QR scanner, film import, optional MLX download, VoiceOver/large text.
+5. Capture 2.0 screenshots at accepted iPhone and iPad sizes.
+6. Complete the App Store Connect record using [`docs/app-store/app-store-listing.md`](docs/app-store/app-store-listing.md) and [`docs/app-store/review-notes.md`](docs/app-store/review-notes.md), including a seeded reviewer account.
+
+### Run the checks that work on any host
 
 ```bash
 python3 scripts/swift-sanity.py
-python3 scripts/configure-firebase.py
-xcodegen generate
-bash scripts/test-ios.sh
-bash scripts/build-unsigned-ipa.sh
-```
-
-Verify a delivered package without macOS:
-
-```bash
-(cd release && sha256sum -c SHA256SUMS.txt)
-python3 scripts/verify-ipa.py release/*.ipa
 python3 scripts/static-audit.py --self-test
 python3 scripts/static-audit.py
+# Firestore/Auth emulator (Node 22 + Java 21):
+cd firebase && pnpm install && cd ..
+node firebase/node_modules/firebase-tools/lib/bin/firebase.js emulators:exec \
+  --only firestore,auth --project demo-ftcteamhub \
+  "node --test --test-reporter=spec firebase/workspace.test.mjs firebase/edge-cases.test.mjs"
 ```
 
-The unsigned archive workflow provides the IPA, SHA-256 digest, build log and commit identity. The simulator workflow exports screenshots from isolated debug fixtures. An unsigned IPA requires appropriate signing and provisioning for a normal iPhone.
+Expected: Swift structural check passes; static audit passes; emulator reports **174/174**. These are source-level checks, not an Xcode build or device test.
 
-For a private, signed iPhone build from a clean checkout, follow [`docs/signed-build.md`](docs/signed-build.md) or run `scripts/build-signed-ipa.sh` on an authorized signing Mac. Supply `FTCTEAMHUB_APPLE_TEAM_ID`, an absolute `FTCTEAMHUB_EXPORT_OPTIONS_PLIST` path and the authorized Firebase plist. The keychain must contain a valid identity with provisioning for `com.wildcircuits36611.teamhub`; the paid-program App ID must have Sign in with Apple enabled. The script exports locally and records the bundle ID, signature, team, entitlement, digest and source revision. [Apple provisioning profiles](https://developer.apple.com/documentation/technotes/tn3125-inside-code-signing-provisioning-profiles)
+## What is verified and what is not
 
-Run the rule and cross-session tests with the Firebase emulators.
+**Verified on this Windows host**
 
-```bash
-pnpm --dir firebase install --frozen-lockfile --ignore-scripts
-firebase/node_modules/.bin/firebase emulators:exec --only firestore,auth --project demo-ftcteamhub 'node --test firebase/workspace.test.mjs firebase/edge-cases.test.mjs'
-```
+- Firestore/Auth emulator: **174/174 tests pass** (14 collaboration + 160 edge cases).
+- `swift-sanity.py`: 66 Swift files, 236 top-level types, 24 SwiftData models, 49 views — delimiters, duplicate types, model schema and record wiring pass.
+- `static-audit.py`: passes with 0 failures, including privacy manifest, export key, opaque 1024 RGB icon, rules markers, required docs, secret/forbidden-file scans and manifest match (78 files).
+- Plists parse with Python `plistlib`; privacy manifest declares tracking off, 7 data types and required reasons `CA92.1` + `E174.1`.
+- Local markdown/HTML links and asset paths checked after the merge; Git history checked with `git fsck`.
 
-The emulator tests cover invitation and tenant isolation, two independently authenticated emulator sessions, message and task delivery, offline update, duplicate reports, per-user votes, stock history and revocation, plus the edge-case suite: atomic team creation and duplicate-code rejection, code-based joins, real Auth emulator Google sessions, many-member and multi-team setups, coordinator-only finance reads/writes, finance validation bounds, approver preservation, part plan/meeting roles and restore routing. Release verification still needs a configured build, real accounts and a live Firestore project.
+**Not verified (no macOS/Xcode/Apple/Firebase live access here)**
 
-On macOS, the simulator workflow seeds its own synthetic team and also tests two native Firebase iOS SDK sessions. It checks the SwiftData projection, chat delivery and restoration of the app's durable queue after reopening an offline workspace.
+- Swift compile, SwiftUI rendering, XCTest/UI tests, archive, code signing or IPA export for 2.0.
+- Real device/TestFlight installation, Google/Apple/email live sign-in, live Firestore/Storage, camera, film playback or MLX downloads.
+- App Store screenshots for 2.0 or iPad; final App Store Connect metadata, privacy answers and App Review.
+- App Check enforcement, deployed Firestore indexes (the emulator does not enforce composite indexes) and legacy finance migration on live data.
 
-```bash
-firebase/node_modules/.bin/firebase emulators:exec --only firestore,auth --project demo-ftcteamhub 'node firebase/seed-native.mjs && bash scripts/test-ios.sh'
-```
+## Key security and privacy notes
 
-## Deferred work
+- **Coordinator-only finance:** `admin` and `mentor` are the only roles allowed to read/write `financeRecords`. Non-coordinators never start that listener; local finance data is purged fail-closed; coordinator workspaces require an online role check; legacy finance kinds in `records` are skipped client-side. Pre-2.0 finance docs in `records` must be migrated (see `docs/migration.md` §6b) because Firestore cannot filter a collection `list` by kind.
+- **No cloud AI in the current app:** optional Local Assistant runs on device (Apple Foundation Models or MLX Qwen 2.5 0.5B 4-bit). Archived classic app code contains historical Gemini work only under `archive/app-v1/`.
+- **No tracking/ads/analytics SDKs; no in-app purchases.** Privacy policy, support and App Privacy answer drafts are in `docs/app-store/`.
+- **Account deletion:** in-app deletion with reauthentication, sole-administrator handoff, invite cancellation, Firebase account deletion and local cleanup retry exists in source. Team-owned records and inactive display names remain as disclosed in the privacy policy.
+- **Secrets:** root does not track `GoogleService-Info.plist`; CI injects it. No private keys or signing material found. Archived prototype/classic snapshots include their original public Firebase client plist from upstream; restrict old API keys if reused.
 
-Shared video storage and access links, richer chat rooms and notification settings, and a dedicated debrief remain open. Account deletion, sole-administrator handoff, active-invite cancellation, local-cleanup retry, and Sign in with Apple now exist in the source tree but are not in the delivered `1.5 (10)` IPAs; they require a new signed build, the Apple capability and Firebase provider, deployed rules, and live-account testing, as described in [`docs/account-lifecycle.md`](docs/account-lifecycle.md). Automatic provider linking for an email collision remains open. Finance, procurement/part plan and meetings now exist in 2.0 source but no 2.0 binary exists; finance reads/writes are coordinator-only in the new `financeRecords` collection, and legacy finance documents in `records` need a one-time coordinator migration. These modules still lack reimbursement/sponsor workflows, inventory reservations, multi-currency, PDF reporting and a delegated finance role. Full robot revisions, outreach, a document library, a rulebook knowledge base, and shared film upload remain unimplemented. Public-distribution account review and live field acceptance are still required. The team reference repository provided branding and base Firebase registration. Live Google sign-in still needs the matching OAuth client parameters from Firebase. Physical iPhone installation, authorized SMS testing and the real Wild Circuits scrimmage require the team's devices and staging access. The complete gap list is in [`docs/known-limitations.md`](docs/known-limitations.md).
+## Provenance and license
+
+- Merged upstream repositories: `https://github.com/FTC-wildcircuits/FTC-2026-2027`, `https://github.com/absingh-code/app`, `https://github.com/absingh-code/FTCTeamHub`.
+- Intended new repository: `https://github.com/absingh-code/ftc-engineering-portfolio` (branch `main`).
+- No license file existed in the upstream repositories; no open-source license is granted by this merge. Add a license before redistributing source or archives.
+- Team Hub is an independent FTC team project and is not affiliated with, sponsored by, or endorsed by FIRST. Public competition data comes from FTCScout; verify official results with FIRST.

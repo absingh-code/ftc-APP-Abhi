@@ -9,7 +9,7 @@ Team Hub is a shared workspace for FIRST Tech Challenge teams. It is an independ
 
 Open an issue in the public tracker and include your app version (Settings → Version), device model, iOS version, and steps to reproduce. Do **not** include passwords, API keys, private invitation codes, team member emails, or other personal data in a public issue.
 
-For privacy requests, account data questions, or security reports, open an issue asking for a private contact method. Do not post sensitive details publicly.
+For privacy requests, account data questions, or security reports, open an issue titled "Privacy request" or "Security report" with no personal or sensitive details, and ask for a private contact channel. We will reply with next steps without asking you to post personal data publicly.
 
 ## Common questions
 

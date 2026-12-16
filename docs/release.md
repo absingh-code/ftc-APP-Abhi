@@ -13,7 +13,9 @@
 | Java | 21 for the Firestore emulator |
 | pnpm | 11.25.0 for the Firebase test workspace |
 
-`project.yml` pins Firebase 12.6.0, GoogleSignIn 9.0.0, MLX 0.31.6, and MLXLM 2.31.3. The 2.0 source declares version 2.0, build 11. No 2.0 archive or IPA has been produced; the artifacts in `release/` are 1.5 (10).
+`project.yml` pins Firebase 12.6.0, GoogleSignIn 9.0.0, MLX 0.31.6, and MLXLM 2.31.3. The 2.0 source declares version 2.0, build 11. It also adds `Resources/PrivacyInfo.xcprivacy` and sets `ITSAppUsesNonExemptEncryption = false` in `Resources/Info.plist`. No 2.0 archive or IPA has been produced; the artifacts in `release/` are 1.5 (10).
+
+Before any App Store submission, run the App Review guideline cross-check and Mac checklist in [`app-store/README.md`](app-store/README.md). The readiness verdict is **not ready to submit yet**: compile, signed archive, live backend and account tests, 2.0 screenshots, App Store Connect answers and public policy/support URLs are still required. Privacy/support text is in [`app-store/privacy-policy.md`](app-store/privacy-policy.md), [`app-store/support.md`](app-store/support.md), [`app-store/app-store-listing.md`](app-store/app-store-listing.md) and [`app-store/review-notes.md`](app-store/review-notes.md).
 
 ## Configuration
 

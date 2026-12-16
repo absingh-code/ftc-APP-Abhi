@@ -1,0 +1,205 @@
+# Detailed Changelog — Every Major Change and Addition
+
+This document explains what changed, why it mattered, and where to find it. For the raw list of every commit, see [commit-history.md](commit-history.md). For dates and narrative, see [timeline.md](timeline.md).
+
+---
+
+## A. Early prototype foundation — Sep 5–12 (`FTC-2026-2027`)
+
+### A1. App skeleton and dependency injection
+- **Commits:** `9cd210f`, `508d27f`, `f53f23c`, `c927acb`
+- Added the SwiftUI app entry point, dependency injection, initial models, and an FTCScout API client.
+- **Why:** established the native architecture and public FTC data source before adding feature screens.
+
+### A2. First feature modules
+- **Commits:** `b1b01e8`, `5a863fe`, `2ba753e`, `74385d9`, `44e1f71`, `dc2a88a`
+- Added Scouting (MVVM), Tasks, Engineering Notebook, Ideas with upvotes/comments, Activity log, and Live Data views.
+- **Why:** covered the core daily work of an FTC team: scouting opponents, tracking tasks, documenting engineering work, collecting ideas, and viewing live data.
+
+### A3. Local persistence and security baseline
+- **Commits:** `7433fd8`, `2870fc0`, `d2c5055`, `8d64378`, `11d0f41`, `fffe8f1`
+- Moved to SwiftData models, added tracked teams, Keychain session persistence, AuthenticationManager, and a Firebase sync service.
+- **Why:** made the app usable across launches and prepared multi-device team sync.
+
+### A4. Sync expansion
+- **Commits:** `5d5ccf0`, `f2c13f2`, `5fad0d8`, `030ce31`, `dbe921f`, `660f07e`
+- Synced tasks, notebook entries, test runs, battery records, checklist runs, inventory, and chat; added notebook PDF export.
+- **Why:** made team records durable and shareable beyond one device.
+
+### A5. Prototype finish on `main`
+- **Commits:** `add56c5`, `843ecb3`, `917d5f3`, `4aa3c13`
+- Completed notebook PDF export and sync updates, dashboard search, launch screen badge refresh, app icon rename, and reset-flow fixes.
+- **Result:** 122 commits on `main`, ending at `4aa3c13` (Sep 12). Archived at `archive/ftc-2026-2027/`.
+
+---
+
+## B. Parallel HIG redesign branches — Sep 27–Oct 5
+
+### B1. Experience revamp branch (`06d072c`, 9 unique commits)
+- **Commits:** `9128129`, `fa2dbee`, `3739196`, `c452b60`, `71c8dfe`, `6b0d37e`, `b4acd95`, `c51b2cb`, `06d072c`
+- Added a 2026–27 season experience, cloud-sync preference and local-record backfill, event readiness checklists, dark-mode and sign-in polish, native credential flow, iOS build fixes, public Firebase config documentation, and sideload release notes.
+- **Result:** preserved as `archive/ftc-2026-2027-hig-revamp/` rather than merged into the main prototype, because the native revamp replaced this codebase.
+
+### B2. Desktop snapshot branch (`a2996fa`, 15 unique commits)
+- **Commits:** `34febbf`, `964fbb8`, `b532bcf`, `f1df365`, `48eb81f`, `98bd79d`, `7079573`, `38daa13`, `242cb51`, `f2da856`, `bda85be`, `827af67`, `a533ffb`, `441fc92`, `a2996fa`
+- Snapshot for an IPA build, refreshed the visual system, polished navigation and reliability, applied native HIG design and data-safety changes, fixed Swift compile/accessibility/toolbar issues, added all iPad interface orientations, verified Xcode 26 simulator builds, and removed metadata warnings.
+- **Result:** the latest prototype state, archived at `archive/ftc-2026-2027/`.
+
+---
+
+## C. Classic app continuation — Oct 10 (`absingh-code/app`, 34 commits)
+
+> **Redacted history note:** commit IDs in this section are the sanitized IDs stored in this repository (`8cbc0a1` → `277ea1d`). Upstream commits `6451ab9`..`eceb86f` embedded a Gemini API key; the key is replaced with `REDACTED_GEMINI_API_KEY` in the archived history, so commits from `6451ab9` onward have new IDs. The upstream tip tree is unchanged. Rotate or delete that key in Google Cloud / AI Studio because it was public upstream. See `archive/README.md`.
+
+### C1. Firebase Authentication and Google Sign-In
+- **Commits:** `2e4ae57`, `10b08d2`, `429612d`, `c517288`, `c19127d`, `ce57a79`, `dad0aa8`
+- Replaced local password checks with Firebase Authentication, added Google Sign-In UI and callback handling, configured OAuth client IDs, merged the security PR, and fixed the client ID mismatch.
+- **Why:** provided real account identity for team collaboration instead of local credential storage.
+
+### C2. Security hardening
+- **Commits:** `38d6965`, `f3ee677`, `fb9fdaf`, `5f31912`, `32d7301`, `8e3bc24`, `05ed4dc`, `d5d070e`
+- Added membership-gated Firestore rules, stopped syncing password hashes and legacy roster credentials, tightened profile schema and rules, and moved the Gemini API key from source code into the device Keychain.
+- **Why:** removed credentials and embedded cloud API keys from repository source.
+
+### C3. Gemini rulebook assistant (historical)
+- **Commits:** `45e010a`, `4da0966`, `c7e2354`, `fe695a3`, `1cf8bf0`
+- Added Rulebook Q&A, Gemini branding, modern API headers, dual auth and richer HTTP errors.
+- **Superseded:** the native app removed the cloud AI provider and ships only the on-device Local Assistant. See `docs/assistant.md`.
+
+### C4. Fresh store, season events and cloud wipe
+- **Commits:** `2503894`, `7e471ad`, `e736735`, `0a53b72`, `df17f0d`, `4825814`, `258df87`, `33eed75`, `277ea1d`
+- Added a fresh data store, a 2026–27 season schedule, floating FTC AI entry point, Firestore `seasonEvents` sync, and a one-time local/cloud wipe service that preserves users/teamMembers.
+- **Result:** 34 commits ending at `277ea1d`; archived at `archive/app-v1/`.
+
+---
+
+## D. Native SwiftUI revamp — Oct 9–Nov 24 (`absingh-code/FTCTeamHub`)
+
+### D1. Start of native rewrite
+- **Commit:** `c9c98b1` (Oct 9) Initial full native revamp.
+- **Why:** rebuild the app with a native SwiftUI architecture instead of continuing the classic screens.
+
+### D2. Build and core workspace
+- **Commits:** `0f9377b`, `aea2e37`, `fb43cd1`, `cc7aaf1`, `9aa2fce`
+- Added reproducible unsigned IPA packaging and GitHub Actions; built the Wild Circuits competition and team workspace; restored the app icon and simulator verification; fixed SwiftData timestamp initialization and comparison-row rank handling.
+
+### D3. Firebase team collaboration
+- **Commits:** `6ccbe33`, `99d2d05`, `ce0f721`, `f7dd5e9`, `84a2094`
+- Connected the native workspace to Firebase team membership and shared records; added event scouting and stock history; preserved legacy exports; exercised the workspace against Firebase emulators on iOS 26.2.
+- **Why:** proved that native views and Firestore rules worked together before adding more features.
+
+---
+
+## E. Match-day, team operations and safety — Nov 29
+
+### E1. Match-day and accounts
+- `572d0ba` Match-day dashboard and account-private watchlist.
+- `1cba084` Email verification and 12-hour offline reopen for recently authorized workspaces.
+
+### E2. Events, film and phone
+- `579e522` Event packets, optional phone linking and local film workflows.
+- `d8c498f` iOS 27 film path and practice-results smoke test.
+
+### E3. Practice, repairs, scrimmages and shortlist
+- `f709917` Practice trials, linked repairs and alliance shortlist.
+- `f6b7ea5` Internal scrimmages and iOS build-check repairs.
+
+### E4. Moderation and lifecycle
+- `a95a17c` Scoped moderation, season handoff and release setup.
+- `941f0aa` Offline preparation and scoped workspace restoration validation.
+- `f7dd5e9` Native emulator harness exercises the Swift workspace against Firebase rules.
+
+### E5. Accessibility, CI and identity fixes
+- `3c281b9`, `396a40f`, `69fe158`, `ce45b4a`, `cdfd1d5`, `c53eb04`: emulator loopback policy, accessible sign-in, VoiceOver practice-count label, isolated revoked-scout fixture, readable large-text labels and Google button width.
+- `d6b0e35`, `bff3be9`, `872052a`, `b19a45a`, `0ac35a8`: listener diagnostics, slower CI readiness, bounded Auth emulator retries, merge of PRs #4 and #5.
+- `4f237a2`, `622cf4c`: aligned bundle identifier with the Wild Circuits Firebase registration (PR #6).
+
+---
+
+## F. Launch, calendar, assistant and MLX — Nov 30
+
+- `a62761b`, `8bd7d63`: animated Wild Circuits launch view and branded cold launch.
+- `d10a4aa`: restored inventory QR label generation and scanning.
+- `8ae6697`: full-season event overview and shared team calendar.
+- `96081b8`, `f3169ef`: local team-data answers, simplified workspace invitations, one-tap verified invite acceptance and upcoming competitions.
+- `baaac26`: optional MLX on-device text inference, workspace search and inventory insights.
+- `0ae735e`, `9b50d5c`, `ec88600`: MLX package resolution, documented `ChatSession` API and pinned MLX/MLXLM with noninteractive plugin builds.
+
+---
+
+## G. Beta 7–10 and 1.5 (10) release — Dec 1–4
+
+### Beta 7 — `145aff2`
+- Direct verified compact on-device model downloads, recovery controls and native launch polish.
+
+### Beta 8 — `6c51817`
+- Hardened verification transitions, cooldowns, camera permissions and regression tests.
+
+### Beta 9 — `8a1f3b3`, `e3d8896`, `07d2d1a`
+- OLED design system, robot readiness and CAD references, sprint board, pit battery logs, scout ergonomics, navigation smoke test and battery error-state fix.
+
+### Beta 10 — `9d8f5af`, `bc05ca7`
+- Native monochrome palette, evidence-linked alliance picklist, battery status, engineering quick log and Practice Lab smoke-test scrolling fix.
+
+### 1.5 (10) release artifacts
+- CI run `47477616515`: Xcode 27.1 primary unsigned IPA and Xcode 26.6 compatibility IPA, checksums, build logs, 17 simulator screenshots, emulator logs and IPA verification. See `release/README.md` and `docs/release-report.md`.
+- **Known capture gaps:** tab bar covers some rows in iOS 26, Accessibility XXXL sign-in hyphenates chips and pushes the Google card below the fold, and only one device size was captured. These gaps are documented in `docs/screenshots/README.md` and `docs/known-limitations.md`.
+
+---
+
+## H. Account lifecycle and Apple Sign-In — source work after 1.5
+
+- Added official `SignInWithAppleButton`, hashed nonce generation, Apple authorization-code exchange, display-name capture and provider-aware reauthentication in `Core/Auth/AppleSignIn.swift` and `Core/Auth/AuthenticationViewModel.swift`.
+- Added in-app `DeleteAccountView`: typed confirmation, successor selection for sole administrators, pending-invitation warning, reauthentication, Apple token revocation attempt, Firestore batch handoff, Firebase account deletion and durable local-cleanup retry journal.
+- Added device/simulator Sign in with Apple entitlements, Firebase rules for `apple.com` claims, admin promotion, role-normalized self-departure, membership-index deletion, admin invite listing/cancellation and personal watchlist cleanup.
+- Added docs: `docs/account-lifecycle.md`, `docs/signed-build.md`.
+- **Status:** source complete; not in 1.5 IPA; needs signed build with Apple capability, Firebase Apple provider and live-account test.
+
+---
+
+## I. Team Hub 2.0 source — Dec 15–16 (`c1553ce`)
+
+### I1. Operations workspace
+- `Core/Data/OperationsModels.swift`, `Core/Data/OperationsMath.swift`, `Features/Operations/*`, `docs/operations.md`.
+- Budget categories, USD integer-cent ledger entries, approvals/commitments, partial payments, purchase requests with request-linked received-expense action, part plan by robot revision with shortage cost, meetings with agenda/minutes/decisions/voluntary attendance/follow-up task.
+- Role gating: Home/Hub show finance details only to administrators and mentors; other roles see part shortages, next meeting and a restricted-finance notice.
+
+### I2. Coordinator-only finance privacy
+- `firebase/firestore.rules`: `validApprover`, `financeKind`, `financeRecords` collection; finance kinds rejected in `records` create/update; direct non-coordinator `get` of legacy finance doc in `records` denied; workspace create requires atomic member/index via `getAfter`.
+- `Core/Data/SharedWorkspace.swift`: separate finance listener only for coordinators; non-coordinators purge cached finance models/snapshot/pending writes fail-closed; skip legacy finance kinds in `records` projection; fix online state so cache-only snapshot from any required collection clears online; coordinator workspaces never reopen from 12-hour offline membership cache.
+- `Core/Data/TeamPortability.swift`: exports both collections, deduplicates IDs and prefers `financeRecords`.
+- `firebase/restore-workspace.mjs`: routes finance kinds to `financeRecords` and reads both collections.
+- Docs: `docs/operations.md`, `docs/schema.md`, `docs/architecture.md`, `docs/migration.md` §6b, `docs/known-limitations.md`.
+
+### I3. Any-team onboarding and roles
+- `AuthenticationViewModel.createTeam` / `acceptInvite` / `workspaceCode`: any verified account creates a private workspace atomically and becomes first admin; existing IDs cannot be claimed.
+- Invites support `member`, `scout`, `viewer`; email-bound acceptance with workspace code; admin can promote an active teammate to admin from Roster member screen (`SharedWorkspace.promote`).
+- Onboarding/sign-in/launch copy neutralized for any FTC team; Wild Circuits-specific logo/website shown only for team 36611; Info.plist display name `Team Hub`.
+
+### I4. Console UI refresh
+- `Core/DesignSystem/Console.swift`, `Features/Today/TodayTabView.swift`, `Features/Team/TeamTabView.swift`, Operations screens.
+- Compressed match block and real start time on Home, grouped Hub directory with team masthead, hairline/figure/rule editorial Operations screens.
+
+### I5. Edge-case verification
+- New `firebase/edge-cases.test.mjs`: 160 edge-case tests covering create-team atomicity and duplicate rejection, workspace codes, real Auth emulator Google sessions, 17-member teams, multi-team isolation, finance denial for member/scout/viewer/outsider, validation bounds, approver preservation, part plan/meeting roles and restore routing.
+- Updated `firebase/workspace.test.mjs` (14 tests) and `firebase/package.json`; total **174/174 passing** in Firestore/Auth emulators. CI workflow updated.
+
+### I6. App Store readiness (same 2.0 source commit)
+- `Resources/PrivacyInfo.xcprivacy`: tracking disabled; seven linked data types for App Functionality (Name, Email, Phone, User ID, Other Financial Info, Emails/Text Messages, Other User Content); required-reason APIs UserDefaults `CA92.1` and Disk Space `E174.1`.
+- `Resources/Info.plist`: `ITSAppUsesNonExemptEncryption = false`.
+- Settings adds Privacy Policy, Support and issue tracker links.
+- `docs/app-store/`: readiness audit against App Review Guidelines, privacy policy, support, listing draft, review notes.
+- `scripts/static-audit.py`: checks privacy manifest, export key, icon opacity, new docs and 1.5-commit ancestry in newer history; excludes `archive/` and `portfolio/` from runtime scans.
+- Manifest regenerated (`release/app-source-manifest.2.0.txt`) for 78 source files.
+- **Verdict:** source prepared, **not ready to submit** until Mac build/signing/live tests/screenshots/App Store Connect work is done.
+
+---
+
+## J. Portfolio structure and merge — Dec 16
+
+- Root remains the newest 2.0 app source.
+- `archive/ftc-2026-2027/`, `archive/ftc-2026-2027-hig-revamp/`, `archive/app-v1/`: original repositories and branches merged with full histories.
+- `portfolio/`: timeline, changelog, complete commit ledger, repository provenance, screenshot gallery, architecture summary, App Store summary and guide.
+- `index.html`: self-contained visual portfolio page for GitHub Pages or local viewing.
+- `docs/app-overview.md`: previous app README preserved.
+- Root `README.md`: portfolio landing page with quick links and Mac test instructions.

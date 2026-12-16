@@ -1,0 +1,84 @@
+# Timeline — From First Prototype to Team Hub 2.0
+
+All dates are 2026 author dates. Commit IDs point to the history preserved in this repository. Native and prototype IDs match upstream; classic-app IDs from `4da0966` onward are sanitized to redact a leaked Gemini API key (see `archive/README.md`). Screenshots exist only for the native 1.5 (10) build; earlier eras have no captured UI screenshots in the upstream repositories, and 2.0 is unbuilt on this Windows host. See [screenshots.md](screenshots.md) for the full, honest coverage matrix.
+
+## Era 1 — First prototype (Sep 5–12): `FTC-wildcircuits/FTC-2026-2027`
+
+**Sep 5 — initial commits (`9cd210f` …).** The project starts with an app entry point, dependency injection, SwiftData models, an FTCScout API client, auth/sync backend services, a scouting form, tasks, an engineering notebook, ideas with upvotes and comments, an activity feed and an unsigned IPA workflow. Key commits: `9cd210f` Create build-ipa.yml, `508d27f` Implement app entry point with dependency injection, `32a38af` Create FTCScoutAPIClient.swift, `b1b01e8` Implement ScoutingTabView with MVVM architecture.
+
+**Sep 6–11 — persistence and sync build-out.** SwiftData models, tracked teams, Keychain session persistence, AuthenticationManager, live data, task/notebook/idea sync, battery/checklist/inventory sync and preview support are added. The app shifts from static screens to a synced local database. Key commits: `7433fd8` Create TrackedTeam model, `2870fc0` Implement KeychainService for user session persistence, `fffe8f1` Configure Firebase and add sync service to app, `030ce31` Implement sync for Battery, ChecklistRun, and InventoryItem.
+
+**Sep 12 — mature prototype tip on `main` (`4aa3c13`, 122 commits).** Notebook PDF export, full notebook sync, launch screen polish, app icon rename, dashboard search button, chat/team/login fixes and reset-flow fixes complete the first prototype line. Key commits: `add56c5` Implement full notebook PDF export and sync updates, `917d5f3` Rename generated-image (7) (1).png to ftc-team-hub-app-icon.png, `4aa3c13` Update SecretResetTrigger.swift.
+
+## Era 2 — Parallel HIG refresh and desktop snapshot (Sep 27–Oct 5)
+
+**Sep 27 — HIG revamp branch (`06d072c`).** A parallel branch (`aabheer/ios-hig-command-center-revamp`, also mirrored as `absingh-code-ftc-team-app-revamp`) adds nine commits: a 2026–27 season experience, sign-in and dark-mode readability, native credential flow, readiness checklists, cloud sync backfill, sync preference and sideload notes. Preserved under `archive/ftc-2026-2027-hig-revamp/`.
+
+**Sep 27 — desktop snapshot branch starts (`34febbf` → `a2996fa`).** The `build-desktop-snapshot-20260927` branch refreshes the visual system, polishes navigation, fixes Swift compile errors and accessibility/toolbars, fixes the launch screen storyboard, supports all iPad orientations, verifies an Xcode 26 simulator build and removes App Intents metadata warnings. Tip: `a2996fa` Disable unused App Intents metadata extraction (137 reachable commits). Preserved under `archive/ftc-2026-2027/`.
+
+## Era 3 — Classic app continuation (Oct 10): `absingh-code/app`
+
+**Oct 10 — 34 commits from `926258f` to `277ea1d`.** This line replaces local password checks with Firebase Authentication, adds Google Sign-In (including callback handling and OAuth client configuration), membership-gated Firestore rules, removes synced credential hashes, and moves the Gemini API key out of source into the Keychain. It also adds a fresh data store, season calendar events with Firestore sync, a floating FTC AI button and a one-time local/cloud wipe service.
+
+Representative commits: `2e4ae57` Replace local password checks with Firebase Authentication, `10b08d2` Add Google sign-in and Firebase account UI, `38d6965` Add membership-gated Firestore security rules, `05ed4dc` Remove embedded Gemini key and store user key in Keychain, `df17f0d` Firebase: seasonEvents collection, rules, cloud wipe guide, sync, `277ea1d` Skip users/teamMembers in cloud wipe. Preserved under `archive/app-v1/`.
+
+The classic-app commit IDs shown here are the sanitized history archived in this repository; upstream tip `8cbc0a1` maps to `277ea1d` (same tree). Upstream commits `6451ab9`..`eceb86f` contained a leaked Gemini API key; the archived history replaces it with `REDACTED_GEMINI_API_KEY`, and that key must be rotated in Google Cloud / AI Studio.
+
+This cloud Gemini assistant is **not** in the current app. The native revamp replaced it with the on-device-only Local Assistant documented in `docs/assistant.md`.
+
+## Era 4 — Native revamp begins (Oct 9–Nov 24): `absingh-code/FTCTeamHub`
+
+**Oct 9 — initial native revamp (`c9c98b1`).** A new native SwiftUI repository begins while the classic app line wraps up.
+
+**Nov 19 — build and core workspace.** Reproducible unsigned iOS build and GitHub Actions (`0f9377b`), Wild Circuits competition/team workspace (`aea2e37`), Team Hub icon and simulator verification (`fb43cd1`), SwiftData timestamp initialization (`cc7aaf1`), and comparison/rank fixes (`9aa2fce`).
+
+**Nov 24 — Firebase collaboration and verification.** Native workspace connects to Firebase team membership and shared records (`6ccbe33`), event scouting and stock history (`99d2d05`), legacy exports and competition screens (`ce0f721`), a native emulator workspace exercise (`f7dd5e9`) and an iOS 26.2 runtime run (`84a2094`).
+
+## Era 5 — Match-day and account hardening (Nov 29)
+
+**Nov 29 — breadth and hardening sprint.** Match-day dashboard and account-private watchlist (`572d0ba`); email verification and 12-hour offline workspace reopen (`1cba084`); event packets, optional phone linking and local film workflows (`579e522`); practice trials, linked repairs and alliance shortlist (`f709917`); internal scrimmages (`f6b7ea5`); scoped moderation, season handoff and release setup (`a95a17c`); offline preparation and scoped restoration (`941f0aa`); iOS 27 film path and practice smoke test (`d8c498f`); emulator loopback and accessibility fixes (`3c281b9`, `396a40f`, `69fe158`, `cdfd1d5`, `c53eb04`); CI listener diagnostics and retry (`d6b0e35`, `bff3be9`, `b19a45a`); bundle ID alignment (`4f237a2`); merged PRs #4, #5 and #6.
+
+## Era 6 — Features, local assistant and MLX (Nov 30)
+
+**Nov 30 — 13 commits.** Branded cold-launch sequence (`8bd7d63`, `a62761b`); inventory QR label generation and scanning (`d10a4aa`); full-season event overview and shared team calendar (`8ae6697`); local team data answers and simpler invitations (`96081b8`); one-tap verified invite acceptance and upcoming competitions (`f3169ef`); optional MLX on-device text inference, workspace search and inventory insights (`baaac26`); MLX package/API fixes and CI pinning (`0ae735e`, `9b50d5c`, `ec88600`).
+
+## Era 7 — Beta 7–10 and the 1.5 (10) release (Dec 1–4)
+
+- **Dec 1 — Beta 7 (`145aff2`):** direct verified compact model downloads, recovery controls and native launch polish.
+- **Dec 1 — Beta 8 (`6c51817`):** verification transitions, cooldowns, camera permissions and regression tests.
+- **Dec 2 — Beta 9 (`8a1f3b3`, `e3d8896`, `07d2d1a`):** OLED design system, robot readiness and CAD, sprint board, pit battery logs, scout ergonomics, engineering navigation smoke test, error-state shadowing fix.
+- **Dec 4 — Beta 10 (`9d8f5af`, `bc05ca7`):** native monochrome palette, evidence-linked alliance picklist, battery status, engineering quick log and expanded Hub smoke-test scrolling.
+- **Release evidence:** CI run `47477616515` built the verified unsigned `1.5 (10)` IPA with Xcode 27.1 and an Xcode 26.6 compatibility IPA. The 17 simulator screenshots in `docs/screenshots/` come from commit `bc05ca7`. See `docs/release-report.md` and `release/README.md`.
+
+## Era 8 — Account lifecycle and App Store preparation (source work after 1.5)
+
+After the 1.5 archive, the source adds Sign in with Apple (official button, hashed nonce exchange, entitlement files), provider-aware reauthentication, in-app **Delete Account** with sole-administrator handoff, active-invite cancellation for unaided teams, a durable local-cleanup retry journal, Apple token revocation through Firebase, and rules coverage for Apple claims and role-normalized departure. `docs/account-lifecycle.md` records the exact behavior and limitations.
+
+These changes are **not** in the 1.5 IPA. They require a signed 2.0 build with the Apple capability and Firebase Apple provider configured.
+
+## Era 9 — Team Hub 2.0 source (Dec 15–16)
+
+The final 2.0 source commit (`c1553ce`) adds:
+
+- **Operations:** budget categories, ledger with integer-cent USD arithmetic, approved commitments and partial payments, purchase requests with received-expense action, part plan by robot revision with shortage cost, and meetings with agenda/minutes/decisions/follow-up task.
+- **Coordinator-only finance privacy:** finance kinds (`budget`, `financeEntry`, `purchase`) move to `financeRecords`, readable/writable only by active administrators and mentors. Non-coordinators do not start that listener; cached finance data, snapshot entries and queued finance writes are purged fail-closed; coordinator workspaces require an online role check; Team Handoff exports finance and deduplicates IDs.
+- **Any-team onboarding:** any verified account atomically creates a workspace, first admin member and membership index; existing workspace IDs cannot be claimed. Email-bound invites support `member`, `scout` and `viewer` with a workspace code; admins can promote an active teammate to admin from Roster.
+- **Console UI:** compressed match block, grouped Hub directory and editorial Operations screens.
+- **Verification:** 160 new edge-case emulator tests in `firebase/edge-cases.test.mjs` plus 14 collaboration tests = **174/174 passing**, covering real Auth emulator Google sessions, team creation, invites/wrong email/roles, a 17-member team, multi-team isolation, finance denial for non-coordinators/outsiders, validation bounds, approver preservation, part plan/meeting roles and restore routing.
+- **App Store readiness:** `Resources/PrivacyInfo.xcprivacy` (tracking disabled, seven linked data types, `UserDefaults` `CA92.1` and Disk Space `E174.1`), `ITSAppUsesNonExemptEncryption = false`, privacy policy, support page, listing draft, review notes, Settings privacy/support links, opaque icon check and expanded static audit.
+- **Honest verdict:** 2.0 is **not yet ready to submit**. It has never been compiled by Xcode, signed, installed on a device or tested against live Firebase. See `docs/app-store/README.md` for the verdict, guideline matrix and Mac checklist.
+
+## Era 10 — Engineering portfolio merge (Dec 16)
+
+Three repositories are merged into one structured repository with preserved Git history: native `FTCTeamHub` history at root, the prototype and HIG-revamp snapshots under `archive/ftc-2026-2027*`, and the classic app under `archive/app-v1`. This portfolio adds the narrative timeline, detailed changelog, full commit ledger, architecture summary, real-screenshot gallery and static portfolio page.
+
+## Screenshot snapshot at this point
+
+| Era | Upstream repository | Captured screenshots available |
+|---|---|---|
+| Sep 5–Oct 5 prototype + HIG/desktop branches | `FTC-wildcircuits/FTC-2026-2027` | None committed. Only the app icon and launch storyboard exist. |
+| Oct 10 classic app | `absingh-code/app` | None committed. |
+| Oct 9–Dec 4 native app through 1.5 (10) | `absingh-code/FTCTeamHub` | **17 real CI simulator captures** (iPhone 17 Pro, iOS 26.2, commit `bc05ca7`) in `docs/screenshots/`. |
+| Dec 15–16 2.0 source | this repository | None yet. Capture from the signed 2.0 build on macOS. |
+
+See [screenshots.md](screenshots.md) for all 17 images and their notes.
