@@ -1,6 +1,6 @@
 # Complete Commit History Ledger
 
-Every commit reachable in the merged repository, grouped by upstream repository stream. The three upstream repositories were merged with subtree merges. Native and prototype commit IDs are unchanged; the classic app stream was rewritten to replace a leaked Gemini API key with `REDACTED_GEMINI_API_KEY`, so its commit IDs from the redacted commit onward differ from upstream. Dates are author dates in `YYYY-MM-DD` and subjects are preserved verbatim. The final portfolio documentation commit is the tip of `main` and is not listed in its own table.
+Every commit reachable in the merged repository, grouped by upstream repository stream. The three upstream repositories were merged with subtree merges. Native and prototype commit IDs are unchanged; the classic app stream was rewritten to replace a leaked Gemini API key with `REDACTED_GEMINI_API_KEY`, so its commit IDs from the redacted commit onward differ from upstream. Dates are author dates in `YYYY-MM-DD` and subjects are preserved verbatim. Portfolio documentation commits are not listed in the tables; inspect them with `git log --oneline --first-parent`.
 
 ## 1. FTC-2026-2027 prototype — main line (2026-09-05 → 2026-09-12, 122 commits)
 

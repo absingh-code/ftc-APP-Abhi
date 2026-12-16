@@ -18,7 +18,7 @@ Team Hub is a native iOS/iPadOS workspace for FIRST Tech Challenge teams. It cov
 |---|---|
 | **[portfolio/timeline.md](portfolio/timeline.md)** | Chronological story from the Sep 5 prototype to Team Hub 2.0, with dates, commit IDs and honest screenshot coverage |
 | **[portfolio/changelog.md](portfolio/changelog.md)** | Detailed explanation of every major change and addition, grouped by era and feature |
-| **[portfolio/commit-history.md](portfolio/commit-history.md)** | Complete ledger of all 233 commits (229 upstream + integration) grouped by repository stream |
+| **[portfolio/commit-history.md](portfolio/commit-history.md)** | Complete ledger of all 233 upstream and integration commits grouped by repository stream; later docs-only commits are not listed |
 | **[portfolio/repositories.md](portfolio/repositories.md)** | Repository lineage, branch inventory, merge method and provenance |
 | **[portfolio/screenshots.md](portfolio/screenshots.md)** | All 17 real 1.5 CI simulator captures and the gaps before 2.0 screenshots exist |
 | **[portfolio/architecture.md](portfolio/architecture.md)** | 2.0 architecture, roles, finance boundary, offline model and verification design |
