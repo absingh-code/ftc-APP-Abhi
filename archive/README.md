@@ -28,6 +28,15 @@ The October 10, 2026 classic SwiftUI continuation. It adds Firebase Authenticati
 
 The classic app included a cloud Gemini assistant. The current native app **does not** ship that provider: 2.0 uses only an optional on-device assistant, as documented in `docs/assistant.md`. These archived files are kept for history and are not compiled by the root project.
 
+### Upstream cleanup verification (2026-12-16)
+
+- `absingh-code/app` branches were rewritten and force-pushed: `main` `8cbc0a1` → `277ea1d`; `security/firebase-auth-google-firestore` `10eb8d1` → `c517288`.
+- Final tree hashes match the original tips: `main` `b40f0fbc4764c0707783760a68188013fd83a3b6`, security branch `7b2558fab66c31acb75d8d3f4dcca700f74f36e8`.
+- A fresh clone has 34 commits on `main`, no `AQ.*` API-key strings in reachable history, and the old `8cbc0a1` object is absent.
+- The local workspace clone `app/` was updated to `277ea1d` and pruned; temporary rewrite backups were removed.
+- Residual: merged PR #1's read-only `refs/pull/1/head` still points to old `10eb8d1`; older clones and GitHub cached views can retain old commits until GitHub Support purges them. GitHub secret scanning and push protection are enabled; two open alerts from 2026-10-10 still need review after key deletion.
+- Not done on the cleanup host: Google Cloud / AI Studio key deletion and billing/usage checks (no Google login there). **Delete the key in Google Cloud / AI Studio; history cleanup does not revoke it.**
+
 ## How to inspect the history
 
 ```bash
