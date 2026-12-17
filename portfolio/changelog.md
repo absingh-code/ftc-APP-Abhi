@@ -49,7 +49,7 @@ This document explains what changed, why it mattered, and where to find it. For 
 
 ## C. Classic app continuation — Oct 10 (`absingh-code/app`, 34 commits)
 
-> **Redacted history note:** commit IDs in this section are the sanitized IDs stored in this repository (`8cbc0a1` → `277ea1d`). Upstream commits `6451ab9`..`eceb86f` embedded a Gemini API key; the key is replaced with `REDACTED_GEMINI_API_KEY` in the archived history, so commits from `6451ab9` onward have new IDs. The upstream tip tree is unchanged. The upstream repo branches were later rewritten and force-pushed to the same sanitized history (`277ea1d` / `c517288`). Rotate or delete that key in Google Cloud / AI Studio because it was public upstream. See `archive/README.md`.
+> **Redacted history note:** commit IDs in this section are the sanitized IDs stored in this repository (`8cbc0a1` → `277ea1d`). Upstream commits `6451ab9`..`eceb86f` embedded a Gemini API key; the key is replaced with `REDACTED_GEMINI_API_KEY` in the archived history, so commits from `6451ab9` onward have new IDs. The upstream tip tree is unchanged. The upstream repo branches were later rewritten and force-pushed to the same sanitized history (`277ea1d` / `c517288`). The key was verified invalid on 2026-12-17 (HTTP 401 from the Gemini API). See `archive/README.md`.
 
 ### C1. Firebase Authentication and Google Sign-In
 - **Commits:** `2e4ae57`, `10b08d2`, `429612d`, `c517288`, `c19127d`, `ce57a79`, `dad0aa8`

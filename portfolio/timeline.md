@@ -22,7 +22,7 @@ All dates are 2026 author dates. Commit IDs point to the history preserved in th
 
 Representative commits: `2e4ae57` Replace local password checks with Firebase Authentication, `10b08d2` Add Google sign-in and Firebase account UI, `38d6965` Add membership-gated Firestore security rules, `05ed4dc` Remove embedded Gemini key and store user key in Keychain, `df17f0d` Firebase: seasonEvents collection, rules, cloud wipe guide, sync, `277ea1d` Skip users/teamMembers in cloud wipe. Preserved under `archive/app-v1/`.
 
-The classic-app commit IDs shown here are the sanitized history archived in this repository; upstream tip `8cbc0a1` maps to `277ea1d` (same tree). Upstream commits `6451ab9`..`eceb86f` contained a leaked Gemini API key; the archived history replaces it with `REDACTED_GEMINI_API_KEY`, and that key must be rotated in Google Cloud / AI Studio.
+The classic-app commit IDs shown here are the sanitized history archived in this repository; upstream tip `8cbc0a1` maps to `277ea1d` (same tree). Upstream commits `6451ab9`..`eceb86f` contained a leaked Gemini API key; the archived history replaces it with `REDACTED_GEMINI_API_KEY`, and the key was verified invalid on 2026-12-17 (HTTP 401 from the Gemini API).
 
 This cloud Gemini assistant is **not** in the current app. The native revamp replaced it with the on-device-only Local Assistant documented in `docs/assistant.md`.
 
