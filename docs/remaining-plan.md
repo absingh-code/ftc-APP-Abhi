@@ -18,24 +18,15 @@ in `records`, where Firestore cannot filter a collection `list` by kind.
   document is listed or projected locally and that cached finance rows were
   purged.
 
-## 2. Build and verify 2.0 on macOS and a device (highest delivery priority)
+## 2. Finish 2.0 device, live-account and signing verification (highest delivery priority)
 
-No Swift compiler, Xcode archive, simulator capture or physical-device run
-exists for the 2.0 source on this Windows host.
+CI run `49987001775` (commit `1db9702`) now compiles 2.0 on macOS and passes all four jobs: 19 unit tests, 1 native collaboration integration test, 10 UI smoke tests, 174 emulator tests, and two verified unsigned IPAs. The live `wild-circuits-team-hub` backend is smoke-tested through REST for email/password workspace creation and chat. Remaining:
 
-- Run `xcodegen generate`, compile the app target, and fix any Swift or SwiftUI
-  errors (especially the Operations screens, Create Team sheet, Roster promotion
-  control, and coordinator offline gate).
-- Run unit, native integration and UI smoke tests. Add a UI test for team
-  creation, invite with workspace code, and coordinator-only finance visibility.
-- Capture compact/large, light/dark and accessibility-size screenshots.
-- Test two real Google accounts on a staging Firebase project: create a team,
-  invite a scout/member/viewer, join with the workspace code, promote a member
-  to admin, verify finance denial for non-coordinators, and test the 12-hour
-  offline path separately for a member and a coordinator.
-- Rules and the `records.data` index override are deployed to the live
-  `wild-circuits-team-hub` project; verify the new finance collection and
-  invite flow with real accounts on a device testing pass.
+- Add UI tests for team creation, invite with workspace code, and coordinator-only finance visibility (the current UI smoke tests cover launch, sign-in/verification, home, work, scouting, chat, practice, robot issues, readiness and sprint screens).
+- Test interactive Google and email sign-in, verification-email delivery, password reset, create team, invite a scout/member/viewer, join with the workspace code, promote a member to admin, verify finance denial for non-coordinators, and test the 12-hour offline path separately for a member and a coordinator.
+- Capture iPad, compact iPhone, landscape and Operations/Create Team screenshots; fix the remaining iOS 26 floating tab-bar overlap in affected lists.
+- Join the Apple Developer Program (for example through the Hack Club Cider grant), enable Sign in with Apple capability and Firebase Apple provider, and build a signed archive.
+- Test Sign in with Apple, provider reauthentication and in-app account deletion on a physical device with the signed build.
 
 ## 3. Finance depth
 
@@ -94,7 +85,7 @@ exists for the 2.0 source on this Windows host.
 
 ## 9. Privacy, security and compliance
 
-- Add `PrivacyInfo.xcprivacy` and complete App Store privacy/export review.
+- `PrivacyInfo.xcprivacy`, export-compliance key and unsigned CI IPA checks are done; complete the signed archive privacy report and App Store privacy/export review.
 - Enable Firebase App Check for production.
 - Add a production retention/anonymization policy for inactive roster names and
   old invitation emails.
@@ -102,8 +93,7 @@ exists for the 2.0 source on this Windows host.
 
 ## 10. UI consistency, accessibility and performance
 
-- Fix the launch overlay duration (remove the artificial 1.85-second wait).
-- Fix tab-bar overlap and large-text sign-in/provider layout.
+- Launch overlay is removed and Accessibility XXXL sign-in layout is fixed; fix the remaining tab-bar overlap in affected lists.
 - Run VoiceOver, Switch Control, Reduce Motion, Reduce Transparency and largest
   text passes on device.
 - Measure startup, search, save and scroll p50/p95 on a release device and page

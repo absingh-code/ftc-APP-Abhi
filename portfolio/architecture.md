@@ -80,11 +80,11 @@ Record kinds cover tasks, engineering notes, issues/repairs, inventory, practice
 - Firestore/Auth emulator tests: `firebase/workspace.test.mjs` (14) + `firebase/edge-cases.test.mjs` (160) = **174**. Tests cover rules and Auth flows, including real Auth emulator Google sessions, team creation atomicity, invites, multi-team and 17-member setups, finance denial/validation, approver preservation, part plan/meeting roles and restore routing.
 - Static audit: `scripts/static-audit.py` verifies the app source manifest, privacy manifest, export key, icon opacity, rules markers, required docs, secret/private-key exclusions and commit ancestry. Self-test proves forbidden-file detection.
 - Swift structural sanity: `scripts/swift-sanity.py` checks delimiters, duplicate types, SwiftData schema wiring, record kinds and view counts without compiling SwiftUI.
-- Native tests (18 unit, 1 collaboration integration, 10 UI smoke) and full UI/device verification require macOS/Xcode, which was not available on this Windows host.
+- Native tests run on GitHub Actions macOS CI: run `49987001775` (commit `1db9702`) passes 19 unit, 1 collaboration integration and 10 UI smoke tests and builds two verified unsigned 2.0 (11) IPAs. Physical-device, iPad, VoiceOver and signed interactive Apple/Google sign-in verification remain open.
 
 ## Known architecture gaps
 
-- Operations flows and the coordinator finance gate still need signed-in verification on a device. The live backend (`wild-circuits-team-hub`) has rules and the `records.data` index override deployed; workspace creation and chat ordering were verified through the API on 2026-12-17 (chat needs no composite index).
+- Operations flows and the coordinator finance gate still need signed-in verification on a device. The live backend (`wild-circuits-team-hub`) has the iOS app, Email/Password and Google providers, rules and the `records.data` index override deployed; email/password workspace creation and chat ordering were verified through the API on 2026-12-17 (chat needs no composite index). The Firebase Apple provider and Sign in with Apple capability are not enabled yet.
 - App Check is not configured.
 - Offline role cache duration is 12 hours for non-coordinator access; revocation catch-up during airplane mode is limited to that window.
 - Legacy finance `records` list exposure remains a Firestore limitation until migration runs.

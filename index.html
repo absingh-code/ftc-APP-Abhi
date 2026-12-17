@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Team Hub — FTC Engineering Portfolio</title>
-<meta name="description" content="Team Hub engineering portfolio: three merged repositories, timeline, 17 real CI screenshots, native SwiftUI source, 174 emulator tests and App Store readiness audit.">
+<meta name="description" content="Team Hub engineering portfolio: three merged repositories, timeline, 17 real 2.0 CI screenshots, native SwiftUI app with a live shared backend, 174 emulator tests and App Store readiness audit.">
 <style>
   :root {
     --bg: #071018;
@@ -220,13 +220,13 @@
       <div>
         <p class="eyebrow">FTC Engineering Portfolio · 2026</p>
         <h1>Team Hub<span>.</span><br>Prototype to 2.0.</h1>
-        <p class="lede">Three original repositories, 229 upstream commits, one native SwiftUI workspace for FIRST Tech Challenge teams. This portfolio explains how the app evolved, shows the real 1.5 CI captures, and tracks the 2.0 source from coordinator-only finance privacy to App Store preparation.</p>
+        <p class="lede">Three original repositories, 229 upstream commits, one native SwiftUI workspace for FIRST Tech Challenge teams. This portfolio explains how the app evolved, shows the real 2.0 CI captures, and tracks the app from coordinator-only finance privacy to a live shared backend and App Store preparation.</p>
         <div class="pills">
           <span class="pill good">174/174 emulator tests</span>
-          <span class="pill good">Static audit pass</span>
-          <span class="pill">2.0 (11) source</span>
-          <span class="pill">1.5 (10) IPA archived</span>
-          <span class="pill warn">2.0 Mac build pending</span>
+          <span class="pill good">19 unit + 10 UI tests pass</span>
+          <span class="pill">2.0 (11) CI build</span>
+          <span class="pill">Live backend</span>
+          <span class="pill warn">Signed build pending Apple Developer</span>
         </div>
         <div class="cta-row">
           <a class="btn primary" href="#timeline">View timeline</a>
@@ -244,7 +244,7 @@
     <div class="stats" aria-label="Portfolio statistics">
       <div class="stat"><b>3</b><span>repositories merged with history</span></div>
       <div class="stat"><b>229</b><span>upstream commits preserved</span></div>
-      <div class="stat"><b>17</b><span>real CI simulator captures</span></div>
+      <div class="stat"><b>17</b><span>real 2.0 CI simulator captures</span></div>
       <div class="stat"><b>174</b><span>Firestore/Auth emulator tests pass</span></div>
     </div>
   </section>
@@ -337,14 +337,14 @@
           <h3>Beta 7–10 and the 1.5 (10) release</h3>
           <p>Model downloads and recovery, verification hardening, OLED/monochrome design system, robot readiness and CAD, sprint board, battery logs, evidence-linked picklist and engineering quick log. CI run 47477616515 delivers two verified unsigned IPAs and 17 real simulator captures.</p>
           <div class="chips"><span class="tag">Beta 7</span><span class="tag">Beta 8</span><span class="tag">Beta 9</span><span class="tag">Beta 10</span><span class="tag">bc05ca7</span></div>
-          <img class="shot" src="docs/screenshots/home-dark.png" alt="Team Hub 1.5 Home screen in dark mode" loading="lazy">
+          <img class="shot" src="docs/screenshots/home-dark.png" alt="Team Hub Home screen in dark mode (2.0 CI capture)" loading="lazy">
         </div>
       </article>
       <article class="era">
-        <div class="when">AFTER 1.5<br>SOURCE ONLY</div>
+        <div class="when">AFTER 1.5<br>COMPILED IN 2.0 CI</div>
         <div class="body">
           <h3>Apple Sign-In and account lifecycle</h3>
-          <p>Official Sign in with Apple button, hashed nonce exchange, provider-aware reauthentication, in-app account deletion with sole-administrator handoff, invite cancellation, local cleanup retry journal and Apple token revocation. Not in the 1.5 IPA; requires a signed build.</p>
+          <p>Official Sign in with Apple button, hashed nonce exchange, provider-aware reauthentication, in-app account deletion with sole-administrator handoff, invite cancellation, local cleanup retry journal and Apple token revocation. Compiled in the unsigned 2.0 CI build; still requires paid Apple Developer membership, the Apple capability/provider and a signed build for live testing.</p>
           <div class="chips"><span class="tag">Sign in with Apple</span><span class="tag">Delete Account</span><span class="tag">Handoff</span></div>
         </div>
       </article>
@@ -354,15 +354,23 @@
           <h3>Team Hub 2.0 source</h3>
           <p>Operations (budget, ledger, procurement, part plan, meetings), coordinator-only <code>financeRecords</code> privacy with fail-closed client purge, any-team workspace creation and invite codes, admin promotion, Console UI, 160 edge-case tests (174 total) and App Store readiness files.</p>
           <div class="chips"><span class="tag">174/174 tests</span><span class="tag">financeRecords</span><span class="tag">Any-team onboarding</span><span class="tag">PrivacyInfo.xcprivacy</span></div>
-          <img class="shot" src="docs/screenshots/engineering-sprint-dark.png" alt="1.5 Engineering Sprint screen used as visual reference for the engineering workspace" loading="lazy">
+          <img class="shot" src="docs/screenshots/engineering-sprint-dark.png" alt="Team Hub 2.0 Engineering Sprint screen from CI run 49987001775" loading="lazy">
         </div>
       </article>
-      <article class="era current">
+      <article class="era">
         <div class="when">DEC 16<br>2026</div>
         <div class="body">
           <h3>Portfolio merge and App Store audit</h3>
-          <p>All three repositories merge with preserved Git history, full commit ledger, timeline, changelog, screenshot gallery and App Store guideline audit. Verdict: source prepared, <strong>not yet ready to submit</strong> until the macOS build, live tests, screenshots and App Store Connect work is complete.</p>
+          <p>All three repositories merge with preserved Git history, full commit ledger, timeline, changelog, screenshot gallery and App Store guideline audit. Source-level blockers are fixed; the first audit verdict was <strong>not yet ready to submit</strong>.</p>
           <div class="chips"><span class="tag">This repository</span><span class="tag">233 commits before portfolio commit</span><span class="tag">Mac checklist ready</span></div>
+        </div>
+      </article>
+      <article class="era current">
+        <div class="when">DEC 17<br>2026</div>
+        <div class="body">
+          <h3>Live backend, 2.0 CI build and timestamp fix</h3>
+          <p>The shared Firebase project <code>wild-circuits-team-hub</code> goes live with Email/Password and Google providers, deployed rules and the <code>records.data</code> index override; a live REST smoke test verifies workspace creation and chat. CI run <code>49987001775</code> passes all four jobs (19 unit, 1 native integration, 10 UI tests) and builds two verified unsigned 2.0 (11) IPAs. Commit <code>1db9702</code> fixes SwiftData resetting <code>updated</code> timestamps to 2001 across nine models.</p>
+          <div class="chips"><span class="tag">Live backend</span><span class="tag">1db9702</span><span class="tag">19 unit + 10 UI</span><span class="tag">2 IPAs verified</span></div>
         </div>
       </article>
     </div>
@@ -372,8 +380,8 @@
     <div class="section-head">
       <div>
         <p class="eyebrow">Screenshot gallery</p>
-        <h2>Real 1.5 CI captures</h2>
-        <p>17 real simulator captures from commit <code>bc05ca7</code>, iPhone 17 Pro, iOS 26.2. They show the native 1.5 app, not the unbuilt 2.0 UI. Click any capture to enlarge it.</p>
+        <h2>Real 2.0 CI captures</h2>
+        <p>17 real simulator captures from commit <code>1db9702</code> (CI run <code>49987001775</code>), iPhone 17 Pro, iOS 26.2. They show the 2.0 build with the fixed Accessibility XXXL sign-in layout and SwiftData timestamps. Click any capture to enlarge it.</p>
       </div>
     </div>
     <div class="filters" role="group" aria-label="Filter screenshots">
@@ -386,7 +394,7 @@
     </div>
     <div class="gallery" id="gallery"></div>
     <div class="callout">
-      <strong>Honest gaps:</strong> no UI screenshots are committed for the Sep–Oct prototype or classic app. The 17 captures show 1.5, not 2.0, and expose known issues: iOS 26 floating tab-bar overlap, Accessibility XXXL sign-in hyphenation and Google card below the fold, and one device size only. 2.0 App Store screenshots must be captured on macOS from the signed build at accepted iPhone and iPad sizes. See <code>portfolio/screenshots.md</code> and <code>docs/screenshots/README.md</code>.
+      <strong>Honest gaps:</strong> no UI screenshots are committed for the Sep–Oct prototype or classic app. The 17 captures show the 2.0 build on one device size (iPhone 17 Pro, iOS 26.2) and still expose one layout issue: the iOS 26 floating tab bar overlaps the last row at rest on some lists. Accessibility XXXL sign-in and SwiftData timestamps are fixed. iPad, compact iPhone, VoiceOver and signed-build App Store screenshots are still required. See <code>portfolio/screenshots.md</code> and <code>docs/screenshots/README.md</code>.
     </div>
   </section>
 
@@ -443,32 +451,32 @@
       <div>
         <p class="eyebrow">Apple App Store</p>
         <h2>Readiness verdict: not ready to submit yet</h2>
-        <p>The source audit against App Review Guidelines is complete. Source-level blockers were fixed here; the remaining work needs macOS, Apple signing, live Firebase and App Store Connect.</p>
+        <p>The 2.0 app now compiles and passes tests on macOS CI, the shared backend <code>wild-circuits-team-hub</code> is live and smoke-tested, and two unsigned 2.0 (11) IPAs are verified. Remaining work needs paid Apple Developer signing, live device/account tests, submission screenshots and App Store Connect.</p>
       </div>
     </div>
     <div class="verdict">
       <article class="card ok">
-        <h3><span class="dot ok"></span>Fixed and verified in source</h3>
+        <h3><span class="dot ok"></span>Done and verified</h3>
         <ul>
-          <li><code>PrivacyInfo.xcprivacy</code>: tracking off, seven linked data types, reasons <code>CA92.1</code> and <code>E174.1</code>.</li>
-          <li><code>ITSAppUsesNonExemptEncryption = false</code> for exempt HTTPS/TLS encryption.</li>
-          <li>Opaque 1024×1024 RGB app icon (no alpha).</li>
-          <li>Privacy policy, support page, listing draft and reviewer notes in <code>docs/app-store/</code>.</li>
-          <li>Settings links to Privacy Policy, Support and issue tracker.</li>
-          <li>Repository live at <a href="https://github.com/absingh-code/ftc-engineering-portfolio">github.com/absingh-code/ftc-engineering-portfolio</a>; Privacy Policy, Support and issue links verified HTTP 200.</li>
-          <li>Sign in with Apple offered alongside Google/email; account deletion implemented in source.</li>
+          <li>Live shared backend <code>wild-circuits-team-hub</code>: Email/Password and Google providers enabled, rules and <code>records.data</code> index override deployed; REST smoke test for workspace creation and chat passed and cleaned up.</li>
+          <li>CI run <code>49987001775</code> (commit <code>1db9702</code>): all four jobs pass; 19 unit + 1 native integration + 10 UI tests pass; two unsigned 2.0 (11) IPAs verified with live plist, URL scheme, privacy manifest and export key.</li>
+          <li><code>PrivacyInfo.xcprivacy</code> embedded in CI IPAs: tracking off, seven linked data types, reasons <code>CA92.1</code> and <code>E174.1</code>; <code>ITSAppUsesNonExemptEncryption = false</code>.</li>
+          <li>Opaque 1024×1024 RGB app icon (no alpha); privacy policy, support page, listing draft and reviewer notes in <code>docs/app-store/</code>; Settings links to Privacy, Support and issues.</li>
+          <li>Repository live at <a href="https://github.com/absingh-code/ftc-engineering-portfolio">absingh-code/ftc-engineering-portfolio</a>; Privacy Policy, Support and issue links verified HTTP 200.</li>
+          <li>SwiftData <code>updated</code> timestamp bug fixed across nine models with a regression test; Accessibility XXXL sign-in layout fixed; artificial launch overlay removed.</li>
+          <li>Sign in with Apple and account deletion compiled in 2.0 CI IPAs.</li>
           <li>Static audit checks all of the above plus 174/174 emulator tests passing.</li>
         </ul>
       </article>
       <article class="card no">
         <h3><span class="dot no"></span>Still required before submission</h3>
         <ul>
-          <li>Compile, test and archive 2.0 on macOS/Xcode; fix SwiftUI compile or layout errors.</li>
-          <li>Signed build with Sign in with Apple capability and distribution profile.</li>
-          <li>Live Firebase project: deploy rules/indexes, enable Google/Email/Apple providers, App Check, migrate legacy finance records.</li>
-          <li>Device/TestFlight matrix: auth, team creation, invites, roles, finance denial, deletion, offline, camera, film, MLX, VoiceOver/large text.</li>
-          <li>2.0 App Store screenshots for required iPhone and iPad sizes.</li>
-          <li>App Store Connect metadata, App Privacy answers, age rating, export compliance, demo reviewer account, Xcode privacy report.</li>
+          <li>Join the Apple Developer Program (Hack Club Cider grant or paid); enable Sign in with Apple capability and Firebase Apple provider; signed archive with distribution profile.</li>
+          <li>Device/TestFlight matrix: interactive Google/Apple/email sign-in, verification email, password reset, team creation, invites, roles, finance denial, account deletion, offline, camera, film, MLX, VoiceOver/large text, iPad.</li>
+          <li>Fix the remaining iOS 26 floating tab-bar overlap in affected lists.</li>
+          <li>App Store screenshots for required iPhone and iPad sizes (the 17 CI captures are internal simulator evidence).</li>
+          <li>App Store Connect metadata, App Privacy answers, age rating, export compliance, demo reviewer accounts, TestFlight and Xcode privacy report.</li>
+          <li>Enable App Check; migrate legacy finance records only if importing old <code>records</code> data.</li>
         </ul>
       </article>
     </div>
@@ -498,7 +506,7 @@
 │   ├── ftc-2026-2027/
 │   ├── ftc-2026-2027-hig-revamp/
 │   └── app-v1/
-├── release/                  1.5 (10) IPAs + CI evidence
+├── release/                  1.5 (10) IPAs + CI evidence; 2.0 IPAs are CI artifacts
 ├── scripts/                  audit, sanity, build, verify
 ├── project.yml               2.0 (11) XcodeGen project
 └── Tests/ UITests/</pre>
@@ -512,7 +520,7 @@ bash scripts/test-ios.sh
 open FTCTeamHub.xcodeproj</pre>
         <p style="margin-top:12px">Full signed-export steps: <code>docs/signed-build.md</code>. Build and emulator verification: <code>docs/release.md</code>.</p>
         <div class="kicker" style="margin-top:18px">Current evidence</div>
-        <p>174/174 Firestore/Auth emulator tests pass · Swift structural sanity passes (66 files, 236 types, 24 models, 49 views) · static audit 0 failures (78-file 2.0 manifest) · 1.5 IPAs verified as genuine unsigned arm64 archives from <code>bc05ca7</code>.</p>
+        <p>174/174 Firestore/Auth emulator tests pass · CI run <code>49987001775</code> (commit <code>1db9702</code>) passes all four jobs with 19 unit + 1 native integration + 10 UI tests · Swift sanity passes (66 files, 236 types, 24 models, 49 views) · static audit 0 failures (78-file 2.0 manifest) · two unsigned 2.0 (11) IPAs verified with live <code>wild-circuits-team-hub</code> plist · live backend REST smoke test passed.</p>
       </div>
     </div>
   </section>
@@ -531,14 +539,14 @@ open FTCTeamHub.xcodeproj</pre>
       <a href="portfolio/commit-history.md">Commit ledger</a> ·
       <a href="portfolio/screenshots.md">Screenshots</a> ·
       <a href="docs/app-store/README.md">App Store audit</a><br>
-      Live repo: <a href="https://github.com/absingh-code/ftc-engineering-portfolio">github.com/absingh-code/ftc-engineering-portfolio</a> · Updated 2026-12-16
+      Live repo: <a href="https://github.com/absingh-code/ftc-engineering-portfolio">github.com/absingh-code/ftc-engineering-portfolio</a> · Updated 2026-12-17
     </div>
   </div>
 </footer>
 
 <dialog class="lightbox" id="lightbox" aria-labelledby="lightbox-title">
   <div class="lightbox-top">
-    <span class="pill">Real 1.5 CI capture · bc05ca7</span>
+    <span class="pill">Real 2.0 CI capture · 1db9702</span>
     <button class="btn sm close-x" id="lightbox-close" type="button" aria-label="Close screenshot">Close ✕</button>
   </div>
   <div class="lightbox-inner">
@@ -564,15 +572,15 @@ open FTCTeamHub.xcodeproj</pre>
     { file: "scouting-light.png", title: "Match Draft scouting, light", category: "competition", caption: "Scouting form for recording an observation during a match." },
     { file: "profile-light.png", title: "Team 36611 profile, light", category: "competition", caption: "Public team profile and event record." },
     { file: "practice-results-dark.png", title: "Practice Lab results, dark", category: "competition", caption: "Practice session results with completed trial count." },
-    { file: "robot-issue-dark.png", title: "Robot Issue detail, dark", category: "engineering", caption: "Robot issue detail with linked repair flow." },
+    { file: "robot-issue-dark.png", title: "Robot Issue detail, dark", category: "engineering", caption: "Robot issue detail with linked repair flow and the correct updated timestamp." },
     { file: "readiness-dark.png", title: "Readiness run, dark", category: "engineering", caption: "Completed robot readiness checklist run." },
     { file: "engineering-sprint-dark.png", title: "Engineering Sprint, dark", category: "engineering", caption: "Engineering sprint workspace for build work." },
     { file: "tasks-light.png", title: "Tasks, light", category: "engineering", caption: "Hub → Work → Tasks list." },
     { file: "chat-dark.png", title: "Team Chat, dark", category: "team", caption: "Team chat with composer and message reporting entry point." },
-    { file: "settings-light.png", title: "Settings, light", category: "team", caption: "App and account settings (1.5 build; 2.0 adds Privacy/Support links)." },
+    { file: "settings-light.png", title: "Settings, light", category: "team", caption: "App and account settings, including the 2.0 Privacy and Support links." },
     { file: "sign-in-light.png", title: "Sign-in, light", category: "signin", caption: "Sign-in screen with provider entry points." },
     { file: "email-sign-in-light.png", title: "Email sign-in, light", category: "signin", caption: "Email and password fields on the sign-in screen." },
-    { file: "sign-in-accessibility-dark.png", title: "Sign-in at Accessibility XXXL, dark", category: "signin", caption: "Large-text layout. Known issue: chips hyphenate mid-word and Google card falls below the fold." },
+    { file: "sign-in-accessibility-dark.png", title: "Sign-in at Accessibility XXXL, dark", category: "signin", caption: "Large-text layout with the chip row hidden and Email, Apple and Google sign-in buttons all visible." },
     { file: "email-verification-dark.png", title: "Verify email error state, dark", category: "signin", caption: "Verification screen after a failed check." }
   ];
   const gallery = document.getElementById("gallery");
@@ -586,7 +594,7 @@ open FTCTeamHub.xcodeproj</pre>
     btn.setAttribute("aria-label", "Open screenshot: " + shot.title);
     const img = document.createElement("img");
     img.src = base + shot.file;
-    img.alt = shot.title + " — Team Hub 1.5 CI screenshot";
+    img.alt = shot.title + " — Team Hub 2.0 CI screenshot";
     img.loading = "lazy";
     img.width = 1206; img.height = 2622;
     const cap = document.createElement("span");
@@ -631,7 +639,7 @@ open FTCTeamHub.xcodeproj</pre>
     active = visibleOrder[pos];
     const shot = shots[active];
     lbImg.src = base + shot.file;
-    lbImg.alt = shot.title + " — Team Hub 1.5 CI screenshot";
+    lbImg.alt = shot.title + " — Team Hub 2.0 CI screenshot";
     lbTitle.textContent = shot.title;
     lbCaption.textContent = shot.caption;
   }

@@ -1,7 +1,7 @@
 # Master Specification — Requirement Traceability
 
 Source: `FTC-Team-Hub-2.0-ULTIMATE-MASTER-PROMPT.txt` (185,153 bytes, sections 1–57).
-Source tree: Wild Circuits Team Hub 2.0 (11), based on commit `bc05ca7` plus uncommitted 2.0 work. Delivered artifacts: 1.5 (10), commit `bc05ca7`; the 2.0 source has not been archived on this Windows host.
+Source tree: Wild Circuits Team Hub 2.0 (11). CI run `49987001775` (commit `1db9702`) passes all four jobs and builds two verified unsigned 2.0 (11) IPAs with 19 unit + 1 native integration + 10 UI tests. The files in `release/` are the 1.5 (10) archives from `bc05ca7`. The live backend `wild-circuits-team-hub` is provisioned and REST smoke-tested.
 
 **Status key**
 
@@ -90,7 +90,7 @@ Nothing below is marked Verified on the strength of a view existing. Where a cla
 **Status: Partial**
 
 - Google sign-in through Firebase credential exchange; email/password with verification gate and password reset; optional phone linking with reCAPTCHA callback; invite acceptance; account switching; revocation handling.
-- Source-only additions after the 1.5 build: Sign in with Apple using a hashed nonce and the official button, provider-aware reauthentication, in-app account deletion with best-effort Apple token revocation, sole-administrator handoff, role-normalized departure, active-invite cancellation for unaided teams, membership-index and watchlist cleanup, and a local-cleanup retry journal.
+- Additions compiled in the 2.0 CI build but not in the 1.5 IPAs or signed/live-tested: Sign in with Apple using a hashed nonce and the official button, provider-aware reauthentication, in-app account deletion with best-effort Apple token revocation, sole-administrator handoff, role-normalized departure, active-invite cancellation for unaided teams, membership-index and watchlist cleanup, and a local-cleanup retry journal.
 - These additions are not in the delivered `1.5 (10)` IPAs. They need a new signed build, the Apple capability and Firebase provider, deployed rules, and live-account testing. See [`account-lifecycle.md`](account-lifecycle.md).
 - Not exercised: live Google, live Apple, live verification email, live SMS, live deletion/handoff.
 
@@ -259,7 +259,7 @@ Nothing below is marked Verified on the strength of a view existing. Where a cla
 
 - Sign-in, Home, Events, event detail, match detail, Scout, report form, Teams, team profile, compare, shortlist, Hub, tasks, notebook, ideas, inventory, issues, readiness, practice, film, assistant, chat, settings, sync.
 - 2.0 adds Operations overview, Finance overview/editor/category editor, Procurement list/editor, Part plan list/editor and Meetings list/editor. Home and Hub were recomposed around the Console layer.
-- Rulebook, document-library and PDF report screens do not exist. No 2.0 screen has been captured.
+- Rulebook, document-library and PDF report screens do not exist. The 17 2.0 CI captures cover launch, sign-in/verification, Home, Work, scouting, teams, chat, practice, robot issue, readiness, engineering sprint and settings; Operations, team creation and the remaining views have compiled but are not captured on a device.
 
 ### 32. Launch, authentication, and brand
 
@@ -408,7 +408,7 @@ Nothing below is marked Verified on the strength of a view existing. Where a cla
 **Status: Partial**
 
 - Unsigned archive verified; secrets kept out of source; Firebase client config injected at build; rules tested; no destructive reset in shipping UI.
-- Now in source: app privacy manifest (`Resources/PrivacyInfo.xcprivacy`), export-compliance key (`ITSAppUsesNonExemptEncryption = false`), privacy/support text and listing notes in `docs/app-store/`. Still missing: 2.0 compile/signed export, App Check production setup, live account matrix, App Store screenshots and App Store Connect submission. Verdict: not ready to submit yet.
+- Now verified: app privacy manifest (`Resources/PrivacyInfo.xcprivacy`), export-compliance key (`ITSAppUsesNonExemptEncryption = false`), privacy/support/listing docs, embedded live Firebase config in unsigned 2.0 CI IPAs, CI compile/unit/integration/UI tests, and a live REST smoke test for workspace creation and chat. Still missing: paid Apple Developer membership/signed export with Apple capability and provider, App Check production setup, live interactive account/device matrix, submission App Store screenshots and App Store Connect record. Verdict: not ready to submit yet.
 
 ### 53. Acceptance gates
 
@@ -416,13 +416,15 @@ Nothing below is marked Verified on the strength of a view existing. Where a cla
 
 - 1.5 evidence: compile, 14 app unit + 1 native integration, 10 UI smoke, 9 rules/collaboration, provider schema, binary checks, index JSON validation.
 - 2.0 source evidence: `swift-sanity.py` structural checks; 174/174 Firebase emulator tests (14 collaboration + 160 edge cases: coordinator-only finance reads/writes, any-team creation and code-based invites, Google Auth emulator sessions, 17-member and multi-team isolation, finance validation bounds, part plan/meeting roles, restore routing); finance arithmetic and parsing unit tests in source; static audit and manifest.
-- Not passed/run for 2.0: Xcode compile, SwiftUI/simulator capture, physical install, live account, VoiceOver, camera, push, MLX, real scrimmage, reference comparison.
+- 2.0 CI evidence (run `49987001775`, commit `1db9702`): all four jobs pass; 19 unit + 1 native integration + 10 UI smoke tests; two unsigned 2.0 (11) IPAs verified; live backend REST smoke test passed (cleaned up); 17 2.0 simulator captures; 174/174 emulator tests.
+- Still not run for 2.0: signed archive, physical-device install, interactive live Google/Apple/email auth, account deletion, VoiceOver, camera, push, MLX on device, real scrimmage, reference comparison, iPad screenshots.
 
 ### 54. Unsigned IPA delivery
 
 **Status: Verified**
 
-- Two real IPAs, both unsigned arm64 iOS device builds, with SHA-256, commit, version, build, bundle, min OS, SDK, and CI provenance.
+- Two real 1.5 IPAs in `release/`, both unsigned arm64 iOS device builds, with SHA-256, commit, version, build, bundle, min OS, SDK, and CI provenance.
+- CI run `49987001775` also produced two unsigned 2.0 (11) IPAs as GitHub artifacts; both were downloaded and verified (bundle, version 2.0, build 11, embedded `wild-circuits-team-hub` plist, Google URL scheme, privacy manifest, export key, matching `sha256.txt`). They are unsigned and expire as artifacts.
 - No IPA was invented or rebuilt from source on this host.
 
 ### 55. Vertical slices

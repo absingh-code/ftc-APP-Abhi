@@ -1,6 +1,6 @@
 # Engineering Portfolio Guide
 
-This repository is the single structured home for the Team Hub engineering story: three original repositories, 229 upstream commits, 17 real CI screenshots, 174 emulator tests and the current 2.0 source tree. The runnable iOS app is at the repository root so it can be opened directly on macOS with XcodeGen.
+This repository is the single structured home for the Team Hub engineering story: three original repositories, 229 upstream commits, 17 real 2.0 CI screenshots, 174 emulator tests and the current 2.0 SwiftUI app with a live shared backend. The runnable iOS app is at the repository root so it can be opened directly on macOS with XcodeGen.
 
 | Read this | What it gives you |
 |---|---|
@@ -23,4 +23,5 @@ This repository is the single structured home for the Team Hub engineering story
 - **October 10, 2026:** `absingh-code/app` continues the classic app with Google sign-in, Firebase Auth, season event sync and a Gemini rulebook assistant (later superseded).
 - **October 9–December 4, 2026:** `absingh-code/FTCTeamHub` builds the native SwiftUI revamp through Beta 7–10 and delivers the verified 1.5 (10) unsigned IPA with 17 CI screenshots.
 - **December 15–16, 2026:** the 2.0 source adds Operations, coordinator-only finance privacy, any-team onboarding, account lifecycle/Apple sign-in work, 160 edge-case emulator tests (174 total), a Console UI refresh and App Store readiness files. All three repositories are merged here.
-- **Today:** the 2.0 source passes 174/174 emulator tests and static checks. It is **not yet built, signed, device-tested or ready to submit** to the App Store; the macOS checklist is in `docs/app-store/README.md`.
+- **December 17, 2026:** the shared Firebase backend `wild-circuits-team-hub` goes live (Email/Password + Google, deployed rules and `records.data` index override, REST smoke test passed and cleaned up). CI run `49987001775` passes all four jobs with 19 unit + 1 native integration + 10 UI tests and builds two verified unsigned 2.0 (11) IPAs; commit `1db9702` fixes SwiftData resetting `updated` timestamps to 2001 across nine models.
+- **Today:** 174/174 emulator tests, CI build/tests and static checks pass, and the live backend is smoke-tested. It is **not yet signed, device-tested or ready to submit** to the App Store; paid Apple Developer membership (Cider or paid), the Apple capability/provider, device/account tests, submission screenshots and App Store Connect remain. Checklist: `docs/app-store/README.md`.

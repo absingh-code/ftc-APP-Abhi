@@ -114,7 +114,7 @@ The brief named Reminders for grouped work lists, Messages for the bottom compos
 
 Three of the four December 5 references were visible in this work session: the editorial split clock with the warm orange field, the analytics/onboarding composition with deliberate chart hierarchy, and the monochrome minimal screens with fine separators. The calm smart-home reference was not available, so only its described principles (compact operational controls, purposeful chart surfaces) were applied. Nothing from the images is traced, embedded or redistributed. The editorial clock informs the Home match block and Operations figures; the monochrome compositions inform the hairline rules and restrained canvas; the analytics composition informs the category bars and ledger hierarchy, not its purple theme.
 
-Exact pixel comparison of the original two screenshots is still not possible: they are not present in either repository or this workspace. The CI captures in `docs/screenshots/` are the visual evidence for the 1.5 build. No captures exist yet for the 2.0 Home, Hub and Operations screens, so their layout is source-reviewed rather than visually verified.
+Exact pixel comparison of the original two screenshots is still not possible: they are not present in either repository or this workspace. The CI captures in `docs/screenshots/` are the visual evidence for the 2.0 build. Operations, Create Team and Join with code screens still have no captures, so their layout is source-reviewed rather than visually verified.
 
 ## 10. Editorial Console layer (2.0)
 
@@ -138,14 +138,14 @@ Screen use:
 - **Hub** — team number, compressed team name, role/sync status and a grouped directory; Operations gets its own section instead of a wall of equal tiles.
 - **Operations** — remaining-plan hero, approval queue, directory rows, then Finance, Procurement, Part plan and Meetings detail screens built from rules and figures, not cards on cards.
 
-Accessibility: every row keeps a 44-point target, the compressed numerals remain text, status has words as well as tone, and the plan bar is not the only carrier of a value. Not yet verified with VoiceOver or at accessibility text sizes because no 2.0 build exists.
+Accessibility: every row keeps a 44-point target, the compressed numerals remain text, status has words as well as tone, and the plan bar is not the only carrier of a value. Accessibility XXXL sign-in is fixed and captured in `sign-in-accessibility-dark.png`; VoiceOver and largest text on other screens still need a device/simulator pass.
 
 ## 11. Known visual issues
 
-1. The iOS 26 floating tab bar covers a full row (for example Robot & CAD on Home) and the row beneath in some scrolling lists at rest.
-2. The launch overlay holds for 1.85 seconds, longer than the brief's guidance.
+1. The iOS 26 floating tab bar still covers the last row in some lists at rest (visible on Home and Robot Issue in the 2.0 CI captures).
+2. Launch overlay: the artificial 1.85-second overlay and sleep were removed in the 2.0 build.
 3. Only iPhone 17 Pro captures exist; compact iPhone, iPad, and landscape layouts are unverified.
-4. No 2.0 captures exist for the rebuilt Home, Hub and Operations screens. They have not been seen on a device or simulator.
+4. 2.0 CI captures exist for Home, Hub, Work, readiness, sprint, chat, settings and sign-in states; Operations, Create Team, Join with code, account deletion, iPad and VoiceOver screens are not captured yet.
 5. The Home Operations panel adds a fourth quick surface below the shortcuts; at accessibility text sizes the order should be rechecked on device.
 
 These are tracked in `docs/known-limitations.md`.

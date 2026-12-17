@@ -1,18 +1,19 @@
 # Screenshots
 
-These are real captures from the CI simulator UI-test run on the build commit, not mockups or generated images.
+These are real captures from the CI simulator UI-test run on the 2.0 (11) build commit, not mockups or generated images.
 
 | Property | Value |
 |---|---|
-| Source | `FTCTeamHub-simulator-results` artifact, run 47477616515 |
+| Source | `FTCTeamHub-simulator-results` artifact, run `49987001775` |
 | Device | iPhone 17 Pro simulator |
 | OS | iOS 26.2 |
-| Commit | `bc05ca7` |
+| Commit | `1db9702` |
+| Version | 2.0 (11) unsigned CI build |
 | Data | Seeded fixture workspace (`--ui-testing-workspace`) |
 | Format | PNG, exported from `.xcresult` attachments |
 | Appearance | Per-test light or dark, as named |
 
-The captures are curated from `WorkspaceSmokeTests`. They show the shipping UI at one device size. They are not physical-device captures and do not cover compact iPhone, iPad, landscape, VoiceOver, or every screen.
+The captures are curated from `WorkspaceSmokeTests`. They show the 2.0 UI at one simulator size. They are not physical-device captures and do not cover compact iPhone, iPad, landscape, VoiceOver, signed-in live accounts, Operations or every screen.
 
 ## Index
 
@@ -28,7 +29,7 @@ The captures are curated from `WorkspaceSmokeTests`. They show the shipping UI a
 | [profile-light.png](profile-light.png) | Team 36611 profile, light | `testCompetitionAndConversationLayouts` |
 | [chat-dark.png](chat-dark.png) | Team Chat, dark | `testCompetitionAndConversationLayouts` |
 | [practice-results-dark.png](practice-results-dark.png) | Practice Lab results, dark | `testPracticeLabCountsCompletedTrials` |
-| [robot-issue-dark.png](robot-issue-dark.png) | Robot Issue detail, dark | `testReportAndResolveRobotIssue` |
+| [robot-issue-dark.png](robot-issue-dark.png) | Robot Issue detail with correct updated timestamp, dark | `testReportAndResolveRobotIssue` |
 | [readiness-dark.png](readiness-dark.png) | Completed readiness run, dark | `testCompleteReadinessRun` |
 | [engineering-sprint-dark.png](engineering-sprint-dark.png) | Engineering Sprint, dark | `testEngineeringOperationsScreens` |
 | [sign-in-light.png](sign-in-light.png) | Sign-in, light | `testLoginLayout` |
@@ -38,18 +39,17 @@ The captures are curated from `WorkspaceSmokeTests`. They show the shipping UI a
 
 ## What the captures support
 
-- The app launches into a coherent native shell with a five-tab bar.
-- Home has a wide next-match surface, quick actions, and supporting tiles.
-- Match Day Brief, scouting, chat, practice, issues, readiness, settings, and tasks render with real labels and data.
-- Light and dark appearances both work; the accent stays blue in both.
-- The email action remains reachable at Accessibility XXXL, but the layout is not clean: the Competition/Engineering row hyphenates mid-word (“Compe-tition”, “Engi-neer-ing”) and the Google card falls below the fold.
+- Team Hub 2.0 launches into the five-tab shell with real labels and fixture data.
+- Home shows the next-match surface, quick actions and Operations summary; Match Day Brief, watchlist, scouting, profile, chat, practice, robot issue, readiness, engineering sprint, settings and tasks render in light or dark appearance.
+- **Accessibility XXXL sign-in is fixed:** the decorative chip row is hidden and Email Sign-In, Sign in with Apple and Sign in with Google are all visible without hyphenation.
+- **SwiftData timestamps are fixed:** Robot Issue History shows `Reported` and `Last updated` on Dec 17, 2026 instead of Jan 1, 2001.
 
-## What the captures show that needs work
+## What the captures show that still needs work
 
-- The iOS 26 floating tab bar covers a full row (Robot & CAD on Home) and the row beneath in some lists at rest.
-- The Accessibility XXXL sign-in layout hyphenates the Competition/Engineering chips and pushes the Google card below the fold; the UI test conditionally scrolls before asserting the email action, so it does not prove a clean large-text layout.
-- The only Home capture shows “Match time unavailable” because the fixture has no scheduled start; time/zone rendering is code-verified, not capture-verified.
-- Only one device size is represented.
+- **The iOS 26 floating tab bar still overlaps the last row at rest** on Home (readiness tile row) and on Robot Issue (History card).
+- **Only one device size is represented** (iPhone 17 Pro simulator); iPad, compact iPhone, landscape, VoiceOver, Reduce Motion and physical-device captures are missing.
+- **Home shows “Time pending”** because the fixture match has no scheduled start; time/zone rendering is code-verified, not capture-verified.
+- These are internal captures of the unsigned 2.0 CI build. They do not prove working Sign in with Apple (needs the paid capability), live-account flows, Operations or Create Team. App Store screenshot sets must be captured from the signed build at accepted iPhone and iPad sizes.
 
 ## Regenerate
 

@@ -1,20 +1,20 @@
 # Screenshot Gallery
 
-The repository contains **17 real simulator captures** from the native 1.5 (10) build. They are not mockups or generated images. No UI screenshots exist in the upstream repositories for the September prototype or the October classic app, and the 2.0 source has not been built on this Windows host. The capture gaps are listed below so the portfolio does not overstate evidence.
+The repository contains **17 real simulator captures** from the Team Hub 2.0 (11) CI build. They are not mockups or generated images. No UI screenshots exist in the upstream repositories for the September prototype or the October classic app, and no iPad, compact iPhone, landscape, VoiceOver, physical-device or signed-build App Store screenshot set exists yet.
 
 ## Provenance
 
 | Property | Value |
 |---|---|
-| Source | `FTCTeamHub-simulator-results` CI artifact, run `47477616515` |
-| Commit | `bc05ca7` ("Fix Practice Lab smoke test scrolling for expanded Hub") |
-| Version | 1.5 (10) — not 2.0 |
+| Source | `FTCTeamHub-simulator-results` CI artifact, run `49987001775` |
+| Commit | `1db9702` ("fix: preserve SwiftData updated timestamps across all team records") |
+| Version | 2.0 (11), unsigned CI build |
 | Device | iPhone 17 Pro simulator |
 | OS | iOS 26.2 |
 | Size | 1206 × 2622 PNG for all 17 images |
 | Data | Seeded fixture workspace (`--ui-testing-workspace`) |
 | Export | Attachments exported from `.xcresult`; names normalized to lowercase-hyphenated |
-| Tests | `UITests/WorkspaceSmokeTests.swift` in the 1.5 source history |
+| Tests | `UITests/WorkspaceSmokeTests.swift` |
 
 The original capture index is in [`../docs/screenshots/README.md`](../docs/screenshots/README.md).
 
@@ -52,18 +52,17 @@ The original capture index is in [`../docs/screenshots/README.md`](../docs/scree
 
 ## What these captures prove
 
-- The 1.5 native shell launches with a five-tab bar and coherent light/dark appearance.
-- Home, Match Day Brief, scouting, team profile, chat, practice results, robot issues, readiness, engineering sprint, settings and tasks render real labels and fixture data.
-- Email sign-in remains reachable at Accessibility XXXL.
+- Team Hub 2.0 launches with the five-tab shell and renders light/dark screens with real labels and fixture data.
+- Home, Match Day Brief, watchlist, scouting, team profile, chat, practice results, robot issue, readiness, engineering sprint, settings and tasks screens are shown.
+- **Accessibility XXXL sign-in is fixed:** the decorative chip row is hidden and Email Sign-In, Sign in with Apple and Sign in with Google are all visible without hyphenation.
+- **SwiftData timestamps are fixed:** Robot Issue History shows the real updated timestamp on Dec 17, 2026 instead of Jan 1, 2001.
 
 ## What they do not prove (and what must be fixed before release)
 
-- **The iOS 26 floating tab bar covers a full row** (Robot & CAD on Home) and the row beneath it in some lists at rest.
-- **The Accessibility XXXL sign-in screen hyphenates** "Compe-tition" and "Engi-neer-ing" and pushes the Google card below the fold. The UI test conditionally scrolls before asserting the email action, so it does not prove a clean large-text layout.
-- The Home capture shows **"Match time unavailable"** because the fixture has no scheduled start; time/zone rendering is only code-verified.
-- Only **one device size** is represented. Compact iPhone, iPad, landscape, VoiceOver and Reduce Motion are unverified.
-- The captures show **1.5, not 2.0**. They do not show Operations, coordinator-only finance, any-team onboarding, the Console UI refresh, Sign in with Apple, account deletion or the privacy/support links.
-- App Store screenshot sets must be recaptured from the signed 2.0 build at accepted iPhone and iPad sizes. These 1206 × 2622 internal captures are portfolio evidence only.
+- **The iOS 26 floating tab bar still covers the last row at rest** on Home (the readiness tile row) and on Robot Issue (the History card).
+- **One device size only.** iPad, compact iPhone, landscape, VoiceOver, Reduce Motion and physical-device captures are missing.
+- The Home fixture shows **“Time pending”** because it has no scheduled match time; time/zone rendering is only code-verified.
+- These are internal captures of the **unsigned** 2.0 CI build. They do not prove working Sign in with Apple (needs the paid capability), live-account flows, Operations or Create Team. App Store screenshot sets must be captured from the signed build at accepted iPhone and iPad sizes.
 
 ## Coverage matrix by era
 
@@ -72,8 +71,8 @@ The original capture index is in [`../docs/screenshots/README.md`](../docs/scree
 | Sep 5–Oct 5, 2026 | `FTC-2026-2027` | None | Only app icon and launch storyboard exist. Run the prototype on macOS to capture if historical screenshots are required. |
 | Sep 27, 2026 | HIG revamp branch | None | Source snapshot only. |
 | Oct 10, 2026 | `app` | None | Source snapshot only. |
-| Oct 9–Dec 4, 2026 | `FTCTeamHub` | 17 CI captures (1.5 build) | Shown above. |
-| Dec 16, 2026 | TeamHub 2.0 source | None yet | Needs Xcode build + simulator/device capture on macOS. |
+| Oct 9–Dec 4, 2026 | `FTCTeamHub` | 1.5 CI captures superseded by the 2.0 run | CI run `47477616515` built the verified unsigned 1.5 (10) IPAs; `release/` keeps those archives and logs. |
+| Dec 15–17, 2026 | Team Hub 2.0 | 17 CI captures (run `49987001775`, commit `1db9702`) | Shown above. No iPad, device or App Store sets yet. |
 
 ## Regenerate from source on macOS
 
@@ -82,4 +81,4 @@ FTCTEAMHUB_SIMULATOR_RUNTIME=iOS-26-2 bash scripts/test-ios.sh
 xcrun xcresulttool export attachments --path build/test/FTCTeamHub.xcresult --output-path build/test/screenshots
 ```
 
-For 2.0, capture at least the screens listed in `docs/app-store/app-store-listing.md` ("Screenshots plan") and update this gallery with the new commit ID and build number.
+For submission, capture at least the screens listed in `docs/app-store/app-store-listing.md` ("Screenshots plan") from the signed build on accepted iPhone and iPad sizes, then update this gallery with the new commit ID and build number.

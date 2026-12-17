@@ -1,4 +1,6 @@
 > **Archived app overview.** This is the 2.0 source README from the pre-portfolio layout, kept for reference. The repository root README is the engineering portfolio landing page; relative links here resolve from `docs/`.
+>
+> **Status update (2026-12-17):** CI run `49987001775` (commit `1db9702`) passes all four jobs (19 unit + 1 native integration + 10 UI tests) and builds two verified unsigned 2.0 (11) IPAs; the shared backend `wild-circuits-team-hub` is live and REST smoke-tested. Paid Apple Developer signing, the Apple capability/provider, device/live-account tests, submission screenshots and App Store Connect are still required. See `docs/app-store/README.md`.
 
 # Wild Circuits Team Hub
 

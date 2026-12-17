@@ -128,6 +128,8 @@ If any component is missing, the app does not invent one. A record key that cann
 
 `ScoutingRecord` is retained for reading old stores. New match reports use `MatchObservation`.
 
+SwiftData stores the update time in a property named `updatedAt` on `MatchObservation`, `RobotIssue`, `MatchPlan`, `AllianceShortlist`, `BudgetCategory`, `FinanceEntry`, `PurchaseRequest`, `PartPlanLine` and `TeamMeeting`, with `@Attribute(originalName: "updated")` for lightweight migration and a computed `updated` accessor. SwiftData returned 2001-01-01 for a stored field named `updated`; shared-record payload JSON keys stay `updated`, and `@Query` sorts use `\.updatedAt`.
+
 ## 5. Match observation schema
 
 For the 2026 game, `schemaVersion = 1`; other seasons use `0`.

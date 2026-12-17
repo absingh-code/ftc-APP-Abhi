@@ -1,6 +1,6 @@
 # Signed iPhone build
 
-This is the build guide for the current working tree (Team Hub 2.0, build 11). The shared backend is live on `wild-circuits-team-hub`, and CI builds an unsigned 2.0 (11) archive. A signed build still needs a paid Apple Developer team and the Sign in with Apple capability. The delivered `1.5 (10)` IPAs predate Sign in with Apple and in-app account deletion and remain unsigned.
+This is the build guide for the current working tree (Team Hub 2.0, build 11). The shared backend is live on `wild-circuits-team-hub`. CI run `49987001775` (commit `1db9702`) passes all four jobs and builds a verified unsigned 2.0 (11) archive with 19 unit + 1 native integration + 10 UI smoke tests passing. A signed build still needs a paid Apple Developer team and the Sign in with Apple capability. The delivered `1.5 (10)` IPAs predate Sign in with Apple and in-app account deletion and remain unsigned.
 
 ## Verified project configuration
 

@@ -1,6 +1,6 @@
 # Timeline — From First Prototype to Team Hub 2.0
 
-All dates are 2026 author dates. Commit IDs point to the history preserved in this repository. Native and prototype IDs match upstream; classic-app IDs from `4da0966` onward are sanitized to redact a leaked Gemini API key (see `archive/README.md`). Screenshots exist only for the native 1.5 (10) build; earlier eras have no captured UI screenshots in the upstream repositories, and 2.0 is unbuilt on this Windows host. See [screenshots.md](screenshots.md) for the full, honest coverage matrix.
+All dates are 2026 author dates. Commit IDs point to the history preserved in this repository. Native and prototype IDs match upstream; classic-app IDs from `4da0966` onward are sanitized to redact a leaked Gemini API key (see `archive/README.md`). Screenshots in `docs/screenshots/` are the 17 real CI captures from the 2.0 (11) build; earlier eras, the prototype and the classic app have no captured UI screenshots in the upstream repositories. See [screenshots.md](screenshots.md) for the full, honest coverage matrix.
 
 ## Era 1 — First prototype (Sep 5–12): `FTC-wildcircuits/FTC-2026-2027`
 
@@ -66,11 +66,19 @@ The final 2.0 source commit (`c1553ce`) adds:
 - **Console UI:** compressed match block, grouped Hub directory and editorial Operations screens.
 - **Verification:** 160 new edge-case emulator tests in `firebase/edge-cases.test.mjs` plus 14 collaboration tests = **174/174 passing**, covering real Auth emulator Google sessions, team creation, invites/wrong email/roles, a 17-member team, multi-team isolation, finance denial for non-coordinators/outsiders, validation bounds, approver preservation, part plan/meeting roles and restore routing.
 - **App Store readiness:** `Resources/PrivacyInfo.xcprivacy` (tracking disabled, seven linked data types, `UserDefaults` `CA92.1` and Disk Space `E174.1`), `ITSAppUsesNonExemptEncryption = false`, privacy policy, support page, listing draft, review notes, Settings privacy/support links, opaque icon check and expanded static audit.
-- **Honest verdict:** 2.0 is **not yet ready to submit**. It has never been compiled by Xcode, signed, installed on a device or tested against live Firebase. See `docs/app-store/README.md` for the verdict, guideline matrix and Mac checklist.
+- **Verdict at the time:** 2.0 had not yet been compiled, signed, installed on a device or tested against live Firebase. The follow-up work below resolves the build, tests and shared backend, but Apple Developer signing and device testing remain open. See `docs/app-store/README.md` for the verdict and guideline matrix.
 
 ## Era 10 — Engineering portfolio merge (Dec 16)
 
 Three repositories are merged into one structured repository with preserved Git history: native `FTCTeamHub` history at root, the prototype and HIG-revamp snapshots under `archive/ftc-2026-2027*`, and the classic app under `archive/app-v1`. This portfolio adds the narrative timeline, detailed changelog, full commit ledger, architecture summary, real-screenshot gallery and static portfolio page.
+
+## Era 11 — Live backend, 2.0 CI build and SwiftData timestamp fix (Dec 17)
+
+- **Live shared backend (`wild-circuits-team-hub`):** registered Firebase iOS app `com.wildcircuits36611.teamhub`, enabled Email/Password and Google providers, set authorized domains, created Firestore Native `(default)` in `nam5`, deployed rules and the `records.data` index override. The live Firestore API rejected the former `messages` composite index as unnecessary, so `indexes` is now empty. A REST smoke test verified unauthenticated denial (403), new verified account + workspace/admin member/membership index creation, chat posting and the ordered chat query; the test data and account were deleted. Any verified account can create its own team workspace in the app without any Firebase setup.
+- **CI builds and tests:** run `49982932525` (`74fda06`) went green with 18 unit + 1 native integration + 10 UI tests; run `49987001775` (`1db9702`) confirms **19 unit + 1 native integration + 10 UI smoke tests** and all four jobs pass. Both unsigned 2.0 (11) IPAs were downloaded and verified with the embedded live plist, Google URL scheme, privacy manifest and export-compliance key.
+- **SwiftData timestamp bug:** the stored property `updated` reset to Jan 1, 2001 on fetch (visible in the Robot Issue History screen). Commit `1db9702` renames the stored property to `updatedAt` with `@Attribute(originalName: "updated")` on all nine models, keeps the `updated` accessor and JSON wire key, updates five sort queries, and adds a round-trip regression test.
+- **Layout fix:** Accessibility XXXL sign-in hides the decorative chip row and fits Email, Apple and Google sign-in buttons without hyphenation. The artificial launch overlay was removed. The floating tab-bar overlap in lists remains open.
+- **Honest verdict:** **not yet ready to submit.** Paid Apple Developer membership (Hack Club Cider grant or paid), Sign in with Apple capability and Firebase Apple provider, signed archive, physical-device and live interactive account tests, iPad/submission screenshots and the App Store Connect record remain. See `docs/app-store/README.md`.
 
 ## Screenshot snapshot at this point
 
@@ -78,7 +86,7 @@ Three repositories are merged into one structured repository with preserved Git 
 |---|---|---|
 | Sep 5–Oct 5 prototype + HIG/desktop branches | `FTC-wildcircuits/FTC-2026-2027` | None committed. Only the app icon and launch storyboard exist. |
 | Oct 10 classic app | `absingh-code/app` | None committed. |
-| Oct 9–Dec 4 native app through 1.5 (10) | `absingh-code/FTCTeamHub` | **17 real CI simulator captures** (iPhone 17 Pro, iOS 26.2, commit `bc05ca7`) in `docs/screenshots/`. |
-| Dec 15–16 2.0 source | this repository | None yet. Capture from the signed 2.0 build on macOS. |
+| Oct 9–Dec 4 native app through 1.5 (10) | `absingh-code/FTCTeamHub` | CI run `47477616515` built the verified unsigned 1.5 IPAs; its 17 captures were superseded in `docs/screenshots/` by the 2.0 run. |
+| Dec 15–17 Team Hub 2.0 | this repository | **17 real CI simulator captures** (iPhone 17 Pro, iOS 26.2, commit `1db9702`, run `49987001775`) in `docs/screenshots/`. No iPad, compact iPhone, VoiceOver or physical-device captures yet. |
 
 See [screenshots.md](screenshots.md) for all 17 images and their notes.
