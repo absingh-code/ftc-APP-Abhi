@@ -377,7 +377,7 @@ struct PurchaseEditor: View {
             expenseNote = "Expense recorded in Finance."
         } catch {
             context.rollback()
-            error = "Couldn’t record the expense. The request was left unchanged."
+            self.error = "Couldn’t record the expense. The request was left unchanged."
         }
     }
 
@@ -389,7 +389,7 @@ struct PurchaseEditor: View {
             dismiss()
         } catch {
             context.rollback()
-            error = "Couldn’t delete this request. Try again."
+            self.error = "Couldn’t delete this request. Try again."
         }
     }
 }
@@ -673,7 +673,7 @@ struct PartPlanEditor: View {
             requestNote = "Request created. It appears under Procurement."
         } catch {
             context.rollback()
-            error = "Couldn’t create the request. Try again."
+            self.error = "Couldn’t create the request. Try again."
         }
     }
 
@@ -685,7 +685,7 @@ struct PartPlanEditor: View {
             dismiss()
         } catch {
             context.rollback()
-            error = "Couldn’t delete this part. Try again."
+            self.error = "Couldn’t delete this part. Try again."
         }
     }
 }

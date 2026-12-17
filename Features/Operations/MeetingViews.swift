@@ -308,7 +308,7 @@ struct MeetingEditor: View {
             taskNote = "Task added to Work."
         } catch {
             context.rollback()
-            error = "Couldn’t create the follow-up task."
+            self.error = "Couldn’t create the follow-up task."
         }
     }
 
@@ -320,7 +320,7 @@ struct MeetingEditor: View {
             dismiss()
         } catch {
             context.rollback()
-            error = "Couldn’t delete this meeting. Try again."
+            self.error = "Couldn’t delete this meeting. Try again."
         }
     }
 }

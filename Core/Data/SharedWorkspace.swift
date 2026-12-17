@@ -146,8 +146,8 @@ final class SharedWorkspace {
         } else {
             // A member or viewer must never see finance data that may remain on
             // this device from an earlier coordinator role or a shared fixture.
-            let kept = restored.filter { !$0.value.record.isFinance }
-            let keptPending = pending.filter { $0.record?.isFinance != true }
+            let kept = restored.filter { !SharedRecord.isFinance($0.value.record.kind) }
+            let keptPending = pending.filter { $0.record.map { !SharedRecord.isFinance($0.kind) } ?? true }
             if kept.count != restored.count {
                 try JSONEncoder().encode(kept).write(to: snapshotURL,
                     options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])

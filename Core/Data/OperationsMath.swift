@@ -122,7 +122,7 @@ enum OperationsMath {
         var rounded = Decimal()
         NSDecimalRound(&rounded, &scaled, 0, .plain)
         guard rounded <= Decimal(maximumCents) else { return nil }
-        return NSDecimalNumber(decimal: rounded).integerValue
+        return Int(NSDecimalNumber(decimal: rounded).int64Value)
     }
 
     static func money(_ cents: Int) -> String {

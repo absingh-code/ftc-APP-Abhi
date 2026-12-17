@@ -296,7 +296,7 @@ final class AuthenticationViewModel {
         authState = .signingIn
         defer { appleFlowInProgress = false }
         do {
-            let (credential, appleName, _) = try Self.appleCredential(from: result, rawNonce: rawNonce)
+            let (credential, appleName, _) = try Self.appleCredential(result, rawNonce: rawNonce)
             let outcome = try await Auth.auth().signIn(with: credential)
             var savedAppleName = false
             if let appleName {
@@ -446,7 +446,7 @@ final class AuthenticationViewModel {
         appleNonce = nil
         appleAuthorizationCode = nil
         do {
-            let (credential, _, authorizationCode) = try Self.appleCredential(from: result, rawNonce: rawNonce)
+            let (credential, _, authorizationCode) = try Self.appleCredential(result, rawNonce: rawNonce)
             _ = try await account.reauthenticate(with: credential)
             _ = try? await account.getIDToken(forcingRefresh: true)
             lastReauthenticationAt = .now
