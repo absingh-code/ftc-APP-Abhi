@@ -16,7 +16,7 @@ Paste the final version into App Store Connect's **App Review Information → No
 2. **Workspace access**: Open the seeded workspace from Team Access. Team creation and email-bound invitation acceptance are available under Team Access; an invitation requires the workspace code shown by the administrator.
 3. **Roles and finance privacy**: The administrator/mentor (coordinator) account can open Operations and finance screens. The member or scout account sees a restricted-finance notice and cannot read finance records.
 4. **Match day and scouting**: Home shows the match-day brief; Events, Teams, and Scout show public FTCScout data and scouting forms. Network data comes from FTCScout.
-5. **Engineering and team**: Hub → Work/Pit/Operations shows tasks, notes, readiness, robot issues, inventory, meetings, and chat. Chat messages can be reported to team leads.
+5. **Engineering and team**: Hub → Work/Pit/Operations shows tasks, notes, readiness, robot issues, inventory, meetings, and chat. Chat messages can be reported to team leads, and a member can block a teammate from the message menu (Blocked Teammates sheet in Team Chat).
 6. **Account deletion**: Settings → Delete Account shows the reauthentication and sole-administrator handoff flow.
 7. **Local Assistant (optional)**: Runs on device. The MLX model download is optional and requires a physical supported iPhone. Team-fact lookups work without a model. Do not fail review if the optional model download is skipped.
 

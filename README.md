@@ -154,5 +154,5 @@ Expected: Swift structural check passes; static audit passes; emulator reports *
 
 - Merged upstream repositories: `https://github.com/FTC-wildcircuits/FTC-2026-2027`, `https://github.com/absingh-code/app`, `https://github.com/absingh-code/FTCTeamHub`.
 - Live repository: `https://github.com/absingh-code/ftc-engineering-portfolio` (branch `main`; 5 tags; Privacy Policy, Support and issue links verified HTTP 200 on 2026-12-16).
-- No license file existed in the upstream repositories; no open-source license is granted by this merge. Add a license before redistributing source or archives.
+- Released under the MIT License; see [LICENSE](LICENSE). Upstream snapshots in `archive/` are kept for provenance.
 - Team Hub is an independent FTC team project and is not affiliated with, sponsored by, or endorsed by FIRST. Public competition data comes from FTCScout; verify official results with FIRST.

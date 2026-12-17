@@ -47,7 +47,7 @@ iOS or iPadOS 17.0 or later. Sign in with Apple requires a signed build with the
 
 ## Reporting abuse or moderation concerns
 
-Team content is private to each workspace. Team administrators and mentors can review message reports, moderate content, revoke access, and promote or remove members. Report abuse or concerns to a team administrator or through the issue tracker. For emergencies, contact local emergency services.
+Team content is private to each workspace. Any member can report a chat message or block a teammate from the message menu; blocked messages are hidden on that device, and the Blocked Teammates list in Team Chat lets you unblock. Team administrators and mentors can review message reports, moderate content, revoke access, and promote or remove members. Report abuse or concerns to a team administrator or through the issue tracker. For emergencies, contact local emergency services.
 
 ## Privacy
 

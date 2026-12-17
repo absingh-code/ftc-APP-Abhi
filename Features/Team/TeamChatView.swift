@@ -59,7 +59,7 @@ struct TeamChatView: View {
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             Menu("Conversation Options", systemImage: "ellipsis.circle") {
-                Button("Muted Teammates") { showingMuted = true }
+                Button("Blocked Teammates") { showingMuted = true }
                 if workspace.team.canCoordinate {
                     NavigationLink("Review Message Reports") { MessageReportsView(workspace: workspace) }
                 }
@@ -80,14 +80,18 @@ struct TeamChatView: View {
         .sheet(isPresented: $showingMuted) {
             NavigationStack {
                 List {
-                    if muted.isEmpty { Text("No muted teammates").foregroundStyle(.secondary) }
-                    ForEach(muted.sorted(), id: \.self) { uid in
-                        Button("Unmute \(workspace.members.first { $0.id == uid }?.name ?? "unavailable member")") {
-                            updateMute(uid, active: false)
+                    Section {
+                        if muted.isEmpty { Text("No blocked teammates").foregroundStyle(.secondary) }
+                        ForEach(muted.sorted(), id: \.self) { uid in
+                            Button("Unblock \(workspace.members.first { $0.id == uid }?.name ?? "unavailable member")") {
+                                updateBlock(uid, active: false)
+                            }
                         }
+                    } footer: {
+                        Text("Blocked teammates’ messages are hidden on this device. Team leads can remove a member from the workspace.")
                     }
                 }
-                .navigationTitle("Muted Teammates")
+                .navigationTitle("Blocked Teammates")
                 .toolbar { Button("Done") { showingMuted = false } }
             }
         }
@@ -116,16 +120,16 @@ struct TeamChatView: View {
         .contextMenu {
             if !mine, message.delivery == .sent {
                 Button("Report Message", systemImage: "flag") { reporting = message }
-                Button("Mute Teammate", systemImage: "speaker.slash") { updateMute(message.sender, active: true) }
+                Button("Block Teammate", systemImage: "hand.raised") { updateBlock(message.sender, active: true) }
             }
         }
     }
 
-    private func updateMute(_ uid: String, active: Bool) {
+    private func updateBlock(_ uid: String, active: Bool) {
         var next = muted
         if active { next.insert(uid) } else { next.remove(uid) }
         do { try workspace.saveMutedSenders(next); muted = next }
-        catch { failure = "Couldn’t save your mute settings." }
+        catch { failure = "Couldn’t save your block settings." }
     }
 
     private var composer: some View {

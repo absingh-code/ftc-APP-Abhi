@@ -82,7 +82,7 @@ Screens also use native `Form`, `List`, `Section`, `NavigationStack`, `TabView`,
 
 - Standard navigation and sheet transitions are system-provided.
 - Press feedback uses a subtle scale (0.97) and spring only when Reduce Motion is off.
-- Launch overlay fades over 250 ms.
+- Launch uses the system launch screen only (app mark on `LaunchBackground`); no artificial timed overlay.
 - No looping animation, parallax, or autoplaying video.
 - Film playback is user-initiated.
 

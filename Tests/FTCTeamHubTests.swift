@@ -282,8 +282,9 @@ final class FTCTeamHubTests: XCTestCase {
         let schema = WorkspaceStore.current
         let config = ModelConfiguration(schema: schema, isStoredInMemoryOnly: true, cloudKitDatabase: .none)
         let container = try ModelContainer(for: schema, configurations: [config])
-        let entry = FinanceEntry(amountCents: 12_345, paidCents: 4_000, status: .approved,
-                                 vendor: "AndyMark", purpose: "Motor", requestedBy: "scout-a", season: 2026)
+        let entry = FinanceEntry(amountCents: 12_345, paidCents: 4_000,
+                                 vendor: "AndyMark", purpose: "Motor", status: .approved,
+                                 requestedBy: "scout-a", season: 2026)
         let record = try XCTUnwrap(SharedRecord.capture(entry))
         try record.apply(in: container.mainContext, deleted: false)
         try container.mainContext.save()

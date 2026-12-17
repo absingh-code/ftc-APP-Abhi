@@ -50,13 +50,11 @@ struct AuthenticationView: View {
                     Text("Team Hub").font(.system(size: heroSize, weight: .bold)).tracking(-1.8).accessibilityAddTraits(.isHeader)
                     Text("Your team, from practice to competition.")
                         .font(.body).foregroundStyle(DS.Color.detail)
-                    HStack(spacing: 5) {
-                        Image(systemName: "flag.checkered")
-                        Text("Competition")
-                        Text("·")
-                        Text("Engineering")
-                    }.font(.caption.weight(.medium)).foregroundStyle(.secondary)
-                    .accessibilityHidden(true)
+                    Label("Competition · Engineering", systemImage: "flag.checkered")
+                        .font(.caption.weight(.medium))
+                        .foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .accessibilityHidden(true)
                 }
                 if auth.isEmailConfigured || auth.isGoogleConfigured || auth.isAppleConfigured {
                     VStack(alignment: .leading, spacing: DS.Spacing.lg) {
@@ -94,7 +92,7 @@ struct AuthenticationView: View {
                         if auth.isSigningIn { ProgressView("Signing in") }
                         if case .error(let message) = auth.authState { FormSaveError(message: message) }
                     }
-                    Label("Private team access · Invitation required", systemImage: "lock.shield")
+                    Label("Private team workspaces · Create or join with a code", systemImage: "lock.shield")
                         .font(.footnote).foregroundStyle(.secondary)
                 } else {
                     DataNotice(title: "Sign-in unavailable",
