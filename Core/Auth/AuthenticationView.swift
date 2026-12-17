@@ -20,8 +20,10 @@ struct AuthenticationView: View {
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: DS.Spacing.xxl) {
-                TeamIdentity(name: "FTC Team Hub", number: nil)
+            VStack(alignment: .leading, spacing: textSize.isAccessibilitySize ? DS.Spacing.lg : DS.Spacing.xxl) {
+                if !textSize.isAccessibilitySize {
+                    TeamIdentity(name: "FTC Team Hub", number: nil)
+                }
                 if let notice = auth.accountDeletionNotice {
                     VStack(alignment: .leading, spacing: DS.Spacing.xs) {
                         Label("Account deleted", systemImage: "checkmark.circle.fill")
@@ -47,14 +49,19 @@ struct AuthenticationView: View {
                     .background(DS.Color.surface, in: RoundedRectangle(cornerRadius: DS.Radius.row))
                 }
                 VStack(alignment: .leading, spacing: DS.Spacing.sm) {
-                    Text("Team Hub").font(.system(size: heroSize, weight: .bold)).tracking(-1.8).accessibilityAddTraits(.isHeader)
+                    Text("Team Hub")
+                        .font(.system(size: textSize.isAccessibilitySize ? min(heroSize, 64) : heroSize, weight: .bold))
+                        .tracking(textSize.isAccessibilitySize ? -0.8 : -1.8)
+                        .accessibilityAddTraits(.isHeader)
                     Text("Your team, from practice to competition.")
                         .font(.body).foregroundStyle(DS.Color.detail)
-                    Label("Competition · Engineering", systemImage: "flag.checkered")
-                        .font(.caption.weight(.medium))
-                        .foregroundStyle(.secondary)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .accessibilityHidden(true)
+                    if !textSize.isAccessibilitySize {
+                        Label("Competition · Engineering", systemImage: "flag.checkered")
+                            .font(.caption.weight(.medium))
+                            .foregroundStyle(.secondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                            .accessibilityHidden(true)
+                    }
                 }
                 if auth.isEmailConfigured || auth.isGoogleConfigured || auth.isAppleConfigured {
                     VStack(alignment: .leading, spacing: DS.Spacing.lg) {
@@ -101,8 +108,8 @@ struct AuthenticationView: View {
                 }
             }
             .frame(maxWidth: 400, alignment: .leading)
-            .padding(DS.Spacing.xxl)
-            .padding(.top, textSize.isAccessibilitySize ? DS.Spacing.sm : DS.Spacing.xxxl)
+            .padding(textSize.isAccessibilitySize ? DS.Spacing.lg : DS.Spacing.xxl)
+            .padding(.top, textSize.isAccessibilitySize ? DS.Spacing.xs : DS.Spacing.xxxl)
             .frame(maxWidth: .infinity)
         }
         .background(DS.Color.background)

@@ -14,7 +14,7 @@ final class WorkspaceSmokeTests: XCTestCase {
         XCTAssertTrue(app.staticTexts["Appearance"].exists)
         capture("Settings-light", from: app)
         app.tabBars.buttons["Hub"].tap()
-        app.staticTexts["Work"].tap()
+        tapRow("Work", in: app)
         XCTAssertTrue(app.staticTexts["Pack the spare controller"].waitForExistence(timeout: 10))
         capture("Tasks-light", from: app)
     }
@@ -161,8 +161,8 @@ final class WorkspaceSmokeTests: XCTestCase {
         XCTAssertTrue(app.navigationBars["Home"].waitForExistence(timeout: 8))
 
         app.tabBars.buttons["Hub"].tap()
-        app.staticTexts["Pit"].tap()
-        app.staticTexts["Robot Issues"].tap()
+        tapRow("Pit", in: app)
+        tapRow("Robot Issues", in: app)
         let saved = app.staticTexts[title]
         XCTAssertTrue(saved.waitForExistence(timeout: 8))
         saved.tap()
@@ -185,8 +185,8 @@ final class WorkspaceSmokeTests: XCTestCase {
     func testCompleteReadinessRun() {
         let app = launchWorkspace(appearance: "Dark")
         app.tabBars.buttons["Hub"].tap()
-        app.staticTexts["Pit"].tap()
-        app.staticTexts["Readiness Checklists"].tap()
+        tapRow("Pit", in: app)
+        tapRow("Readiness Checklists", in: app)
         XCTAssertTrue(app.navigationBars["Readiness"].waitForExistence(timeout: 8))
         app.buttons["Pre-match"].tap()
 
@@ -212,6 +212,23 @@ final class WorkspaceSmokeTests: XCTestCase {
         app.launch()
         XCTAssertTrue(app.navigationBars["Home"].waitForExistence(timeout: 10))
         return app
+    }
+
+    @MainActor
+    private func tapRow(_ label: String, in app: XCUIApplication) {
+        let button = app.buttons[label]
+        let text = app.staticTexts[label]
+        for _ in 0..<8 {
+            if (button.exists && button.isHittable) || (text.exists && text.isHittable) { break }
+            app.swipeUp()
+        }
+        if button.exists && button.isHittable {
+            button.tap()
+        } else if text.exists && text.isHittable {
+            text.tap()
+        } else {
+            XCTFail("Missing or unreachable row: \(label)")
+        }
     }
 
     @MainActor

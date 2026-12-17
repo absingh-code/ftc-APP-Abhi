@@ -84,7 +84,7 @@ Record kinds cover tasks, engineering notes, issues/repairs, inventory, practice
 
 ## Known architecture gaps
 
-- Operations has no live backend verification; composite index deployment must be proven on staging (emulator does not enforce indexes).
+- Operations flows and the coordinator finance gate still need signed-in verification on a device. The live backend (`wild-circuits-team-hub`) has rules and the `records.data` index override deployed; workspace creation and chat ordering were verified through the API on 2026-12-17 (chat needs no composite index).
 - App Check is not configured.
 - Offline role cache duration is 12 hours for non-coordinator access; revocation catch-up during airplane mode is limited to that window.
 - Legacy finance `records` list exposure remains a Firestore limitation until migration runs.

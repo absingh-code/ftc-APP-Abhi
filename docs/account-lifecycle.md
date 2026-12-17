@@ -158,7 +158,7 @@ This is rules coverage with synthetic claims. It does not prove Apple's authoriz
 
 - [ ] Enable Sign in with Apple on the App ID and regenerate the provisioning profile.
 - [ ] Configure the Firebase Apple provider with a reviewed Service ID, Team ID, Key ID, and private key, including the Services ID/OAuth code flow needed for token revocation.
-- [ ] Deploy `firestore.rules`; verify the administrator invite-list query works and deploy the existing chat index if the project is fresh. The invite query filters only on `active`, so it uses the automatic single-field index.
+- [ ] Verify the administrator invite-list query on a live project. Rules are already deployed to `wild-circuits-team-hub` (2026-12-17), and live workspace creation plus chat query were verified; the invite query filters only on `active`, so it uses the automatic single-field index.
 - [ ] Verify every active membership has a `workspaceUsers/{uid}/memberships/{team}` index; the deletion preflight cannot discover an unindexed member document.
 - [ ] Bump `MARKETING_VERSION` and `CURRENT_PROJECT_VERSION` for the new archive. The current `1.5 (10)` identifies the delivered IPAs and should not be reused for a build containing these features.
 - [ ] Build signed and confirm the embedded entitlement with `codesign -d --entitlements :-`.

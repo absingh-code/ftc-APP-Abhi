@@ -33,8 +33,9 @@ exists for the 2.0 source on this Windows host.
   invite a scout/member/viewer, join with the workspace code, promote a member
   to admin, verify finance denial for non-coordinators, and test the 12-hour
   offline path separately for a member and a coordinator.
-- Deploy `firestore.rules` and `firestore.indexes.json` to staging before
-  device tests; verify the chat composite index and the new finance collection.
+- Rules and the `records.data` index override are deployed to the live
+  `wild-circuits-team-hub` project; verify the new finance collection and
+  invite flow with real accounts on a device testing pass.
 
 ## 3. Finance depth
 

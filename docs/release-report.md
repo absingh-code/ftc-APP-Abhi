@@ -123,7 +123,7 @@ These are recorded in `docs/known-limitations.md` and should be corrected in the
 
 ### 3.5 Server configuration
 
-`firebase/firestore.indexes.json` configures the composite index for the chat query (`messages`: `createdAt` DESC, `__name__` DESC). Firestore requires a composite index for this two-field order, so a fresh project must deploy it with `firebase deploy --only firestore:indexes`. This environment did not have a live Firebase project, so the deployment and a real chat load were not verified here. The Firestore emulator does not enforce composite indexes, so its green run does not prove the production index exists. Verify chat on staging after deployment. The index is server configuration and does not change the IPA.
+`firebase/firestore.indexes.json` originally configured a composite index for the chat query (`messages`: `createdAt` DESC, `__name__` DESC). This 1.5 review had no live Firebase project, and the emulator does not enforce composite indexes. On 2026-12-17 the index file was applied to a live project; the Firestore API rejected the `messages` composite index as unnecessary because chat orders only by `createdAt` and uses the automatic single-field index. The file now has no composite indexes and only disables indexing on `records.data`. Server configuration does not change the IPA.
 
 ---
 

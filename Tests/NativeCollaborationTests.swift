@@ -11,32 +11,13 @@ final class NativeCollaborationTests: XCTestCase {
 
     @MainActor
     func testNativeClientsShareRecordsAndReplayDurableOutbox() async throws {
-        let endpoint = URL(string: "http://\(emulatorHost):9099/")!
-        let configuration = URLSessionConfiguration.ephemeral
-        configuration.timeoutIntervalForRequest = 8
-        configuration.timeoutIntervalForResource = 10
-        let session = URLSession(configuration: configuration)
-        defer { session.invalidateAndCancel() }
-        var ready = false
-        var lastFailure = "No response"
-        for attempt in 1...3 {
-            do {
-                let (body, response) = try await session.data(from: endpoint)
-                let status = (response as? HTTPURLResponse)?.statusCode ?? 0
-                if (200..<300).contains(status),
-                   String(decoding: body, as: UTF8.self).localizedCaseInsensitiveContains("emulator") {
-                    ready = true
-                    break
-                }
-                lastFailure = "Unexpected emulator response (HTTP \(status))"
-            } catch {
-                lastFailure = error.localizedDescription
-            }
-            print("Auth emulator readiness attempt \(attempt): \(lastFailure)")
-            if attempt < 3 { try await Task.sleep(for: .seconds(2)) }
+        guard await waitForEmulator(URL(string: "http://\(emulatorHost):9099/")!,
+                                    label: "Auth", requiresEmulatorText: true) else {
+            throw XCTSkip("Firebase Authentication emulator unavailable at \(emulatorHost):9099")
         }
-        guard ready else {
-            throw XCTSkip("Firebase Authentication emulator unavailable after three attempts: \(lastFailure)")
+        guard await waitForEmulator(URL(string: "http://\(emulatorHost):8080/")!,
+                                    label: "Firestore", requiresEmulatorText: false) else {
+            throw XCTSkip("Cloud Firestore emulator unavailable at \(emulatorHost):8080")
         }
 
         let sender = try await connect("native-sender")
@@ -49,8 +30,7 @@ final class NativeCollaborationTests: XCTestCase {
         second.openChat()
         // Confirm the seeded memberships using the same authenticated native clients.
         for client in [sender, scout] {
-            let membership = try await client.db.collection("workspaces").document(access.id)
-                .collection("members").document(client.uid).getDocument(source: .server)
+            let membership = try await seededMembership(for: client, access: access)
             XCTAssertEqual(membership.get("active") as? Bool, true, "Native fixture membership is missing or inactive: \(client.uid)")
         }
         try await until("Both workspaces loaded and the chat listener was ready", timeout: 45, diagnostics: {
@@ -89,6 +69,47 @@ final class NativeCollaborationTests: XCTestCase {
     }
 
     @MainActor
+    private func waitForEmulator(_ url: URL, label: String, requiresEmulatorText: Bool) async -> Bool {
+        let configuration = URLSessionConfiguration.ephemeral
+        configuration.timeoutIntervalForRequest = 12
+        configuration.timeoutIntervalForResource = 15
+        let session = URLSession(configuration: configuration)
+        defer { session.invalidateAndCancel() }
+        for attempt in 1...5 {
+            do {
+                let (body, response) = try await session.data(from: url)
+                let status = (response as? HTTPURLResponse)?.statusCode ?? 0
+                if (200..<500).contains(status),
+                   !requiresEmulatorText || String(decoding: body, as: UTF8.self).localizedCaseInsensitiveContains("emulator") {
+                    return true
+                }
+                print("\(label) emulator readiness attempt \(attempt): unexpected HTTP \(status)")
+            } catch {
+                print("\(label) emulator readiness attempt \(attempt): \(error.localizedDescription)")
+            }
+            if attempt < 5 { try? await Task.sleep(for: .seconds(2)) }
+        }
+        return false
+    }
+
+    @MainActor
+    private func seededMembership(for client: (uid: String, db: Firestore), access: TeamAccess) async throws -> DocumentSnapshot {
+        let reference = client.db.collection("workspaces").document(access.id)
+            .collection("members").document(client.uid)
+        var lastError: Error?
+        for attempt in 1...10 {
+            do {
+                return try await reference.getDocument(source: .server)
+            } catch {
+                lastError = error
+                print("Firestore membership read attempt \(attempt) failed: \(error.localizedDescription)")
+                if attempt < 10 { try await Task.sleep(for: .seconds(3)) }
+            }
+        }
+        throw lastError ?? ReadinessTimeout(details: "Firestore membership read failed for \(client.uid)")
+    }
+
+    @MainActor
     private func connect(_ name: String) async throws -> (uid: String, db: Firestore) {
         let options = FirebaseOptions(googleAppID: "1:1234567890:ios:0123456789abcdef", gcmSenderID: "1234567890")
         options.projectID = "demo-ftcteamhub"
@@ -103,7 +124,7 @@ final class NativeCollaborationTests: XCTestCase {
         let result = try await auth.signIn(with: GoogleAuthProvider.credential(withIDToken: token, accessToken: ""))
         XCTAssertTrue(result.user.isEmailVerified)
         let db = Firestore.firestore(app: app)
-        let settings = db.settings
+        let settings = FirestoreSettings()
         settings.host = "\(emulatorHost):8080"
         settings.isSSLEnabled = false
         settings.cacheSettings = MemoryCacheSettings()

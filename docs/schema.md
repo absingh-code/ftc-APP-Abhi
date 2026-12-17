@@ -197,23 +197,18 @@ The rules are tested in the emulator; they are the security boundary, not the UI
 
 ## 8. Indexes
 
-`firebase/firestore.indexes.json` deploys one composite index:
+`firebase/firestore.indexes.json` contains no composite indexes. Firestore's automatic single-field indexes serve every query:
 
-| Collection | Fields | Query |
-|---|---|---|
-| `messages` | `createdAt` DESC, `__name__` DESC | Newest-first chat with a stable document-ID tie-break |
-
-The remaining queries use Firestore's automatic single-field indexes:
-
+- Chat ordered by `createdAt` descending (verified live on 2026-12-17; the former `messages` composite index was rejected by Firestore as unnecessary).
 - Announcements ordered by `createdAt`.
 - Stock changes ordered by `createdAt` descending.
 - Votes filtered by `active`.
 - Members filtered by `active`.
 - Reports filtered by `status`.
 
-The composite index is configured for this two-field order. Firestore requires it for the chat query, so deploy with `firebase deploy --only firestore:indexes` and verify chat on a fresh or staging project. The emulator does not enforce composite indexes, so the emulator suite cannot prove the deployed index exists; this environment did not have a live project to test.
+There is no composite index to deploy: chat's single-field `createdAt` ordering uses the automatic index. On `wild-circuits-team-hub` the rules and the `records.data` field override were applied through the Firestore API on 2026-12-17, and a live chat message post plus ordered query succeeded. The emulator still does not enforce index configuration.
 
-`fieldOverrides` disables indexing on `records.data`, a free-form map that should not be indexed as a unit.
+`fieldOverrides` disables indexing on `records.data`, a free-form map that should not be indexed as a unit. This override is applied on `wild-circuits-team-hub`.
 
 ## 9. Versioning and migration
 

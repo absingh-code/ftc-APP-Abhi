@@ -1,6 +1,6 @@
 # Signed iPhone build
 
-This is the build guide for the current working tree, including Sign in with Apple and in-app account deletion. The delivered `1.5 (10)` IPAs predate those changes and remain unsigned.
+This is the build guide for the current working tree (Team Hub 2.0, build 11). The shared backend is live on `wild-circuits-team-hub`, and CI builds an unsigned 2.0 (11) archive. A signed build still needs a paid Apple Developer team and the Sign in with Apple capability. The delivered `1.5 (10)` IPAs predate Sign in with Apple and in-app account deletion and remain unsigned.
 
 ## Verified project configuration
 
@@ -11,12 +11,12 @@ This is the build guide for the current working tree, including Sign in with App
 | Simulator entitlements | `scripts/Simulator.entitlements` | Contains the same Apple entitlement for simulator builds; not used for a device archive. |
 | Signing style | `CODE_SIGN_STYLE: Automatic` in `project.yml` | Xcode can create/update the development or Ad Hoc profile after you select a team. |
 | Xcode project | Generated from `project.yml` | There is no checked-in `.xcodeproj`; run `xcodegen generate`. `SystemCapabilities` declares Sign in with Apple so the capability survives regeneration. |
-| Firebase configuration | `Resources/GoogleService-Info.plist` | **Not present in source** (gitignored). Required for a usable signed build. |
+| Firebase configuration | `Resources/GoogleService-Info.plist` | **Not committed** (gitignored). CI injects the live project's plist from the `FTCTEAMHUB_FIREBASE_PLIST_BASE64` GitHub Actions secret. A local Xcode build needs the plist downloaded into `Resources/` (see step 1). |
 | Apple capability | App ID + provisioning profile | **Must be enabled in the Apple Developer portal**; the source entitlement alone is not enough. |
 | Apple Developer Program | Paid membership | Required for Sign in with Apple and for an installable Ad Hoc/App Store export. A free Personal Team cannot sign this capability. |
 | Export options | `scripts/ExportOptions.release-testing.plist.example` | Template; copy it, replace the team ID, and keep it out of git. |
 
-The Firebase plist and Apple signing assets are intentionally absent. They are account-specific credentials/configuration and are not committed.
+The Firebase plist and Apple signing assets are account-specific credentials/configuration and are not committed. The shared project `wild-circuits-team-hub` was provisioned on 2026-12-17 and smoke-tested through public REST APIs: an unauthenticated read was denied; a new verified email/password account created a workspace, admin member and membership index, posted a chat message, read the workspace and chat query back; the test documents and account were then deleted. Interactive Google/Apple sign-in and signed-in device flows were not tested.
 
 ## What Windows can and cannot do
 
@@ -46,19 +46,19 @@ Xcode is macOS-only. A Windows PC can prepare files and verify a delivered IPA, 
 
 ## 1. Add the Firebase configuration
 
-In the Firebase console:
+The shared 2.0 backend is the Firebase project `wild-circuits-team-hub` (project number `879622790480`): iOS app `Team Hub`, Email/Password and Google providers enabled, Firestore Native in `nam5`, rules and the `records.data` index override deployed. In the Firebase console:
 
-1. Open the project used by the team.
-2. **Project settings → Your apps → Add app → iOS**.
+1. Open `wild-circuits-team-hub` (or your own Firebase project).
+2. **Project settings → Your apps**: select `Team Hub`, or add an iOS app if you use your own project.
 3. Enter bundle ID `com.wildcircuits36611.teamhub`.
 4. Download `GoogleService-Info.plist`.
 5. Place it at:
    ```
-   FTCTeamHub/Resources/GoogleService-Info.plist
+   Resources/GoogleService-Info.plist
    ```
 6. Confirm the plist's `BUNDLE_ID` is exactly `com.wildcircuits36611.teamhub`. It also needs `API_KEY`, `PROJECT_ID`, `GOOGLE_APP_ID`, `CLIENT_ID`, and `REVERSED_CLIENT_ID`.
 
-The file is gitignored. `scripts/configure-firebase.py` validates it and temporarily injects the Google callback scheme into `Resources/Info.plist` for the build. The signed/unsigned build scripts restore `Info.plist` after they finish. If you run `configure-firebase.py` manually before opening Xcode, restore it with `git checkout -- Resources/Info.plist` after archiving.
+The file is gitignored. CI injects the shared project's plist from the `FTCTEAMHUB_FIREBASE_PLIST_BASE64` GitHub Actions secret, which is already set for this repository. For a custom project, replace that secret with `base64 -w0 Resources/GoogleService-Info.plist` and deploy the rules and indexes from the repository root with `firebase deploy --only firestore:rules,firestore:indexes`. `scripts/configure-firebase.py` validates the plist and temporarily injects the Google callback scheme into `Resources/Info.plist` for the build. The signed/unsigned build scripts restore `Info.plist` after they finish. If you run `configure-firebase.py` manually before opening Xcode, restore it with `git checkout -- Resources/Info.plist` after archiving.
 
 ## 2. Configure the App ID and Apple capability
 
@@ -74,7 +74,7 @@ In [Apple Developer → Certificates, Identifiers & Profiles](https://developer.
      ```
      https://<YOUR_FIREBASE_PROJECT_ID>.firebaseapp.com/__/auth/handler
      ```
-     For the current release project this is `wild-circuits-team-hub-20fc8b`, so the URL is `https://wild-circuits-team-hub-20fc8b.firebaseapp.com/__/auth/handler`. Confirm your own project ID in the Firebase console.
+     For the shared 2.0 project this is `wild-circuits-team-hub`, so the URL is `https://wild-circuits-team-hub.firebaseapp.com/__/auth/handler`. Confirm your own project ID in the Firebase console.
    - Create a **Sign in with Apple private key** (`.p8`) and record its Key ID. Do not put the `.p8` file in this repository.
 5. Note the 10-character **Team ID** from the Apple Developer account membership page.
 
@@ -93,13 +93,13 @@ Firebase console → **Authentication → Sign-in method → Apple**:
 
 If revocation is not configured, Apple sign-in can still work, but deletion will show the app's manual-removal instructions instead of revoking automatically.
 
-Deploy the Firestore rules and indexes before testing:
+The rules and index configuration are already deployed to `wild-circuits-team-hub`; redeploy them after any change or to a custom project:
 
 ```bash
 firebase deploy --only firestore:rules,firestore:indexes
 ```
 
-The administrator invite-list query requires the updated rules. The chat query requires the composite index.
+The administrator invite-list query requires the updated rules. Chat orders only by `createdAt`, which uses Firestore's automatic single-field index; `firestore.indexes.json` has no composite indexes and only disables indexing on `records.data`.
 
 ## 4. Create the provisioning assets
 
@@ -134,7 +134,6 @@ security find-identity -v -p codesigning
 From the repository root:
 
 ```bash
-cd FTCTeamHub
 python3 scripts/configure-firebase.py
 xcodegen generate
 open FTCTeamHub.xcodeproj
@@ -161,7 +160,6 @@ For a device you will hand to someone else, use Ad Hoc and make sure their UDID 
 The repository also includes `scripts/build-signed-ipa.sh` for an authorized Mac. **Commit all source changes first, including untracked files**: the script refuses a dirty tree so `commit.txt` identifies exactly the source that produced the archive. If you intentionally want a temporary build without committing, use `git stash -u` and restore it afterward; do not stash the new Apple/deletion source if that is what you are testing.
 
 ```bash
-cd FTCTeamHub
 git status --porcelain   # must print nothing before the signed build
 cp scripts/ExportOptions.release-testing.plist.example scripts/ExportOptions.plist
 # Edit scripts/ExportOptions.plist and replace ABCDE12345 with the real 10-character team ID.
@@ -230,4 +228,4 @@ The entitlement output must contain `com.apple.developer.applesignin`, and the b
 
 ## Versioning
 
-The current source and release audit are pinned to `MARKETING_VERSION 1.5` and `CURRENT_PROJECT_VERSION 10`. A signed build from this tree will therefore carry the same `1.5 (10)` version as the delivered unsigned archives, which is acceptable for local testing but ambiguous for distribution. If you bump both in `project.yml` for a new distribution build, update the expected version/build in `scripts/static-audit.py`, regenerate the source manifest, and commit before archiving. Do not describe the old unsigned archives as containing this work.
+The current source and release audit are pinned to `MARKETING_VERSION 2.0` and `CURRENT_PROJECT_VERSION 11`; CI builds `FTCTeamHub-2.0-11-unsigned.ipa`. A signed build from this tree carries the same `2.0 (11)` version. If you bump both in `project.yml` for a new distribution build, update the expected version/build in `scripts/static-audit.py`, regenerate the source manifest, and commit before archiving. Do not describe the old `release/` 1.5 (10) archives as containing 2.0.

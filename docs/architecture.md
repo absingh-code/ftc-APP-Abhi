@@ -74,7 +74,7 @@ Google sign-in uses `GoogleSignIn` and exchanges the Google credential with Fire
 - `announcements` — latest 10.
 - `votes` — active votes.
 - `settings/season` — active season.
-- `messages` — newest 40, opened only when chat is on screen; older pages load on demand. The two-field order (`createdAt` DESC, document ID DESC) is configured with the `messages` composite index in `firebase/firestore.indexes.json`; deploy it and verify chat on staging, because the emulator does not enforce composite indexes.
+- `messages` — newest 40, opened only when chat is on screen; older pages load on demand. The query orders only by `createdAt` DESC, which Firestore's automatic single-field index serves; no composite index is configured. A live post and ordered query were verified on `wild-circuits-team-hub` on 2026-12-17.
 
 Each listener ignores cache-only and pending-write snapshots, so the UI does not briefly show stale server state as confirmed. A cache-only snapshot from any required collection clears the online state, and non-coordinators skip legacy finance kinds when projecting `records`.
 

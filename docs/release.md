@@ -28,17 +28,17 @@ The app needs an iOS Firebase configuration for `com.wildcircuits36611.teamhub`.
 
 `scripts/configure-firebase.py` validates the plist's bundle ID and Google client fields, writes the build copy, and injects the reversed client ID URL scheme into the built `Info.plist`. It does not put the plist in source control.
 
-Deploy the Firestore rules and the chat composite index before testing:
+Deploy the Firestore rules and index configuration before testing (already deployed on `wild-circuits-team-hub`):
 
 ```bash
 firebase deploy --only firestore:rules,firestore:indexes
 ```
 
-The index is configured for the two-field chat ordering query, which Firestore indexes as a composite. The emulator does not enforce composite indexes, so a green emulator run does not prove a fresh project can load chat; verify on staging after deployment.
+The chat query orders only by `createdAt`, which uses Firestore's automatic single-field index; `firestore.indexes.json` has no composite indexes and only disables indexing on `records.data`. The emulator does not enforce index configuration, so verify chat on staging after any fresh deployment.
 
 The rules now accept verified `apple.com` accounts and authorize administrator handoff, role-normalized self-departure (`active: false` plus `role: member`), membership-index deletion after deactivation, administrator invite listing, coordinator invite deletion, and personal watchlist cleanup. Deploy the rules before testing Sign in with Apple or account deletion; the administrator invite-list query fails against the old rules. The rule change does not alter the delivered IPAs.
 
-Version 2.0 also adds the `budget`, `financeEntry`, `purchase`, `bomLine` and `meeting` record kinds, with finance kinds stored in the coordinator-only `financeRecords` collection. **Deploy the rules before testing Operations against a live project**: without them, these records are rejected even though the app can render locally. The emulator suite covers coordinator-only finance reads/writes, any-team workspace creation, code-based invites and the new roles, but the emulator does not enforce composite indexes and cannot prove the live deployment. Any pre-2.0 finance documents left in `records` need a one-time coordinator migration as described in [`operations.md`](operations.md).
+Version 2.0 also adds the `budget`, `financeEntry`, `purchase`, `bomLine` and `meeting` record kinds, with finance kinds stored in the coordinator-only `financeRecords` collection. **Deploy the rules before testing Operations against a live project**: without them, these records are rejected even though the app can render locally. The emulator suite covers coordinator-only finance reads/writes, any-team workspace creation, code-based invites and the new roles, and the same rules are deployed to the live `wild-circuits-team-hub` project (verified 2026-12-17 by API smoke tests). Any pre-2.0 finance documents left in `records` need a one-time coordinator migration as described in [`operations.md`](operations.md).
 
 ## Local build and test
 
@@ -174,7 +174,7 @@ A rebuild is byte-for-byte reproducible only with the same Xcode build, SDK, dep
 - [ ] `xcodegen generate` succeeds.
 - [ ] Unit and UI tests pass on the chosen simulator runtime.
 - [ ] Firebase emulator suite passes.
-- [ ] Firestore rules and the `messages` composite index are deployed; chat loads on a fresh project.
+- [x] Firestore rules are deployed to `wild-circuits-team-hub`; a live chat message post and `orderBy(createdAt desc)` query succeeded on 2026-12-17 (no composite index needed).
 - [ ] Archive succeeds for both Xcode 26 and 27 if the film path matters.
 - [ ] `verify-ipa.py` passes on every artifact.
 - [ ] SHA-256 and commit recorded next to each IPA.

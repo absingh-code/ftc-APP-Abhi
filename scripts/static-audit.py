@@ -295,8 +295,8 @@ def main() -> int:
 
     index_path = root / "firebase/firestore.indexes.json"
     index_text = index_path.read_text(encoding="utf-8") if index_path.is_file() else ""
-    audit.check("chat composite index present",
-                '"collectionGroup": "messages"' in index_text and '"__name__"' in index_text)
+    audit.check("firestore index config matches automatic-index queries",
+                '"collectionGroup": "records"' in index_text and '"fieldPath": "data"' in index_text and '"collectionGroup": "messages"' not in index_text)
 
     ai_hits: list[str] = []
     secret_hits: list[str] = []
