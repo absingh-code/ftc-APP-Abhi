@@ -56,7 +56,7 @@ final class BudgetCategory {
     var plannedCents: Int
     var season: Int
     var created: Date
-    var updated: Date
+    @Attribute(originalName: "updated") var updatedAt: Date
 
     init(id: UUID = UUID(), name: String, plannedCents: Int = 0, season: Int = 2026,
          created: Date = .now, updated: Date = .now) {
@@ -65,7 +65,12 @@ final class BudgetCategory {
         self.plannedCents = plannedCents
         self.season = season
         self.created = created
-        self.updated = updated
+        self.updatedAt = updated
+    }
+
+    var updated: Date {
+        get { updatedAt }
+        set { updatedAt = newValue }
     }
 }
 
@@ -84,7 +89,7 @@ final class FinanceEntry {
     var approvedBy: String?
     var season: Int
     var created: Date
-    var updated: Date
+    @Attribute(originalName: "updated") var updatedAt: Date
 
     init(id: UUID = UUID(), kind: FinanceKind = .expense, amountCents: Int, paidCents: Int = 0,
          date: Date = .now, categoryID: UUID? = nil, vendor: String = "", purpose: String = "",
@@ -103,7 +108,12 @@ final class FinanceEntry {
         self.approvedBy = approvedBy
         self.season = season
         self.created = created
-        self.updated = updated
+        self.updatedAt = updated
+    }
+
+    var updated: Date {
+        get { updatedAt }
+        set { updatedAt = newValue }
     }
 
     var kindValue: FinanceKind { FinanceKind(rawValue: kind) ?? .expense }
@@ -128,7 +138,7 @@ final class PurchaseRequest {
     var season: Int
     var notes: String
     var created: Date
-    var updated: Date
+    @Attribute(originalName: "updated") var updatedAt: Date
 
     init(id: UUID = UUID(), title: String, vendor: String = "", estimatedCents: Int = 0,
          status: PurchaseStatus = .submitted, categoryID: UUID? = nil, requestedBy: String,
@@ -146,7 +156,12 @@ final class PurchaseRequest {
         self.season = season
         self.notes = notes
         self.created = created
-        self.updated = updated
+        self.updatedAt = updated
+    }
+
+    var updated: Date {
+        get { updatedAt }
+        set { updatedAt = newValue }
     }
 
     var statusValue: PurchaseStatus { PurchaseStatus(rawValue: status) ?? .draft }
@@ -165,7 +180,7 @@ final class PartPlanLine {
     var supplier: String
     var notes: String
     var created: Date
-    var updated: Date
+    @Attribute(originalName: "updated") var updatedAt: Date
 
     init(id: UUID = UUID(), robotRevision: String = "", partName: String, partNumber: String = "",
          requiredCount: Int = 1, onHandCount: Int = 0, unitCents: Int = 0, supplier: String = "",
@@ -180,7 +195,12 @@ final class PartPlanLine {
         self.supplier = supplier
         self.notes = notes
         self.created = created
-        self.updated = updated
+        self.updatedAt = updated
+    }
+
+    var updated: Date {
+        get { updatedAt }
+        set { updatedAt = newValue }
     }
 
     var shortage: Int { max(0, requiredCount - onHandCount) }
@@ -198,7 +218,7 @@ final class TeamMeeting {
     var decisions: String
     var attendance: [String]
     var created: Date
-    var updated: Date
+    @Attribute(originalName: "updated") var updatedAt: Date
 
     init(id: UUID = UUID(), title: String, date: Date = .now, facilitator: String = "",
          agenda: String = "", notes: String = "", decisions: String = "",
@@ -212,7 +232,12 @@ final class TeamMeeting {
         self.decisions = decisions
         self.attendance = attendance
         self.created = created
-        self.updated = updated
+        self.updatedAt = updated
+    }
+
+    var updated: Date {
+        get { updatedAt }
+        set { updatedAt = newValue }
     }
 
     var isUpcoming: Bool { date >= Calendar.current.startOfDay(for: .now) }

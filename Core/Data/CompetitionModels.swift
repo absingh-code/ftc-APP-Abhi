@@ -40,7 +40,7 @@ final class MatchObservation {
     var author: String
     var schemaVersion: Int
     var created: Date
-    var updated: Date
+    @Attribute(originalName: "updated") var updatedAt: Date
     var submittedAt: Date?
     var autoLeave = Seen.unknown.rawValue
     var autoPark = Seen.unknown.rawValue
@@ -68,7 +68,12 @@ final class MatchObservation {
         schemaVersion = key.season == 2026 ? 1 : 0
         let now = Date.now
         created = now
-        updated = now
+        updatedAt = now
+    }
+
+    var updated: Date {
+        get { updatedAt }
+        set { updatedAt = newValue }
     }
 
     var hasObservations: Bool {
@@ -88,7 +93,7 @@ final class MatchObservation {
         self.author = author
         self.schemaVersion = schemaVersion
         self.created = created
-        self.updated = updated
+        self.updatedAt = updated
         self.submittedAt = submittedAt
         self.autoHiveTips = autoHiveTips
         self.teleopHiveTips = teleopHiveTips
@@ -238,7 +243,7 @@ final class RobotIssue {
     var status: String
     var owner: String
     var created: Date
-    var updated: Date
+    @Attribute(originalName: "updated") var updatedAt: Date
     var matchKey: String?
     var matchLabel: String?
     var practiceTrialID: UUID?
@@ -255,10 +260,15 @@ final class RobotIssue {
         self.owner = owner
         let now = Date.now
         created = now
-        updated = now
+        updatedAt = now
         matchKey = match?.key.id
         matchLabel = match?.label
         self.resolution = resolution
+    }
+
+    var updated: Date {
+        get { updatedAt }
+        set { updatedAt = newValue }
     }
 
     var isOpen: Bool { status != IssueStatus.resolved.rawValue }
@@ -272,7 +282,7 @@ final class RobotIssue {
         self.status = status
         self.owner = owner
         self.created = created
-        self.updated = updated
+        self.updatedAt = updated
         self.matchKey = matchKey
         self.matchLabel = matchLabel
         self.resolution = resolution
@@ -375,7 +385,7 @@ final class MatchPlan {
     var autonomous: String
     var strategy: String
     var reminders: String
-    var updated: Date
+    @Attribute(originalName: "updated") var updatedAt: Date
     var field: String?
     var queueTime: Date?
     var logisticsEditor: String?
@@ -386,6 +396,11 @@ final class MatchPlan {
         self.autonomous = autonomous
         self.strategy = strategy
         self.reminders = reminders
-        updated = .now
+        updatedAt = .now
+    }
+
+    var updated: Date {
+        get { updatedAt }
+        set { updatedAt = newValue }
     }
 }

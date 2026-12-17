@@ -10,7 +10,7 @@ struct TodayTabView: View {
     @Query private var inventory: [InventoryItem]
     @Query private var tasks: [TaskItem]
     @Query(sort: \TeamEventRecord.date) private var localEvents: [TeamEventRecord]
-    @Query(sort: \RobotIssue.updated, order: .reverse) private var issues: [RobotIssue]
+    @Query(sort: \RobotIssue.updatedAt, order: .reverse) private var issues: [RobotIssue]
     @Query private var budgetCategories: [BudgetCategory]
     @Query private var financeEntries: [FinanceEntry]
     @Query private var purchaseRequests: [PurchaseRequest]

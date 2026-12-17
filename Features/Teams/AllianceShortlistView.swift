@@ -7,7 +7,7 @@ struct AllianceShortlistView: View {
     @Environment(\.modelContext) private var context
     @Environment(\.teamWorkspace) private var shared
     @Query private var records: [AllianceShortlist]
-    @Query(sort: \MatchObservation.updated, order: .reverse) private var reports: [MatchObservation]
+    @Query(sort: \MatchObservation.updatedAt, order: .reverse) private var reports: [MatchObservation]
     @Query(sort: \PitObservation.created, order: .reverse) private var pits: [PitObservation]
     @Query(sort: \NotebookEntry.timestamp, order: .reverse) private var notes: [NotebookEntry]
     @Environment(AuthenticationViewModel.self) private var auth

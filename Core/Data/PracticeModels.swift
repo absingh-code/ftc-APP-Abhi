@@ -72,14 +72,19 @@ final class AllianceShortlist {
     @Attribute(.unique) var eventID: String
     var teams: [Int]
     var previous: [Int]
-    var updated: Date
+    @Attribute(originalName: "updated") var updatedAt: Date
     var editor: String
 
     init(eventID: String, teams: [Int], previous: [Int], updated: Date = .now, editor: String) {
         self.eventID = eventID
         self.teams = teams
         self.previous = previous
-        self.updated = updated
+        self.updatedAt = updated
         self.editor = editor
+    }
+
+    var updated: Date {
+        get { updatedAt }
+        set { updatedAt = newValue }
     }
 }

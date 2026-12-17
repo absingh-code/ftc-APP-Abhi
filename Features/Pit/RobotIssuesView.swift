@@ -2,7 +2,7 @@ import SwiftUI
 import SwiftData
 
 struct RobotIssuesView: View {
-    @Query(sort: \RobotIssue.updated, order: .reverse) private var issues: [RobotIssue]
+    @Query(sort: \RobotIssue.updatedAt, order: .reverse) private var issues: [RobotIssue]
     @State private var add = false
     @State private var search = ""
     @State private var filter = "Open"

@@ -6,7 +6,7 @@ struct ScoutTabView: View {
     @Environment(CompetitionWorkspace.self) private var workspace
     @Environment(AuthenticationViewModel.self) private var auth
     @Environment(\.teamWorkspace) private var shared
-    @Query(sort: \MatchObservation.updated, order: .reverse) private var reports: [MatchObservation]
+    @Query(sort: \MatchObservation.updatedAt, order: .reverse) private var reports: [MatchObservation]
     @Query(sort: \ScoutingRecord.timestamp, order: .reverse) private var legacy: [ScoutingRecord]
     @Query(sort: \PitObservation.created, order: .reverse) private var pitReports: [PitObservation]
     @Query private var assignments: [ScoutAssignment]

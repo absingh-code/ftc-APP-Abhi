@@ -296,6 +296,80 @@ final class FTCTeamHubTests: XCTestCase {
         XCTAssertEqual(rows.first?.statusValue, .approved)
     }
 
+    @MainActor
+    func testUpdatedTimestampsSurviveSwiftDataRoundTrip() throws {
+        let schema = WorkspaceStore.current
+        let config = ModelConfiguration(schema: schema, isStoredInMemoryOnly: true, cloudKitDatabase: .none)
+        let container = try ModelContainer(for: schema, configurations: [config])
+        let context = ModelContext(container)
+        let stamp = Date(timeIntervalSince1970: 1_750_000_000)
+
+        let freshIssue = RobotIssue(title: "Recent issue", detail: "", subsystem: .drivetrain,
+                                    severity: .normal, status: .open, owner: "", match: nil, resolution: "")
+        let freshPlan = MatchPlan(matchKey: "recent", autonomous: "", strategy: "", reminders: "")
+        XCTAssertLessThan(abs(freshIssue.updated.timeIntervalSinceNow), 5)
+        XCTAssertLessThan(abs(freshPlan.updated.timeIntervalSinceNow), 5)
+
+        let match = FTCMatch(eventSeason: 2026, eventCode: "TEST", id: 1, hasBeenPlayed: false,
+                             scheduledStartTime: nil, actualStartTime: nil, tournamentLevel: "Quals",
+                             series: nil, scores: nil, teams: [])
+        let observation = MatchObservation(target: ScoutTarget(match: match, team: 36611), author: "tester")
+        let issue = RobotIssue(title: "Round trip", detail: "", subsystem: .drivetrain,
+                               severity: .normal, status: .open, owner: "", match: nil, resolution: "")
+        let plan = MatchPlan(matchKey: "2026:TEST:1", autonomous: "", strategy: "", reminders: "")
+        let category = BudgetCategory(name: "Parts")
+        let entry = FinanceEntry(amountCents: 1_250, requestedBy: "tester")
+        let request = PurchaseRequest(title: "Bumpers", requestedBy: "tester")
+        let part = PartPlanLine(partName: "M3 locknut")
+        let meeting = TeamMeeting(title: "Weekly meeting")
+        let shortlist = AllianceShortlist(eventID: "2026:TEST", teams: [36611], previous: [], editor: "tester")
+        observation.updated = stamp
+        issue.updated = stamp
+        plan.updated = stamp
+        category.updated = stamp
+        entry.updated = stamp
+        request.updated = stamp
+        part.updated = stamp
+        meeting.updated = stamp
+        shortlist.updated = stamp
+        context.insert(observation)
+        context.insert(issue)
+        context.insert(plan)
+        context.insert(category)
+        context.insert(entry)
+        context.insert(request)
+        context.insert(part)
+        context.insert(meeting)
+        context.insert(shortlist)
+        try context.save()
+
+        let reader = ModelContext(container)
+        let observations = try reader.fetch(FetchDescriptor<MatchObservation>())
+        let issues = try reader.fetch(FetchDescriptor<RobotIssue>())
+        let plans = try reader.fetch(FetchDescriptor<MatchPlan>())
+        let categories = try reader.fetch(FetchDescriptor<BudgetCategory>())
+        let entries = try reader.fetch(FetchDescriptor<FinanceEntry>())
+        let requests = try reader.fetch(FetchDescriptor<PurchaseRequest>())
+        let parts = try reader.fetch(FetchDescriptor<PartPlanLine>())
+        let meetings = try reader.fetch(FetchDescriptor<TeamMeeting>())
+        let shortlists = try reader.fetch(FetchDescriptor<AllianceShortlist>())
+        XCTAssertEqual([observations.count, issues.count, plans.count, categories.count, entries.count,
+                        requests.count, parts.count, meetings.count, shortlists.count], Array(repeating: 1, count: 9))
+
+        func check(_ date: Date, line: UInt = #line) {
+            XCTAssertEqual(date.timeIntervalSince1970, stamp.timeIntervalSince1970, accuracy: 0.001, line: line)
+        }
+        check(try XCTUnwrap(observations.first).updated)
+        check(try XCTUnwrap(issues.first).updated)
+        check(try XCTUnwrap(plans.first).updated)
+        check(try XCTUnwrap(categories.first).updated)
+        check(try XCTUnwrap(entries.first).updated)
+        check(try XCTUnwrap(requests.first).updated)
+        check(try XCTUnwrap(parts.first).updated)
+        check(try XCTUnwrap(meetings.first).updated)
+        check(try XCTUnwrap(shortlists.first).updated)
+    }
+
     private func decodeMatch(_ json: String) throws -> FTCMatch {
         try JSONDecoder().decode(FTCMatch.self, from: Data(json.utf8))
     }

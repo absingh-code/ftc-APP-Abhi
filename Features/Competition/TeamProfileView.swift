@@ -28,7 +28,7 @@ struct TeamProfileView: View {
         let season = event.season
         let code = event.code
         _observations = Query(filter: #Predicate { $0.team == number && $0.season == season && $0.eventCode == code },
-                              sort: \.updated, order: .reverse)
+                              sort: \.updatedAt, order: .reverse)
         _pits = Query(filter: #Predicate { $0.team == number && $0.season == season && $0.eventCode == code },
                       sort: \.created, order: .reverse)
     }
