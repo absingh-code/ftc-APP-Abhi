@@ -134,7 +134,7 @@ struct RobotIssueEditor: View {
             if let issue {
                 Section("History") {
                     LabeledContent("Reported", value: issue.created.formatted(date: .abbreviated, time: .shortened))
-                    LabeledContent("Last updated", value: issue.updated.formatted(date: .abbreviated, time: .shortened))
+                    LabeledContent("Last updated", value: issue.updatedAt.formatted(date: .abbreviated, time: .shortened))
                 }
             }
             FormSaveError(message: error)
@@ -175,7 +175,7 @@ struct RobotIssueEditor: View {
             issue.status = status.rawValue
             issue.owner = owner.trimmed
             issue.resolution = resolution.trimmed
-            issue.updated = .now
+            issue.updatedAt = .now
         } else {
             let row = RobotIssue(title: title.trimmed, detail: detail.trimmed, subsystem: subsystem,
                                  severity: severity, status: status, owner: owner.trimmed,

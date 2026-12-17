@@ -11,14 +11,7 @@ final class NativeCollaborationTests: XCTestCase {
 
     @MainActor
     func testNativeClientsShareRecordsAndReplayDurableOutbox() async throws {
-        guard await waitForEmulator(URL(string: "http://\(emulatorHost):9099/")!,
-                                    label: "Auth", requiresEmulatorText: true) else {
-            throw XCTSkip("Firebase Authentication emulator unavailable at \(emulatorHost):9099")
-        }
-        guard await waitForEmulator(URL(string: "http://\(emulatorHost):8080/")!,
-                                    label: "Firestore", requiresEmulatorText: false) else {
-            throw XCTSkip("Cloud Firestore emulator unavailable at \(emulatorHost):8080")
-        }
+        try await requireEmulators()
 
         let sender = try await connect("native-sender")
         let scout = try await connect("native-scout")
@@ -65,6 +58,81 @@ final class NativeCollaborationTests: XCTestCase {
         try await scout.db.enableNetwork()
         try await until("First device received the second device's restored update") {
             try self.task(taskID, in: first)?.status == "done" && reopened.pending.isEmpty
+        }
+    }
+
+    @MainActor
+    func testCoordinatorRemovesReportedChatMessage() async throws {
+        try await requireEmulators()
+
+        let sender = try await connect("native-sender")
+        let reporter = try await connect("native-scout")
+        let lead = try await connect("native-lead")
+        let memberAccess = TeamAccess(id: "native-fixture", name: "Wild Circuits simulator", number: 36611, role: "member")
+        let leadAccess = TeamAccess(id: "native-fixture", name: "Wild Circuits simulator", number: 36611, role: "admin")
+        let senderSpace = try SharedWorkspace(db: sender.db, team: memberAccess, uid: sender.uid)
+        let reporterSpace = try SharedWorkspace(db: reporter.db, team: memberAccess, uid: reporter.uid)
+        let leadSpace = try SharedWorkspace(db: lead.db, team: leadAccess, uid: lead.uid)
+        defer { senderSpace.stop(); reporterSpace.stop(); leadSpace.stop() }
+        for client in [sender, reporter, lead] {
+            let membership = try await seededMembership(for: client, access: memberAccess)
+            XCTAssertEqual(membership.get("active") as? Bool, true,
+                           "Native fixture membership is missing or inactive: \(client.uid)")
+        }
+        senderSpace.openChat()
+        reporterSpace.openChat()
+        leadSpace.openChat()
+        try await until("All workspace and chat listeners were ready", timeout: 45, diagnostics: {
+            "sender=\(senderSpace.recordsReady)/\(senderSpace.messagesReady) reporter=\(reporterSpace.recordsReady)/\(reporterSpace.messagesReady) lead=\(leadSpace.recordsReady)/\(leadSpace.messagesReady)"
+        }) {
+            senderSpace.recordsReady && senderSpace.messagesReady
+                && reporterSpace.recordsReady && reporterSpace.messagesReady
+                && leadSpace.recordsReady && leadSpace.messagesReady
+        }
+
+        let text = "Moderation fixture " + UUID().uuidString
+        try senderSpace.enqueueMessage(text)
+        try await until("Reporter received the chat message") {
+            reporterSpace.messages.contains { $0.text == text && $0.sender == sender.uid && $0.delivery == .sent }
+        }
+        let message = try XCTUnwrap(reporterSpace.messages.first { $0.text == text })
+        try await reporterSpace.report(message, reason: .other)
+
+        var open: [WorkspaceMessageReport] = []
+        let reportDeadline = Date.now.addingTimeInterval(20)
+        repeat {
+            open = try await leadSpace.pendingMessageReports()
+            if open.contains(where: { $0.messageID == message.id }) { break }
+            try await Task.sleep(for: .milliseconds(250))
+        } while Date.now < reportDeadline
+        let report = try XCTUnwrap(open.first { $0.messageID == message.id }, "Lead did not receive the open report")
+        let reportedText = try await leadSpace.reportedMessage(report)
+        XCTAssertEqual(reportedText, text)
+
+        try await leadSpace.removeReportedMessage(report, note: "Removed in native moderation test")
+        try await until("Moderated message disappeared from the reporter chat", timeout: 20) {
+            !reporterSpace.messages.contains { $0.id == message.id }
+        }
+        var remaining: [WorkspaceMessageReport] = []
+        let reviewDeadline = Date.now.addingTimeInterval(20)
+        repeat {
+            remaining = try await leadSpace.pendingMessageReports()
+            if !remaining.contains(where: { $0.messageID == message.id }) { break }
+            try await Task.sleep(for: .milliseconds(250))
+        } while Date.now < reviewDeadline
+        XCTAssertFalse(remaining.contains { $0.messageID == message.id },
+                       "Open reports for the removed message were not marked reviewed")
+    }
+
+    @MainActor
+    private func requireEmulators() async throws {
+        guard await waitForEmulator(URL(string: "http://\(emulatorHost):9099/")!,
+                                    label: "Auth", requiresEmulatorText: true) else {
+            throw XCTSkip("Firebase Authentication emulator unavailable at \(emulatorHost):9099")
+        }
+        guard await waitForEmulator(URL(string: "http://\(emulatorHost):8080/")!,
+                                    label: "Firestore", requiresEmulatorText: false) else {
+            throw XCTSkip("Cloud Firestore emulator unavailable at \(emulatorHost):8080")
         }
     }
 

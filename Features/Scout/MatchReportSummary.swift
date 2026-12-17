@@ -53,7 +53,7 @@ struct ReviewMatchReport: View {
     private func submit() {
         guard report.submittedAt == nil, report.hasObservations else { return }
         report.submittedAt = .now
-        report.updated = .now
+        report.updatedAt = .now
         do {
             try saveWorkspace(context, in: shared)
             dismiss()

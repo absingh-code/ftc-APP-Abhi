@@ -63,6 +63,20 @@ extension SharedWorkspace {
         ])
     }
 
+    func removeReportedMessage(_ item: WorkspaceMessageReport, note: String) async throws {
+        guard online, team.canCoordinate else {
+            throw WorkspaceError.message("Connect with lead access to remove reported messages.")
+        }
+        let trimmed = String(note.trimmed.prefix(1000))
+        guard !trimmed.isEmpty else {
+            throw WorkspaceError.message("Add a review note before removing a message.")
+        }
+        try await tenant.collection("messages").document(item.messageID).delete()
+        for report in try await pendingMessageReports() where report.messageID == item.messageID {
+            try await completeReview(report, note: trimmed)
+        }
+    }
+
     func didAcknowledge(_ notice: WorkspaceMessage) async throws -> Bool {
         guard online else { throw WorkspaceError.message("Connect to check your acknowledgement.") }
         return try await acknowledgement(notice).getDocument(source: .server).exists

@@ -307,8 +307,8 @@ final class FTCTeamHubTests: XCTestCase {
         let freshIssue = RobotIssue(title: "Recent issue", detail: "", subsystem: .drivetrain,
                                     severity: .normal, status: .open, owner: "", match: nil, resolution: "")
         let freshPlan = MatchPlan(matchKey: "recent", autonomous: "", strategy: "", reminders: "")
-        XCTAssertLessThan(abs(freshIssue.updated.timeIntervalSinceNow), 5)
-        XCTAssertLessThan(abs(freshPlan.updated.timeIntervalSinceNow), 5)
+        XCTAssertLessThan(abs(freshIssue.updatedAt.timeIntervalSinceNow), 5)
+        XCTAssertLessThan(abs(freshPlan.updatedAt.timeIntervalSinceNow), 5)
 
         let match = FTCMatch(eventSeason: 2026, eventCode: "TEST", id: 1, hasBeenPlayed: false,
                              scheduledStartTime: nil, actualStartTime: nil, tournamentLevel: "Quals",
@@ -323,15 +323,15 @@ final class FTCTeamHubTests: XCTestCase {
         let part = PartPlanLine(partName: "M3 locknut")
         let meeting = TeamMeeting(title: "Weekly meeting")
         let shortlist = AllianceShortlist(eventID: "2026:TEST", teams: [36611], previous: [], editor: "tester")
-        observation.updated = stamp
-        issue.updated = stamp
-        plan.updated = stamp
-        category.updated = stamp
-        entry.updated = stamp
-        request.updated = stamp
-        part.updated = stamp
-        meeting.updated = stamp
-        shortlist.updated = stamp
+        observation.updatedAt = stamp
+        issue.updatedAt = stamp
+        plan.updatedAt = stamp
+        category.updatedAt = stamp
+        entry.updatedAt = stamp
+        request.updatedAt = stamp
+        part.updatedAt = stamp
+        meeting.updatedAt = stamp
+        shortlist.updatedAt = stamp
         context.insert(observation)
         context.insert(issue)
         context.insert(plan)
@@ -359,15 +359,15 @@ final class FTCTeamHubTests: XCTestCase {
         func check(_ date: Date, line: UInt = #line) {
             XCTAssertEqual(date.timeIntervalSince1970, stamp.timeIntervalSince1970, accuracy: 0.001, line: line)
         }
-        check(try XCTUnwrap(observations.first).updated)
-        check(try XCTUnwrap(issues.first).updated)
-        check(try XCTUnwrap(plans.first).updated)
-        check(try XCTUnwrap(categories.first).updated)
-        check(try XCTUnwrap(entries.first).updated)
-        check(try XCTUnwrap(requests.first).updated)
-        check(try XCTUnwrap(parts.first).updated)
-        check(try XCTUnwrap(meetings.first).updated)
-        check(try XCTUnwrap(shortlists.first).updated)
+        check(try XCTUnwrap(observations.first).updatedAt)
+        check(try XCTUnwrap(issues.first).updatedAt)
+        check(try XCTUnwrap(plans.first).updatedAt)
+        check(try XCTUnwrap(categories.first).updatedAt)
+        check(try XCTUnwrap(entries.first).updatedAt)
+        check(try XCTUnwrap(requests.first).updatedAt)
+        check(try XCTUnwrap(parts.first).updatedAt)
+        check(try XCTUnwrap(meetings.first).updatedAt)
+        check(try XCTUnwrap(shortlists.first).updatedAt)
     }
 
     private func decodeMatch(_ json: String) throws -> FTCMatch {

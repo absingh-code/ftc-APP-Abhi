@@ -373,6 +373,8 @@ service cloud.firestore {
         allow read: if member(team);
         allow create: if writer(team) && uuid(id) && message(request.resource.data)
           && request.resource.data.keys().hasOnly(['sender', 'text', 'createdAt', 'link']);
+        // Team leads can remove reported messages during moderation.
+        allow delete: if coordinator(team);
       }
       match /announcements/{id} {
         allow read: if member(team);

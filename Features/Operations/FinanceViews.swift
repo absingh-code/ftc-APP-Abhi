@@ -508,7 +508,7 @@ struct FinanceEntryEditor: View {
         } else {
             row.approvedBy = nil
         }
-        row.updated = .now
+        row.updatedAt = .now
         do {
             try saveWorkspace(context, in: shared)
             dismiss()
@@ -621,7 +621,7 @@ struct FinanceCategoryEditor: View {
         row.name = name.trimmed
         row.plannedCents = cents
         row.season = season
-        row.updated = .now
+        row.updatedAt = .now
         do {
             try saveWorkspace(context, in: shared)
             dismiss()
@@ -635,11 +635,11 @@ struct FinanceCategoryEditor: View {
         guard let category, canCoordinate else { return }
         for entry in entries where entry.categoryID == category.id {
             entry.categoryID = nil
-            entry.updated = .now
+            entry.updatedAt = .now
         }
         for request in purchases where request.categoryID == category.id {
             request.categoryID = nil
-            request.updated = .now
+            request.updatedAt = .now
         }
         context.delete(category)
         do {

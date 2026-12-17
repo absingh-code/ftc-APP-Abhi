@@ -43,6 +43,7 @@ private struct MessageReportReview: View {
     @State private var message: String?
     @State private var note = ""
     @State private var working = false
+    @State private var confirmingRemoval = false
     @State private var error: String?
 
     var body: some View {
@@ -51,15 +52,23 @@ private struct MessageReportReview: View {
                 Text(message ?? "Message unavailable")
             }
             Section {
-                TextField("Review action taken", text: $note, axis: .vertical).lineLimit(2...5)
+                TextField("Review note", text: $note, axis: .vertical).lineLimit(2...5)
                 Button("Mark Reviewed", action: review).disabled(note.trimmed.isEmpty || working)
+                Button("Remove Message", role: .destructive) { confirmingRemoval = true }
+                    .disabled(note.trimmed.isEmpty || working)
                 if working { ProgressView() }
                 FormSaveError(message: error)
             } footer: {
-                Text("The action is recorded for team leads with your identity and the review time.")
+                Text("Removing the message deletes it for everyone in the team workspace. Each review records your identity and the review time.")
             }
         }
         .navigationTitle("Review Message")
+        .confirmationDialog("Remove this message for everyone?", isPresented: $confirmingRemoval, titleVisibility: .visible) {
+            Button("Remove Message", role: .destructive, action: remove)
+            Button("Cancel", role: .cancel) {}
+        } message: {
+            Text("Team members will no longer see it. This cannot be undone.")
+        }
         .task {
             do { message = try await workspace.reportedMessage(report) }
             catch { self.error = "Couldn’t load the reported message." }
@@ -75,6 +84,18 @@ private struct MessageReportReview: View {
                 markReviewed()
                 dismiss()
             } catch { self.error = "Couldn’t save this review. Refresh the report and try again." }
+        }
+    }
+
+    private func remove() {
+        working = true
+        Task {
+            defer { working = false }
+            do {
+                try await workspace.removeReportedMessage(report, note: note)
+                markReviewed()
+                dismiss()
+            } catch { self.error = "Couldn’t remove this message. Refresh the report and try again." }
         }
     }
 }

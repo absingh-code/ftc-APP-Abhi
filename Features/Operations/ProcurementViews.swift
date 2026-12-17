@@ -323,7 +323,7 @@ struct PurchaseEditor: View {
         } else {
             row.approvedBy = nil
         }
-        row.updated = .now
+        row.updatedAt = .now
         do {
             try saveWorkspace(context, in: shared)
             dismiss()
@@ -370,7 +370,7 @@ struct PurchaseEditor: View {
         request.expenseID = entry.id
         request.approvedBy = request.approvedBy ?? user.id
         request.status = PurchaseStatus.received.rawValue
-        request.updated = .now
+        request.updatedAt = .now
         do {
             try saveWorkspace(context, in: shared)
             status = .received
@@ -644,7 +644,7 @@ struct PartPlanEditor: View {
         row.unitCents = unitValue
         row.supplier = supplier.trimmed
         row.notes = notes.trimmed
-        row.updated = .now
+        row.updatedAt = .now
         do {
             try saveWorkspace(context, in: shared)
             dismiss()

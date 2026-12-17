@@ -83,8 +83,5 @@ final class AllianceShortlist {
         self.editor = editor
     }
 
-    var updated: Date {
-        get { updatedAt }
-        set { updatedAt = newValue }
-    }
+    
 }

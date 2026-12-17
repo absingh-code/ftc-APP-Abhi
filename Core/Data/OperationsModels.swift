@@ -68,10 +68,6 @@ final class BudgetCategory {
         self.updatedAt = updated
     }
 
-    var updated: Date {
-        get { updatedAt }
-        set { updatedAt = newValue }
-    }
 }
 
 @Model
@@ -109,11 +105,6 @@ final class FinanceEntry {
         self.season = season
         self.created = created
         self.updatedAt = updated
-    }
-
-    var updated: Date {
-        get { updatedAt }
-        set { updatedAt = newValue }
     }
 
     var kindValue: FinanceKind { FinanceKind(rawValue: kind) ?? .expense }
@@ -159,11 +150,6 @@ final class PurchaseRequest {
         self.updatedAt = updated
     }
 
-    var updated: Date {
-        get { updatedAt }
-        set { updatedAt = newValue }
-    }
-
     var statusValue: PurchaseStatus { PurchaseStatus(rawValue: status) ?? .draft }
     var isOpen: Bool { statusValue.isOpen }
 }
@@ -198,11 +184,6 @@ final class PartPlanLine {
         self.updatedAt = updated
     }
 
-    var updated: Date {
-        get { updatedAt }
-        set { updatedAt = newValue }
-    }
-
     var shortage: Int { max(0, requiredCount - onHandCount) }
     var shortageCents: Int { shortage * unitCents }
 }
@@ -233,11 +214,6 @@ final class TeamMeeting {
         self.attendance = attendance
         self.created = created
         self.updatedAt = updated
-    }
-
-    var updated: Date {
-        get { updatedAt }
-        set { updatedAt = newValue }
     }
 
     var isUpcoming: Bool { date >= Calendar.current.startOfDay(for: .now) }

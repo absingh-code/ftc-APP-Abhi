@@ -104,7 +104,7 @@ struct AllianceShortlistView: View {
             Section {
                 if let shared, let record {
                     LabeledContent("Team shortlist", value: shared.delivery(.shortlist, key: event.id))
-                    LabeledContent("Updated", value: record.updated.formatted(date: .abbreviated, time: .shortened))
+                    LabeledContent("Updated", value: record.updatedAt.formatted(date: .abbreviated, time: .shortened))
                 }
                 FormSaveError(message: error)
             } footer: {
@@ -186,7 +186,7 @@ struct AllianceShortlistView: View {
         if let record {
             record.previous = baseline
             record.teams = draft
-            record.updated = .now
+            record.updatedAt = .now
             record.editor = shared.uid
         } else {
             context.insert(AllianceShortlist(eventID: event.id, teams: draft, previous: [], editor: shared.uid))

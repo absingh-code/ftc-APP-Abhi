@@ -236,6 +236,20 @@ def main() -> int:
                 "com.apple.developer.applesignin" in device_entitlements
                 and "com.apple.developer.applesignin" in simulator_entitlements)
 
+    stored_updated: list[str] = []
+    for name in ["App", "Core", "Features", "Shared", "Previews"]:
+        folder = root / name
+        if not folder.is_dir():
+            continue
+        for path in folder.rglob("*.swift"):
+            text = path.read_text(encoding="utf-8")
+            pattern = r"^\s*(?:@Attribute\([^)]*\)\s+)?(?:private\s+|fileprivate\s+|internal\s+|public\s+)?var\s+updated\s*:\s*Date\b"
+            for match in re.finditer(pattern, text, re.M):
+                line = text.count("\n", 0, match.start()) + 1
+                stored_updated.append(f"{path.relative_to(root).as_posix()}:{line}")
+    audit.check("no stored SwiftData field named updated", not stored_updated,
+                "; ".join(stored_updated[:5]))
+
     info_path = root / "Resources/Info.plist"
     if info_path.is_file():
         info = plistlib.loads(info_path.read_bytes())
@@ -329,6 +343,13 @@ def main() -> int:
                    "'apple.com'", "administrator(team)", "financeFields", "'financeEntry'", "'bomLine'", "'meeting'",
                    "financeRecords", "createsWorkspace", "validApprover", "financeKind"]:
         audit.check(f"rules include {marker}", marker in rules)
+
+    messages_block = re.search(r"match /messages/\{id\} \{(.*?)\n      \}", rules, re.S)
+    moderation_path = root / "Core/Data/WorkspaceModeration.swift"
+    moderation = moderation_path.read_text(encoding="utf-8") if moderation_path.is_file() else ""
+    audit.check("team leads can remove reported chat messages",
+                bool(messages_block) and "allow delete: if coordinator(team);" in messages_block.group(1)
+                and "func removeReportedMessage" in moderation)
 
     view_model = (root / "Core/Auth/AuthenticationViewModel.swift").read_text(encoding="utf-8") \
         if (root / "Core/Auth/AuthenticationViewModel.swift").is_file() else ""

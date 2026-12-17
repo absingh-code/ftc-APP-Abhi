@@ -163,7 +163,7 @@ private struct ShortlistPayload: Codable {
         eventID = row.eventID
         teams = row.teams
         previous = row.previous
-        updated = row.updated
+        updated = row.updatedAt
         editor = row.editor
     }
 
@@ -177,7 +177,7 @@ private struct ShortlistPayload: Codable {
         let row = previousRow ?? AllianceShortlist(eventID: eventID, teams: teams, previous: previous, updated: updated, editor: editor)
         row.teams = teams
         row.previous = previous
-        row.updated = updated
+        row.updatedAt = updated
         row.editor = editor
         if previousRow == nil { context.insert(row) }
     }
@@ -506,7 +506,7 @@ private struct MatchObservationPayload: Codable {
         author = row.author
         schemaVersion = row.schemaVersion
         created = row.created
-        updated = row.updated
+        updated = row.updatedAt
         submittedAt = row.submittedAt
         autoHiveTips = row.autoHiveTips
         teleopHiveTips = row.teleopHiveTips
@@ -537,7 +537,7 @@ private struct MatchObservationPayload: Codable {
         row.author = author
         row.schemaVersion = schemaVersion
         row.created = created
-        row.updated = updated
+        row.updatedAt = updated
         row.submittedAt = submittedAt
         row.autoHiveTips = autoHiveTips
         row.teleopHiveTips = teleopHiveTips
@@ -692,7 +692,7 @@ private struct RobotIssuePayload: Codable {
         status = row.status
         owner = row.owner
         created = row.created
-        updated = row.updated
+        updated = row.updatedAt
         matchKey = row.matchKey
         matchLabel = row.matchLabel
         practiceTrialID = row.practiceTrialID
@@ -711,7 +711,7 @@ private struct RobotIssuePayload: Codable {
         row.status = status
         row.owner = owner
         row.created = created
-        row.updated = updated
+        row.updatedAt = updated
         row.matchKey = matchKey
         row.matchLabel = matchLabel
         row.practiceTrialID = practiceTrialID
@@ -828,7 +828,7 @@ private struct MatchPlanPayload: Codable {
         autonomous = row.autonomous
         strategy = row.strategy
         reminders = row.reminders
-        updated = row.updated
+        updated = row.updatedAt
         field = row.field
         queueTime = row.queueTime
         logisticsEditor = row.logisticsEditor
@@ -843,7 +843,7 @@ private struct MatchPlanPayload: Codable {
         row.autonomous = autonomous
         row.strategy = strategy
         row.reminders = reminders
-        row.updated = updated
+        row.updatedAt = updated
         row.field = field
         row.queueTime = queueTime
         row.logisticsEditor = logisticsEditor
@@ -876,7 +876,7 @@ private struct BudgetCategoryPayload: Codable {
         plannedCents = row.plannedCents
         season = row.season
         created = row.created
-        updated = row.updated
+        updated = row.updatedAt
     }
 
     @MainActor func apply(in context: ModelContext, deleted: Bool) throws {
@@ -890,7 +890,7 @@ private struct BudgetCategoryPayload: Codable {
         row.name = name
         row.plannedCents = plannedCents
         row.season = season
-        row.updated = updated
+        row.updatedAt = updated
         if existing == nil { context.insert(row) }
     }
 }
@@ -925,7 +925,7 @@ private struct FinanceEntryPayload: Codable {
         approvedBy = row.approvedBy
         season = row.season
         created = row.created
-        updated = row.updated
+        updated = row.updatedAt
     }
 
     @MainActor func apply(in context: ModelContext, deleted: Bool) throws {
@@ -947,7 +947,7 @@ private struct FinanceEntryPayload: Codable {
         row.requestedBy = requestedBy
         row.approvedBy = approvedBy
         row.season = season
-        row.updated = updated
+        row.updatedAt = updated
         if existing == nil { context.insert(row) }
     }
 }
@@ -980,7 +980,7 @@ private struct PurchaseRequestPayload: Codable {
         season = row.season
         notes = row.notes
         created = row.created
-        updated = row.updated
+        updated = row.updatedAt
     }
 
     @MainActor func apply(in context: ModelContext, deleted: Bool) throws {
@@ -1001,7 +1001,7 @@ private struct PurchaseRequestPayload: Codable {
         row.expenseID = expenseID
         row.season = season
         row.notes = notes
-        row.updated = updated
+        row.updatedAt = updated
         if existing == nil { context.insert(row) }
     }
 }
@@ -1030,7 +1030,7 @@ private struct PartPlanLinePayload: Codable {
         supplier = row.supplier
         notes = row.notes
         created = row.created
-        updated = row.updated
+        updated = row.updatedAt
     }
 
     @MainActor func apply(in context: ModelContext, deleted: Bool) throws {
@@ -1049,7 +1049,7 @@ private struct PartPlanLinePayload: Codable {
         row.unitCents = unitCents
         row.supplier = supplier
         row.notes = notes
-        row.updated = updated
+        row.updatedAt = updated
         if existing == nil { context.insert(row) }
     }
 }
@@ -1076,7 +1076,7 @@ private struct TeamMeetingPayload: Codable {
         decisions = row.decisions
         attendance = row.attendance
         created = row.created
-        updated = row.updated
+        updated = row.updatedAt
     }
 
     @MainActor func apply(in context: ModelContext, deleted: Bool) throws {
@@ -1094,7 +1094,7 @@ private struct TeamMeetingPayload: Codable {
         row.notes = notes
         row.decisions = decisions
         row.attendance = attendance
-        row.updated = updated
+        row.updatedAt = updated
         if existing == nil { context.insert(row) }
     }
 }

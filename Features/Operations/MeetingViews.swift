@@ -285,7 +285,7 @@ struct MeetingEditor: View {
         row.notes = notes.trimmed
         row.decisions = decisions.trimmed
         row.attendance = attendance.sorted()
-        row.updated = .now
+        row.updatedAt = .now
         do {
             try saveWorkspace(context, in: shared)
             dismiss()

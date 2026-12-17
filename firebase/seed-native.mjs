@@ -12,7 +12,7 @@ try {
   await environment.withSecurityRulesDisabled(async (context) => {
     const db = context.firestore();
     await setDoc(doc(db, 'workspaces/native-fixture'), { name: 'Wild Circuits simulator', number: 36611 });
-    for (const name of ['native-sender', 'native-scout']) {
+    for (const [name, role] of [['native-sender', 'member'], ['native-scout', 'member'], ['native-lead', 'admin']]) {
       const app = initializeApp({ projectId, apiKey: 'demo-emulator-key' }, name);
       try {
         const auth = getAuth(app);
@@ -22,7 +22,7 @@ try {
         }));
         const { user } = await signInWithCredential(auth, credential);
         await setDoc(doc(db, 'workspaces/native-fixture/members', user.uid), {
-          name, role: 'member', active: true, joinedAt: serverTimestamp()
+          name, role, active: true, joinedAt: serverTimestamp()
         });
       } finally {
         await deleteApp(app);

@@ -292,7 +292,7 @@ struct MatchPlanEditor: View {
         plan.autonomous = auto.trimmed
         plan.strategy = strategy.trimmed
         plan.reminders = reminders.trimmed
-        plan.updated = .now
+        plan.updatedAt = .now
         if let shared, shared.team.canCoordinate {
             let value = field.trimmed.isEmpty ? nil : String(field.trimmed.prefix(120))
             let time = hasQueueTime ? queueTime : nil

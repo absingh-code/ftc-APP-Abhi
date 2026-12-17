@@ -323,6 +323,13 @@ test('event acknowledgements, moderation and season changes enforce scoped write
     reviewNote: 'Checked the synthetic fixture.' });
   assert.equal((await getDoc(doc(leader, path))).data().status, 'reviewed');
 
+  const moderated = id();
+  await setDoc(doc(leader, messagePath(moderated)), { text: 'Synthetic removal fixture', sender: 'mentor',
+    createdAt: serverTimestamp() });
+  await assertFails(deleteDoc(doc(viewer, messagePath(moderated))));
+  await deleteDoc(doc(leader, messagePath(moderated)));
+  assert.equal((await getDoc(doc(leader, messagePath(moderated)))).exists(), false);
+
   const pathSettings = `workspaces/${team}/settings/season`;
   const season = { active: 2027, previous: 2026, actor: 'mentor', updatedAt: serverTimestamp() };
   await assertFails(setDoc(doc(leader, pathSettings), season));

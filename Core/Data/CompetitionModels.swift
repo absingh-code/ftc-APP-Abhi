@@ -71,11 +71,6 @@ final class MatchObservation {
         updatedAt = now
     }
 
-    var updated: Date {
-        get { updatedAt }
-        set { updatedAt = newValue }
-    }
-
     var hasObservations: Bool {
         [autoLeave, autoPark, finalPark, stopped].contains { $0 != Seen.unknown.rawValue } ||
         [autoHiveTips, teleopHiveTips, gardenPieces, flowerPlacements].contains { $0 != nil } ||
@@ -266,11 +261,6 @@ final class RobotIssue {
         self.resolution = resolution
     }
 
-    var updated: Date {
-        get { updatedAt }
-        set { updatedAt = newValue }
-    }
-
     var isOpen: Bool { status != IssueStatus.resolved.rawValue }
 
     init(remoteId id: UUID, title: String, detail: String, subsystem: String, severity: String, status: String, owner: String, created: Date, updated: Date, matchKey: String?, matchLabel: String?, resolution: String) {
@@ -399,8 +389,4 @@ final class MatchPlan {
         updatedAt = .now
     }
 
-    var updated: Date {
-        get { updatedAt }
-        set { updatedAt = newValue }
-    }
 }

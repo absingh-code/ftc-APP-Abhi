@@ -181,7 +181,7 @@ private struct MatchReportEditor: View {
 
     private func saveDraft() {
         guard report.submittedAt == nil, context.hasChanges else { return }
-        report.updated = .now
+        report.updatedAt = .now
         do {
             try context.save()
             saveError = nil
