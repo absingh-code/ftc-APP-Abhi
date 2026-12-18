@@ -1,6 +1,6 @@
 # Signed iPhone build
 
-This is the build guide for the current working tree (Team Hub 2.0, build 11). The shared backend is live on `wild-circuits-team-hub`. CI run `49987001775` (commit `1db9702`) passes all four jobs and builds a verified unsigned 2.0 (11) archive with 19 unit + 1 native integration + 10 UI smoke tests passing. A signed build still needs a paid Apple Developer team and the Sign in with Apple capability. The delivered `1.5 (10)` IPAs predate Sign in with Apple and in-app account deletion and remain unsigned.
+This is the build guide for the current working tree (Team Hub 2.0, build 11). The shared backend is live on `wild-circuits-team-hub`. CI run `50231836590` (commit `d814a6d`) passes all four jobs and builds a verified unsigned 2.0 (11) archive with 19 unit + 2 native integration + 10 UI smoke tests passing. A signed build still needs a paid Apple Developer team and the Sign in with Apple capability. The delivered `1.5 (10)` IPAs predate Sign in with Apple and in-app account deletion and remain unsigned.
 
 ## Verified project configuration
 
@@ -11,12 +11,12 @@ This is the build guide for the current working tree (Team Hub 2.0, build 11). T
 | Simulator entitlements | `scripts/Simulator.entitlements` | Contains the same Apple entitlement for simulator builds; not used for a device archive. |
 | Signing style | `CODE_SIGN_STYLE: Automatic` in `project.yml` | Xcode can create/update the development or Ad Hoc profile after you select a team. |
 | Xcode project | Generated from `project.yml` | There is no checked-in `.xcodeproj`; run `xcodegen generate`. `SystemCapabilities` declares Sign in with Apple so the capability survives regeneration. |
-| Firebase configuration | `Resources/GoogleService-Info.plist` | **Not committed** (gitignored). CI injects the live project's plist from the `FTCTEAMHUB_FIREBASE_PLIST_BASE64` GitHub Actions secret. A local Xcode build needs the plist downloaded into `Resources/` (see step 1). |
+| Firebase configuration | `Resources/GoogleService-Info.plist` | **Tracked** public client config for the live `wild-circuits-team-hub` project. Local builds work with no Firebase setup. CI can override it with the `FTCTEAMHUB_FIREBASE_PLIST_BASE64` GitHub Actions secret. |
 | Apple capability | App ID + provisioning profile | **Must be enabled in the Apple Developer portal**; the source entitlement alone is not enough. |
 | Apple Developer Program | Paid membership | Required for Sign in with Apple and for an installable Ad Hoc/App Store export. A free Personal Team cannot sign this capability. |
 | Export options | `scripts/ExportOptions.release-testing.plist.example` | Template; copy it, replace the team ID, and keep it out of git. |
 
-The Firebase plist and Apple signing assets are account-specific credentials/configuration and are not committed. The shared project `wild-circuits-team-hub` was provisioned on 2026-12-17 and smoke-tested through public REST APIs: an unauthenticated read was denied; a new verified email/password account created a workspace, admin member and membership index, posted a chat message, read the workspace and chat query back; the test documents and account were then deleted. Interactive Google/Apple sign-in and signed-in device flows were not tested.
+The Firebase plist is a public client configuration and is committed; Apple signing certificates, profiles and keys are never committed. The shared project `wild-circuits-team-hub` was provisioned on 2026-12-17 and smoke-tested through public REST APIs: an unauthenticated read was denied; a new verified email/password account created a workspace, admin member and membership index, posted a chat message, read the workspace and chat query back; the test documents and account were then deleted. Interactive Google/Apple sign-in and signed-in device flows were not tested.
 
 ## What Windows can and cannot do
 
@@ -44,21 +44,20 @@ Xcode is macOS-only. A Windows PC can prepare files and verify a delivered IPA, 
 6. The **Firebase iOS app** registered for exactly `com.wildcircuits36611.teamhub`.
 7. A **Firebase project owner/admin** role to enable the Apple provider and deploy Firestore rules.
 
-## 1. Add the Firebase configuration
+## 1. Firebase configuration
 
-The shared 2.0 backend is the Firebase project `wild-circuits-team-hub` (project number `879622790480`): iOS app `Team Hub`, Email/Password and Google providers enabled, Firestore Native in `nam5`, rules and the `records.data` index override deployed. In the Firebase console:
+The shared 2.0 backend is the Firebase project `wild-circuits-team-hub` (project number `879622790480`): iOS app `Team Hub`, Email/Password and Google providers enabled, Firestore Native in `nam5`, rules and the `records.data` index override deployed.
 
-1. Open `wild-circuits-team-hub` (or your own Firebase project).
-2. **Project settings → Your apps**: select `Team Hub`, or add an iOS app if you use your own project.
-3. Enter bundle ID `com.wildcircuits36611.teamhub`.
-4. Download `GoogleService-Info.plist`.
-5. Place it at:
-   ```
-   Resources/GoogleService-Info.plist
-   ```
-6. Confirm the plist's `BUNDLE_ID` is exactly `com.wildcircuits36611.teamhub`. It also needs `API_KEY`, `PROJECT_ID`, `GOOGLE_APP_ID`, `CLIENT_ID`, and `REVERSED_CLIENT_ID`.
+**No setup is needed.** `Resources/GoogleService-Info.plist` and the matching Google callback scheme in `Resources/Info.plist` are tracked in this repository. They contain public Firebase client identifiers, not private keys. The live backend accepts new accounts, and any verified account can create its own team workspace in the app.
 
-The file is gitignored. CI injects the shared project's plist from the `FTCTEAMHUB_FIREBASE_PLIST_BASE64` GitHub Actions secret, which is already set for this repository. For a custom project, replace that secret with `base64 -w0 Resources/GoogleService-Info.plist` and deploy the rules and indexes from the repository root with `firebase deploy --only firestore:rules,firestore:indexes`. `scripts/configure-firebase.py` validates the plist and temporarily injects the Google callback scheme into `Resources/Info.plist` for the build. The signed/unsigned build scripts restore `Info.plist` after they finish. If you run `configure-firebase.py` manually before opening Xcode, restore it with `git checkout -- Resources/Info.plist` after archiving.
+CI may override the file with the `FTCTEAMHUB_FIREBASE_PLIST_BASE64` GitHub Actions secret, which is set for this repository. `scripts/configure-firebase.py` validates the plist and refreshes the callback scheme. The signed/unsigned build scripts restore both `Info.plist` and `GoogleService-Info.plist` after they finish.
+
+For a custom Firebase project:
+
+1. Open that project in the Firebase console and select or add the iOS app with bundle ID `com.wildcircuits36611.teamhub`.
+2. Download `GoogleService-Info.plist` and replace `Resources/GoogleService-Info.plist`.
+3. Run `python3 scripts/configure-firebase.py` so the matching Google callback scheme is written to `Info.plist`, then commit both files.
+4. Deploy the rules and indexes from the repository root with `firebase deploy --only firestore:rules,firestore:indexes`.
 
 ## 2. Configure the App ID and Apple capability
 

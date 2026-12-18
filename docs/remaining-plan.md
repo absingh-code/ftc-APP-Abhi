@@ -20,11 +20,11 @@ in `records`, where Firestore cannot filter a collection `list` by kind.
 
 ## 2. Finish 2.0 device, live-account and signing verification (highest delivery priority)
 
-CI run `49987001775` (commit `1db9702`) now compiles 2.0 on macOS and passes all four jobs: 19 unit tests, 1 native collaboration integration test, 10 UI smoke tests, 174 emulator tests, and two verified unsigned IPAs. The live `wild-circuits-team-hub` backend is smoke-tested through REST for email/password workspace creation and chat. Remaining:
+CI run `50231836590` (commit `d814a6d`) compiles 2.0 on macOS and passes all four jobs: 19 unit tests, 2 native integration tests (including coordinator removal of a reported chat message), 10 UI smoke tests, 174 emulator tests, and two verified unsigned IPAs. The live `wild-circuits-team-hub` backend has deployed rules and was smoke-tested through REST for email/password workspace creation and chat. Remaining:
 
 - Add UI tests for team creation, invite with workspace code, and coordinator-only finance visibility (the current UI smoke tests cover launch, sign-in/verification, home, work, scouting, chat, practice, robot issues, readiness and sprint screens).
 - Test interactive Google and email sign-in, verification-email delivery, password reset, create team, invite a scout/member/viewer, join with the workspace code, promote a member to admin, verify finance denial for non-coordinators, and test the 12-hour offline path separately for a member and a coordinator.
-- Capture iPad, compact iPhone, landscape and Operations/Create Team screenshots; fix the remaining iOS 26 floating tab-bar overlap in affected lists.
+- Capture iPad, compact iPhone, landscape and Operations/Create Team screenshots; verify the iOS 26 tab bar clearance on device.
 - Join the Apple Developer Program (for example through the Hack Club Cider grant), enable Sign in with Apple capability and Firebase Apple provider, and build a signed archive.
 - Test Sign in with Apple, provider reauthentication and in-app account deletion on a physical device with the signed build.
 
@@ -93,7 +93,7 @@ CI run `49987001775` (commit `1db9702`) now compiles 2.0 on macOS and passes all
 
 ## 10. UI consistency, accessibility and performance
 
-- Launch overlay is removed and Accessibility XXXL sign-in layout is fixed; fix the remaining tab-bar overlap in affected lists.
+- Launch overlay is removed, Accessibility XXXL sign-in layout is fixed, and iOS 26 tab bar clearance is added to Home, Hub and Robot Issue.
 - Run VoiceOver, Switch Control, Reduce Motion, Reduce Transparency and largest
   text passes on device.
 - Measure startup, search, save and scroll p50/p95 on a release device and page

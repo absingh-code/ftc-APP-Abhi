@@ -174,7 +174,7 @@ No inference request leaves the device. The only network calls in this path are 
 
 - `project.yml` is the source of truth; `xcodegen generate` creates the Xcode project.
 - Swift Package Manager pins Firebase 12.6.0, GoogleSignIn 9.0.0, MLX 0.31.6, MLXLM 2.31.3.
-- `Resources/GoogleService-Info.plist` is injected at build time and is not committed.
+- `Resources/GoogleService-Info.plist` contains public Firebase client identifiers for the live `wild-circuits-team-hub` project and is committed so local builds work without setup. CI can override it from a secret. Private keys and signing assets are never committed.
 - `scripts/configure-firebase.py` validates the plist and injects the reversed client ID into the built Info.plist.
 - The unsigned archive disables code signing; the signed script enables it with a team ID and export options.
 

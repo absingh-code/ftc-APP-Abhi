@@ -142,7 +142,7 @@ Accessibility: every row keeps a 44-point target, the compressed numerals remain
 
 ## 11. Known visual issues
 
-1. The iOS 26 floating tab bar still covers the last row in some lists at rest (visible on Home and Robot Issue in the 2.0 CI captures).
+1. The iOS 26 floating tab bar clearance is fixed on Home, Hub and Robot Issue with bottom safe-area insets; Robot Issue also has a keyboard Done button. The UI test checks the keyboard dismisses and History sits above the tab bar.
 2. Launch overlay: the artificial 1.85-second overlay and sleep were removed in the 2.0 build.
 3. Only iPhone 17 Pro captures exist; compact iPhone, iPad, and landscape layouts are unverified.
 4. 2.0 CI captures exist for Home, Hub, Work, readiness, sprint, chat, settings and sign-in states; Operations, Create Team, Join with code, account deletion, iPad and VoiceOver screens are not captured yet.

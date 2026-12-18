@@ -13,20 +13,20 @@
 | Java | 21 for the Firestore emulator |
 | pnpm | 11.25.0 for the Firebase test workspace |
 
-`project.yml` pins Firebase 12.6.0, GoogleSignIn 9.0.0, MLX 0.31.6, and MLXLM 2.31.3. The 2.0 source declares version 2.0, build 11. It also adds `Resources/PrivacyInfo.xcprivacy` and sets `ITSAppUsesNonExemptEncryption = false` in `Resources/Info.plist`. CI run `49987001775` (commit `1db9702`) builds the unsigned 2.0 (11) archive and two IPAs as GitHub Actions artifacts; the files in `release/` are still the 1.5 (10) archives.
+`project.yml` pins Firebase 12.6.0, GoogleSignIn 9.0.0, MLX 0.31.6, and MLXLM 2.31.3. The 2.0 source declares version 2.0, build 11. It also adds `Resources/PrivacyInfo.xcprivacy` and sets `ITSAppUsesNonExemptEncryption = false` in `Resources/Info.plist`. CI run `50231836590` (commit `d814a6d`) builds the unsigned 2.0 (11) archive and two IPAs as GitHub Actions artifacts; the files in `release/` are still the 1.5 (10) archives.
 
 Before any App Store submission, run the App Review guideline cross-check and Mac checklist in [`app-store/README.md`](app-store/README.md). The readiness verdict is **not ready to submit yet**: compile, simulator tests, live backend smoke tests, static audit and unsigned IPAs now pass, but a signed archive with the Apple capability/provider, live interactive Google/Apple/email and device tests, 2.0 submission screenshots, App Store Connect answers and a seeded demo account are still required. Privacy/support text is in [`app-store/privacy-policy.md`](app-store/privacy-policy.md), [`app-store/support.md`](app-store/support.md), [`app-store/app-store-listing.md`](app-store/app-store-listing.md) and [`app-store/review-notes.md`](app-store/review-notes.md).
 
 ## Configuration
 
-The app needs an iOS Firebase configuration for `com.wildcircuits36611.teamhub`.
+The app includes a working iOS Firebase configuration for `com.wildcircuits36611.teamhub` in `Resources/GoogleService-Info.plist`, with the matching Google callback in `Resources/Info.plist`.
 
-- Local: place `GoogleService-Info.plist` at `Resources/GoogleService-Info.plist` (gitignored), or set `FTCTEAMHUB_FIREBASE_PLIST_BASE64` to its base64 encoding.
-- CI: repository secret `FTCTEAMHUB_FIREBASE_PLIST_BASE64`.
+- Local: no setup needed; the tracked live client config is used.
+- CI: optional override through the repository secret `FTCTEAMHUB_FIREBASE_PLIST_BASE64`.
 - Optional phone auth: `FTCTEAMHUB_FIREBASE_PHONE_CALLBACK_SCHEME` set to the Firebase iOS app's Encoded App ID.
 - Sign in with Apple (compiled in 2.0 CI builds but not signed/live-tested): enable the capability on App ID `com.wildcircuits36611.teamhub`, regenerate the provisioning profile, and enable the Apple provider in Firebase Authentication with the Services ID and OAuth code flow (needed for token revocation). `scripts/Device.entitlements` and `scripts/Simulator.entitlements` carry `com.apple.developer.applesignin`. The unsigned IPA cannot embed the entitlement, so Apple sign-in cannot complete there; when Apple returns the capability failure, the app shows an unavailable-build error. Use a signed build with the capability. See [`account-lifecycle.md`](account-lifecycle.md).
 
-`scripts/configure-firebase.py` validates the plist's bundle ID and Google client fields, writes the build copy, and injects the reversed client ID URL scheme into the built `Info.plist`. It does not put the plist in source control.
+`scripts/configure-firebase.py` validates the plist's bundle ID and Google client fields and refreshes the reversed client ID URL scheme in the built `Info.plist`. The live client plist is tracked; build scripts restore both files after a build.
 
 Deploy the Firestore rules and index configuration before testing (already deployed on `wild-circuits-team-hub`):
 
@@ -146,13 +146,7 @@ python3 scripts/static-audit.py
 
 `verify-ipa.py` checks the ZIP, bundle, plist, Mach-O platform/CPU/min-OS, unsigned state, Firebase configuration, Google URL scheme, asset catalog, and published SHA-256. `static-audit.py` re-hashes every app-target file against a manifest, checks git HEAD, and rejects cloud-AI providers, private keys, signing files, and unapproved `.env` files. Its `--self-test` proves the forbidden-file scan rejects a temporary `.p8`/`.env` fixture.
 
-`release/app-source-manifest.txt` describes the source used for the delivered `1.5 (10)` IPAs. The working tree now also contains the source-only Sign in with Apple and account-deletion work, which has **not** been built. That tree is recorded separately in `release/app-source-manifest.auth-work.txt` and verified with:
-
-```bash
-python3 scripts/static-audit.py --manifest release/app-source-manifest.auth-work.txt
-```
-
-The default audit will report source drift until the new build exists; that is the intended drift detector working. After the new archive is built and tested, regenerate `release/app-source-manifest.txt`, remove the temporary manifest, and record the new commit. Never regenerate the release manifest to hide an unintended change: it is a drift detector, not proof that a binary came from the current tree.
+`release/app-source-manifest.txt` describes the source used for the delivered `1.5 (10)` IPAs. The 2.0 app target is recorded separately in `release/app-source-manifest.2.0.txt` (79 files) and checked by the default audit. CI run `50231836590` (commit `d814a6d`) builds two unsigned 2.0 (11) IPAs as workflow artifacts and passes the simulator tests; `release/` still contains only the 1.5 (10) archives. The default audit no longer reports 2.0 source drift; it only warns while packaging or documentation changes are uncommitted. Regenerate `release/app-source-manifest.2.0.txt` with `--write-manifest` after any app-target change and verify the new run before recording a new commit. Never regenerate the manifest to hide an unintended change: it is a drift detector, not proof that a binary came from the current tree.
 
 ## Reproduce the exact source
 

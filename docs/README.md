@@ -1,6 +1,6 @@
 # Wild Circuits Team Hub — Documentation
 
-Source tree: 2.0 (11) on `main`. CI run `49987001775` (commit `1db9702`) builds two verified unsigned 2.0 (11) IPAs and passes all four jobs. The files in `release/` remain the 1.5 (10) archives from `bc05ca7`. Portfolio narrative: [`../portfolio/README.md`](../portfolio/README.md).
+Source tree: 2.0 (11) on `main`. CI run `50231836590` (commit `d814a6d`) builds two verified unsigned 2.0 (11) IPAs and passes all four jobs (19 unit + 2 native integration + 10 UI smoke tests; coordinator removal of reported chat messages). The files in `release/` remain the 1.5 (10) archives from `bc05ca7`. Portfolio narrative: [`../portfolio/README.md`](../portfolio/README.md).
 
 Start with the release report, then use the requirement checklist to see exactly what is and is not implemented.
 
@@ -41,7 +41,7 @@ python3 scripts/static-audit.py
 All checks should exit 0.
 
 - `verify-ipa.py` proves the archives are real unsigned arm64 iOS device builds with the declared bundle/version/min-OS and embedded Firebase/Google configuration.
-- `static-audit.py` re-hashes the 78-file 2.0 app-target manifest (`release/app-source-manifest.2.0.txt`) and checks the release settings, privacy manifest, export key, icon, rules markers, docs and secret scan. `--self-test` proves the forbidden-file scan actually catches a `.p8`/`.env` fixture.
+- `static-audit.py` re-hashes the 79-file 2.0 app-target manifest (`release/app-source-manifest.2.0.txt`) and checks the release settings, privacy manifest, export key, icon, rules markers, docs and secret scan. `--self-test` proves the forbidden-file scan actually catches a `.p8`/`.env` fixture.
 
 ## Release artifacts
 
@@ -50,8 +50,8 @@ All checks should exit 0.
 | `release/FTCTeamHub-1.5-10-xcode27-unsigned.ipa` | `c85ad3edc903404036c5d729f0e0ba09ab9aba915e6382345fa98aa39f7ee6f5` |
 | `release/FTCTeamHub-1.5-10-xcode26-unsigned.ipa` | `98d351fc892459e55734e1f2c2b7ee2288bb3910b6eb22cc3805d29cd31e2aa0` |
 
-Both are unsigned. Installing requires a signing identity and a provisioning profile; see [release.md](release.md). CI run `49987001775` (commit `1db9702`) also built two unsigned 2.0 (11) IPAs as GitHub Actions artifacts (not committed to `release/`); both were verified with the embedded `wild-circuits-team-hub` plist, Google URL scheme, privacy manifest and export-compliance key.
+Both are unsigned. Installing requires a signing identity and a provisioning profile; see [release.md](release.md). CI run `50231836590` (commit `d814a6d`) also built two unsigned 2.0 (11) IPAs as GitHub Actions artifacts (not committed to `release/`); both were verified with the embedded `wild-circuits-team-hub` plist, Google URL scheme, privacy manifest and export-compliance key.
 
 ## Status in one paragraph
 
-The delivered 1.5 app compiles, archives, and passes 14 app unit + 1 native integration test, 10 UI, and 9 Firebase rules/collaboration tests. Both 1.5 IPAs are verified as genuine unsigned arm64 iOS builds. Team Hub 2.0 (11) now compiles and passes CI on macOS: run `49987001775` (commit `1db9702`) passes all four jobs with 19 unit tests, 1 native collaboration integration test, 10 UI smoke tests and 174/174 Firebase emulator tests, and builds two verified unsigned 2.0 IPAs. The live shared backend `wild-circuits-team-hub` is provisioned and smoke-tested through REST (verified email/password workspace creation and chat; test data deleted). **Still missing:** paid Apple Developer membership (for example the Hack Club Cider grant), Sign in with Apple capability and Firebase Apple provider, a signed archive, live interactive Google/Apple/email and account-deletion tests, physical-device tests, iPad/compact captures, submission screenshots and the App Store Connect record. The app was not installed on a physical device and was not signed. Full robot revisions, outreach, a document library, a rulebook library and shared film upload remain open. Details are in [app-store/README.md](app-store/README.md), [known-limitations.md](known-limitations.md), [operations.md](operations.md) and [account-lifecycle.md](account-lifecycle.md).
+The delivered 1.5 app compiles, archives, and passes 14 app unit + 1 native integration test, 10 UI, and 9 Firebase rules/collaboration tests. Both 1.5 IPAs are verified as genuine unsigned arm64 iOS builds. Team Hub 2.0 (11) now compiles and passes CI on macOS: run `50231836590` (commit `d814a6d`) passes all four jobs with 19 unit tests, 2 native integration tests, 10 UI smoke tests and 174/174 Firebase emulator tests, and builds two verified unsigned 2.0 IPAs. The live shared backend `wild-circuits-team-hub` is provisioned, its rules are deployed, and it was smoke-tested through REST (verified email/password workspace creation and chat; test data deleted). **Still missing:** paid Apple Developer membership (for example the Hack Club Cider grant), Sign in with Apple capability and Firebase Apple provider, a signed archive, live interactive Google/Apple/email and account-deletion tests, physical-device tests, iPad/compact captures, submission screenshots and the App Store Connect record. The app was not installed on a physical device and was not signed. Full robot revisions, outreach, a document library, a rulebook library and shared film upload remain open. Details are in [app-store/README.md](app-store/README.md), [known-limitations.md](known-limitations.md), [operations.md](operations.md) and [account-lifecycle.md](account-lifecycle.md).

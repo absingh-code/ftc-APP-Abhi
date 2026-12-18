@@ -37,6 +37,7 @@ workspaces/{teamId}/financeRecords/{kind:key}
 
 workspaces/{teamId}/messages/{uuid}
   sender, text, createdAt, link?
+  (team-lead/coordinator delete allowed for moderation)
 
 workspaces/{teamId}/announcements/{uuid}
   sender, text, createdAt, link?, eventID?, requiresAcknowledgement?
@@ -48,7 +49,7 @@ workspaces/{teamId}/votes/{ideaID:uid}
 
 workspaces/{teamId}/messageReports/{messageID:uid}
   messageID, reporter, reason, status, createdAt
-  reviewedBy, reviewedAt, reviewNote   (after review)
+  reviewedBy, reviewedAt, reviewNote   (after review or message removal)
 
 workspaces/{teamId}/settings/season
   active, previous, actor, updatedAt

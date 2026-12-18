@@ -6,8 +6,8 @@ The repository contains **17 real simulator captures** from the Team Hub 2.0 (11
 
 | Property | Value |
 |---|---|
-| Source | `FTCTeamHub-simulator-results` CI artifact, run `49987001775` |
-| Commit | `1db9702` ("fix: preserve SwiftData updated timestamps across all team records") |
+| Source | `FTCTeamHub-simulator-results` CI artifact, run `50231836590` |
+| Commit | `d814a6d` ("test: check Robot Issue History frame above tab bar") |
 | Version | 2.0 (11), unsigned CI build |
 | Device | iPhone 17 Pro simulator |
 | OS | iOS 26.2 |
@@ -56,10 +56,10 @@ The original capture index is in [`../docs/screenshots/README.md`](../docs/scree
 - Home, Match Day Brief, watchlist, scouting, team profile, chat, practice results, robot issue, readiness, engineering sprint, settings and tasks screens are shown.
 - **Accessibility XXXL sign-in is fixed:** the decorative chip row is hidden and Email Sign-In, Sign in with Apple and Sign in with Google are all visible without hyphenation.
 - **SwiftData timestamps are fixed:** Robot Issue History shows the real updated timestamp on Dec 17, 2026 instead of Jan 1, 2001.
+- **iOS 26 tab bar clearance is fixed:** Home, Hub and Robot Issue add bottom content space, and the Robot Issue capture shows History above the floating tab bar with the keyboard dismissed.
 
 ## What they do not prove (and what must be fixed before release)
 
-- **The iOS 26 floating tab bar still covers the last row at rest** on Home (the readiness tile row) and on Robot Issue (the History card).
 - **One device size only.** iPad, compact iPhone, landscape, VoiceOver, Reduce Motion and physical-device captures are missing.
 - The Home fixture shows **“Time pending”** because it has no scheduled match time; time/zone rendering is only code-verified.
 - These are internal captures of the **unsigned** 2.0 CI build. They do not prove working Sign in with Apple (needs the paid capability), live-account flows, Operations or Create Team. App Store screenshot sets must be captured from the signed build at accepted iPhone and iPad sizes.
@@ -72,7 +72,7 @@ The original capture index is in [`../docs/screenshots/README.md`](../docs/scree
 | Sep 27, 2026 | HIG revamp branch | None | Source snapshot only. |
 | Oct 10, 2026 | `app` | None | Source snapshot only. |
 | Oct 9–Dec 4, 2026 | `FTCTeamHub` | 1.5 CI captures superseded by the 2.0 run | CI run `47477616515` built the verified unsigned 1.5 (10) IPAs; `release/` keeps those archives and logs. |
-| Dec 15–17, 2026 | Team Hub 2.0 | 17 CI captures (run `49987001775`, commit `1db9702`) | Shown above. No iPad, device or App Store sets yet. |
+| Dec 15–17, 2026 | Team Hub 2.0 | 17 CI captures (run `50231836590`, commit `d814a6d`) | Shown above. No iPad, device or App Store sets yet. |
 
 ## Regenerate from source on macOS
 

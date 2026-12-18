@@ -1,6 +1,6 @@
 # App Store Readiness Audit — Team Hub 2.0
 
-**Audit date:** 2026-12-17
+**Audit date:** 2026-12-18
 **Source version:** 2.0 (11), bundle ID `com.wildcircuits36611.teamhub`
 **Audited by:** source, rules, docs and asset review on Windows, plus GitHub Actions macOS build/test results and live backend REST smoke tests. No paid Apple Developer account or App Store Connect access was available.
 
@@ -8,7 +8,7 @@
 
 **Not ready to submit yet.** Since the 2026-12-16 audit, the 2.0 app now compiles and passes tests on macOS CI, the shared Firebase backend `wild-circuits-team-hub` is live and smoke-tested, and both unsigned 2.0 (11) IPAs are built and verified. Submission still needs a paid Apple Developer membership (for example through the Hack Club Cider grant), Sign in with Apple capability and Firebase Apple provider, a signed archive, live device/account tests, App Store screenshots for submission, and the App Store Connect record. Do not submit the 1.5 IPAs as 2.0: they do not contain the 2.0 features, account lifecycle work, embedded live config or App Store metadata.
 
-CI run `49987001775` on commit `1db9702` passes all four jobs (`firebase`, `ipa`, `film-ipa`, `simulator`). The simulator job runs **19 unit tests, 1 native integration test and 10 UI smoke tests**, the Firestore/Auth emulator passes **174/174 tests**, and the static audit and Swift structural checks pass. These results prove the app builds and the tested flows work in the simulator; they do not replace a signed build, interactive live Google/Apple sign-in, or physical-device testing.
+CI run `50231836590` on commit `d814a6d` passes all four jobs (`firebase`, `ipa`, `film-ipa`, `simulator`). The simulator job runs **19 unit tests, 2 native integration tests and 10 UI smoke tests**, the Firestore/Auth emulator passes **174/174 tests**, and the static audit and Swift structural checks pass. These results prove the app builds and the tested flows work in the simulator; they do not replace a signed build, interactive live Google/Apple sign-in, or physical-device testing.
 
 ## Source fixes completed in this pass
 
@@ -20,13 +20,16 @@ CI run `49987001775` on commit `1db9702` passes all four jobs (`firebase`, `ipa`
 | No in-app privacy/support entry point | Settings now links to Privacy Policy, Support, and the new issue tracker | Source review; needs Xcode build/UI check on Mac |
 | App icon compliance not checked | Confirmed the 1024×1024 icon is opaque RGB PNG with no alpha channel; audit now checks it | PNG header check and `static-audit.py` |
 | Audit assumed `HEAD` stays on the 1.5 release commit | Audit now requires the 1.5 artifact commit in `release/commit.txt`, and accepts a newer `HEAD` only when the 1.5 release commit is an ancestor | Audit self-test and run on the new history |
+| Removed or moderated chat messages stayed in the reporter chat | `SharedWorkspace.openChat()` checks the server before retaining a message that leaves the live page, and `closeChat()` resets pagination state | Native moderation test passes in CI; 174/174 emulator rules tests pass |
+| Fresh Mac builds showed “Sign-in unavailable” and needed a hand-downloaded Firebase file | Tracked the live public Firebase client config at `Resources/GoogleService-Info.plist` and the matching Google callback in `Resources/Info.plist` | Static audit checks bundle ID, project ID and callback; fresh build needs no Firebase setup |
+| iOS 26 floating tab bar could cover bottom content | Added bottom safe-area clearance to Home, Hub and Robot Issue, plus a keyboard Done button on Robot Issue | UI test verifies the keyboard dismisses and History is visible above the tab bar in CI screenshot `robot-issue-dark.png` |
 
 ## App Review Guidelines cross-check
 
 | Guideline area | Status | Evidence and remaining action |
 |---|---|---|
-| **1.2 User-generated content** | Source + simulator build; review risk | Private team workspaces, role-gated membership, message reporting (`Report Message`), Block/Unblock controls, team-lead report review, revocation, and admin promotion exist. The app is invitation-only and has no public feed. Add the Support link (present) and explain team moderation in App Review Notes. Verify report/block/review flows on a signed device build. |
-| **2.1 App completeness / crashes** | Build and simulator tests pass; **device review open** | CI run `49987001775` (commit `1db9702`) passes all four jobs; simulator tests cover 19 unit, 1 native integration and 10 UI smoke tests. Live REST smoke test covered email/password workspace creation and chat. Still run the full live-account and device matrix on a signed build before submission. |
+| **1.2 User-generated content** | Source + simulator build; **device review open** | Private team workspaces, role-gated membership, message reporting (`Report Message`), Block/Unblock controls, team-lead report review with `Remove Message` (deletes the message for the workspace, requires a review note, closes open reports for it, coordinator-only in Firestore rules), revocation, and admin promotion exist. The app is invitation-only and has no public feed. Add the Support link (present) and explain team moderation in App Review Notes. Verify report/block/removal flows on a signed device build. |
+| **2.1 App completeness / crashes** | Build and simulator tests pass; **device review open** | CI run `50231836590` (commit `d814a6d`) passes all four jobs; simulator tests cover 19 unit, 2 native integration and 10 UI smoke tests. Live REST smoke test covered email/password workspace creation and chat. Still run the full live-account and device matrix on a signed build before submission. |
 | **2.3 Accurate metadata** | Draft ready; **not submitted** | Draft name, subtitle, description, keywords, category, and disclaimers are in `app-store-listing.md`. Do not claim FIRST affiliation. The 17 CI captures in `docs/screenshots/` are internal 2.0 simulator screenshots on iPhone 17 Pro only; capture accepted iPhone and iPad sets for App Store Connect. |
 | **2.5.1 Public APIs / software requirements** | Pass at source level | Standard SwiftUI, SwiftData, Firebase, GoogleSignIn, Sign in with Apple, AVFoundation, Vision/MLX packages only. No private APIs found. |
 | **3.1.1 In-app purchase** | Not applicable | App is free; no digital goods are sold and no external purchase links exist. Team budget/ledger entries are bookkeeping records, not payments or donations. |
@@ -45,9 +48,9 @@ CI run `49987001775` on commit `1db9702` passes all four jobs (`firebase`, `ipa`
 ## Completed since the first audit (2026-12-17)
 
 - **Live shared backend:** Firebase project `wild-circuits-team-hub` with iOS app registered for `com.wildcircuits36611.teamhub`, Email/Password and Google providers enabled, authorized domains set, Firestore Native `(default)` in `nam5`, deployed rules and `records.data` index override. The live Firestore API rejected the former `messages` composite index as unnecessary, so `firestore.indexes.json` has no composite indexes. A REST smoke test verified workspace creation, admin member + membership index, chat posting and the ordered chat query; test data and account were deleted.
-- **CI build and tests:** Run `49987001775` (commit `1db9702`) passes `firebase`, `ipa`, `film-ipa` and `simulator`: 19 unit + 1 collaboration integration + 10 UI smoke tests. Both unsigned 2.0 (11) IPAs were verified with embedded live plist, URL scheme, privacy manifest and export-compliance key.
-- **Quality fixes:** Renamed the SwiftData stored field `updated` to `updatedAt` with a migration hint on all nine models (it reset timestamps to Jan 1, 2001), fixed the Accessibility XXXL sign-in layout with a UI test, stabilized UI scrolling, matched chat index config to the automatic-index query, removed the launch overlay, and changed Mute/Unmute to Block/Unblock for UGC clarity.
-- **Screenshots:** The 17 captures in `docs/screenshots/` are now from the 2.0 CI run `49987001775`.
+- **CI build and tests:** Run `50231836590` (commit `d814a6d`) passes `firebase`, `ipa`, `film-ipa` and `simulator`: 19 unit + 2 native integration + 10 UI smoke tests. Both unsigned 2.0 (11) IPAs were verified with embedded live plist, URL scheme, privacy manifest and export-compliance key.
+- **Quality and moderation fixes:** Renamed the SwiftData stored field `updated` to `updatedAt` with a migration hint on all nine models (it reset timestamps to Jan 1, 2001), removed the computed `updated` aliases and moved every call site to `updatedAt`, and added a static-audit guard against stored fields named `updated`. Added coordinator removal of reported chat messages with a required review note, open-report closure, a coordinator-only delete rule, emulator rule coverage and a native integration test; the live `wild-circuits-team-hub` rules were redeployed on 2026-12-17. Fixed the Accessibility XXXL sign-in layout with a UI test, stabilized UI scrolling, matched chat index config to the automatic-index query, removed the launch overlay, and changed Mute/Unmute to Block/Unblock for UGC clarity.
+- **Screenshots:** The 17 captures in `docs/screenshots/` are from the 2.0 CI run `50231836590`.
 
 ## Blocking work before submitting
 
@@ -55,7 +58,7 @@ The repository is live at `https://github.com/absingh-code/ftc-engineering-portf
 
 1. **Apple Developer membership and signing:** apply to the Apple Developer Program (for example through the Hack Club Cider grant, or paid). See [`apple-developer-cider.md`](apple-developer-cider.md) for the Cider checklist, draft submission, and Apple enrollment/signing handoff. Enable Sign in with Apple on App ID `com.wildcircuits36611.teamhub`, regenerate the provisioning profile, configure the Firebase Apple provider (Services ID + OAuth code flow for revocation) and create a signed archive. Confirm `codesign -d --entitlements :-` includes `com.apple.developer.applesignin` and the embedded plist is `wild-circuits-team-hub`.
 2. **Run the device and live-account matrix:** interactive Google and email sign-in, verification-email delivery, password reset, Sign in with Apple, create team, invite + workspace code, 17-member team, multi-team isolation, non-coordinator finance denial, offline member reopen, coordinator online role gate, account deletion/reauthentication, QR scanner, film import/playback, optional MLX model download, VoiceOver and large text. The live REST smoke test covered only email/password workspace creation and chat.
-3. **Capture App Store screenshots** at accepted iPhone and iPad sizes from the signed build. The 17 CI captures in `docs/screenshots/` are internal simulator evidence (iPhone 17 Pro, iOS 26.2, 1206×2622); the Robot Issue capture still shows the floating tab bar overlapping the last row at rest.
+3. **Capture App Store screenshots** at accepted iPhone and iPad sizes from the signed build. The 17 CI captures in `docs/screenshots/` are internal simulator evidence (iPhone 17 Pro, iOS 26.2, 1206×2622); the tab bar clearance is fixed in source and verified by the Robot Issue UI test, but still needs a physical-device check.
 4. **Create the App Store Connect record:** bundle ID, SKU, primary language, privacy policy URL, support URL, category, age rating, pricing (free), availability, App Privacy answers matching the manifest, export compliance, review contact and seeded demo accounts. Fill the remaining `[FILL IN]` placeholders in `review-notes.md` outside the repository.
 5. **Upload and test with TestFlight** before submitting for review. Run Xcode **Generate Privacy Report**, confirm all bundled SDK manifests, and verify App Store processing and a clean-device TestFlight install.
 6. **Production hardening:** enable Firebase App Check for production. Migrate any legacy finance records out of `records` only if importing old 1.5 data.
@@ -78,9 +81,10 @@ Also declare that the app does **not** collect data used to track you and has no
 
 ## Existing evidence
 
-- Live backend `wild-circuits-team-hub`: REST smoke test passed 2026-12-17 (unauthenticated read 403; verified email/password account created workspace, admin member, membership index; chat post + ordered query; cleanup).
-- CI run `49987001775`: all four jobs pass; 19 unit + 1 native integration + 10 UI smoke tests pass; both unsigned 2.0 (11) IPAs verified.
-- Firestore/Auth emulator suite: 174/174 tests pass (14 collaboration + 160 edge cases).
-- Static source audit: source manifest (78 files), privacy manifest, Info.plist, icon, rules markers, documentation and secret checks pass.
+- Live backend `wild-circuits-team-hub`: REST smoke test passed 2026-12-17 (unauthenticated read 403; verified email/password account created workspace, admin member, membership index; chat post + ordered query; cleanup). Rules redeployed 2026-12-17 with coordinator-only deletion of reported chat messages.
+- CI run `50231836590`: all four jobs pass; 19 unit + 2 native integration + 10 UI smoke tests pass; both unsigned 2.0 (11) IPAs verified.
+- Firestore/Auth emulator suite: 174/174 tests pass (14 collaboration + 160 edge cases), including viewer denial and coordinator deletion for reported chat messages.
+- Native collaboration test: covers report creation, coordinator removal of the reported message, disappearance from the reporter's chat listener, and closure of the open report.
+- Static source audit: source manifest (79 files), privacy manifest, Info.plist, icon, rules markers, documentation and secret checks pass.
 - Swift structural sanity: 66 Swift files checked.
 - Known limits and field test checklist: `docs/known-limitations.md`, `docs/release.md`, `docs/signed-build.md`.

@@ -1,7 +1,7 @@
 # Master Specification — Requirement Traceability
 
 Source: `FTC-Team-Hub-2.0-ULTIMATE-MASTER-PROMPT.txt` (185,153 bytes, sections 1–57).
-Source tree: Wild Circuits Team Hub 2.0 (11). CI run `49987001775` (commit `1db9702`) passes all four jobs and builds two verified unsigned 2.0 (11) IPAs with 19 unit + 1 native integration + 10 UI tests. The files in `release/` are the 1.5 (10) archives from `bc05ca7`. The live backend `wild-circuits-team-hub` is provisioned and REST smoke-tested.
+Source tree: Wild Circuits Team Hub 2.0 (11). CI run `50231836590` (commit `d814a6d`) passes all four jobs and builds two verified unsigned 2.0 (11) IPAs with 19 unit + 2 native integration + 10 UI tests. The files in `release/` are the 1.5 (10) archives from `bc05ca7`. The live backend `wild-circuits-team-hub` is provisioned and REST smoke-tested.
 
 **Status key**
 
@@ -136,7 +136,7 @@ Nothing below is marked Verified on the strength of a view existing. Where a cla
 
 - 20-point content insets, grouped surfaces, consistent type ramp, tabular match numbers, one accent, conservative color.
 - Captures cover iPhone 17 Pro only; compact width, iPad layout, and landscape were not captured.
-- Tab-bar overlap over a full row and the row beneath is documented.
+- Tab-bar clearance is fixed on Home, Hub and Robot Issue; the Robot Issue UI test verifies the History row above the tab bar.
 
 ### 16. Practice Lab
 
@@ -187,7 +187,7 @@ Nothing below is marked Verified on the strength of a view existing. Where a cla
 
 **Status: Partial**
 
-- Chat, announcements with acknowledgement, message reports, role-gated moderation, scrimmage setup, share text.
+- Chat, announcements with acknowledgement, message reports, role-gated moderation with reported-message removal, scrimmage setup, share text.
 - Missing: push/APNs registration, notification categories, quiet hours, richer rooms.
 
 ### 23. Handoff and portability
@@ -266,7 +266,7 @@ Nothing below is marked Verified on the strength of a view existing. Where a cla
 **Status: Partial**
 
 - Launch screen, branded overlay, Google/email/phone paths, verification, invites, roles, sign-out, legacy export.
-- Source-only after 1.5: Sign in with Apple, provider-aware reauthentication, deletion, sole-administrator handoff, role-normalized departure, active-invite cancellation for an unaided administrator, own-invite cleanup, and a local-cleanup retry journal. Not built or live-tested.
+- Built and compiled in the 2.0 CI build (unsigned): Sign in with Apple, provider-aware reauthentication, deletion, sole-administrator handoff, role-normalized departure, active-invite cancellation for an unaided administrator, own-invite cleanup, and a local-cleanup retry journal. Emulator-tested; not signed or live-tested.
 
 ### 33. Season and competition data engine
 
@@ -328,7 +328,7 @@ Nothing below is marked Verified on the strength of a view existing. Where a cla
 
 ### 41. Finance
 
-**Status: Implemented in 2.0 source; not built or live-tested**
+**Status: Implemented in 2.0 CI build; device/live UI untested**
 
 - Budget categories, expense/income ledger, integer cents, approved commitments, partial payment, coordinator approval, CSV export, Home/Hub summaries.
 - Tests: partial-payment summary, income, parsing and SharedRecord round trip in `FTCTeamHubTests`; finance ownership/approval, outsider reads/writes, approverless and paid-zero rejection, and tenant read isolation in the Firestore emulator suite.
@@ -336,7 +336,7 @@ Nothing below is marked Verified on the strength of a view existing. Where a cla
 
 ### 42. Tasks, meetings, and attendance
 
-**Status: Implemented in 2.0 source; meetings not built**
+**Status: Implemented in 2.0 CI build; device/live UI untested**
 
 - Tasks with assignment, priority, deadline, shared status.
 - Added: meeting agenda, minutes, decisions, voluntary attendance, next-meeting panel, follow-up task, coordinator-only editing.
@@ -416,7 +416,7 @@ Nothing below is marked Verified on the strength of a view existing. Where a cla
 
 - 1.5 evidence: compile, 14 app unit + 1 native integration, 10 UI smoke, 9 rules/collaboration, provider schema, binary checks, index JSON validation.
 - 2.0 source evidence: `swift-sanity.py` structural checks; 174/174 Firebase emulator tests (14 collaboration + 160 edge cases: coordinator-only finance reads/writes, any-team creation and code-based invites, Google Auth emulator sessions, 17-member and multi-team isolation, finance validation bounds, part plan/meeting roles, restore routing); finance arithmetic and parsing unit tests in source; static audit and manifest.
-- 2.0 CI evidence (run `49987001775`, commit `1db9702`): all four jobs pass; 19 unit + 1 native integration + 10 UI smoke tests; two unsigned 2.0 (11) IPAs verified; live backend REST smoke test passed (cleaned up); 17 2.0 simulator captures; 174/174 emulator tests.
+- 2.0 CI evidence (run `50231836590`, commit `d814a6d`): all four jobs pass; 19 unit + 2 native integration + 10 UI smoke tests; two unsigned 2.0 (11) IPAs verified; live backend REST smoke test passed (cleaned up); 17 2.0 simulator captures; 174/174 emulator tests.
 - Still not run for 2.0: signed archive, physical-device install, interactive live Google/Apple/email auth, account deletion, VoiceOver, camera, push, MLX on device, real scrimmage, reference comparison, iPad screenshots.
 
 ### 54. Unsigned IPA delivery
@@ -424,7 +424,7 @@ Nothing below is marked Verified on the strength of a view existing. Where a cla
 **Status: Verified**
 
 - Two real 1.5 IPAs in `release/`, both unsigned arm64 iOS device builds, with SHA-256, commit, version, build, bundle, min OS, SDK, and CI provenance.
-- CI run `49987001775` also produced two unsigned 2.0 (11) IPAs as GitHub artifacts; both were downloaded and verified (bundle, version 2.0, build 11, embedded `wild-circuits-team-hub` plist, Google URL scheme, privacy manifest, export key, matching `sha256.txt`). They are unsigned and expire as artifacts.
+- CI run `50231836590` also produced two unsigned 2.0 (11) IPAs as GitHub artifacts; both were downloaded and verified (bundle, version 2.0, build 11, embedded `wild-circuits-team-hub` plist, Google URL scheme, privacy manifest, export key, matching `sha256.txt`). They are unsigned and expire as artifacts.
 - No IPA was invented or rebuilt from source on this host.
 
 ### 55. Vertical slices

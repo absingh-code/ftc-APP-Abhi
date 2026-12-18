@@ -46,7 +46,7 @@ Team Hub gives a FIRST Tech Challenge team one shared native workspace for the w
 
 **Team collaboration**
 - Email-bound invitations with workspace codes. Any verified account can create a private team workspace and become its first administrator.
-- Shared chat with message reporting, per-device blocking, announcements, moderation and role-based access.
+- Shared chat with message reporting, per-device blocking, announcements, team-lead message removal and role-based access.
 - Team Handoff exports a workspace for backup or migration.
 
 **Operations for administrators and mentors**

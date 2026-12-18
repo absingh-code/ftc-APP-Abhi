@@ -4,10 +4,10 @@ These are real captures from the CI simulator UI-test run on the 2.0 (11) build 
 
 | Property | Value |
 |---|---|
-| Source | `FTCTeamHub-simulator-results` artifact, run `49987001775` |
+| Source | `FTCTeamHub-simulator-results` artifact, run `50231836590` |
 | Device | iPhone 17 Pro simulator |
 | OS | iOS 26.2 |
-| Commit | `1db9702` |
+| Commit | `d814a6d` |
 | Version | 2.0 (11) unsigned CI build |
 | Data | Seeded fixture workspace (`--ui-testing-workspace`) |
 | Format | PNG, exported from `.xcresult` attachments |
@@ -29,7 +29,7 @@ The captures are curated from `WorkspaceSmokeTests`. They show the 2.0 UI at one
 | [profile-light.png](profile-light.png) | Team 36611 profile, light | `testCompetitionAndConversationLayouts` |
 | [chat-dark.png](chat-dark.png) | Team Chat, dark | `testCompetitionAndConversationLayouts` |
 | [practice-results-dark.png](practice-results-dark.png) | Practice Lab results, dark | `testPracticeLabCountsCompletedTrials` |
-| [robot-issue-dark.png](robot-issue-dark.png) | Robot Issue detail with correct updated timestamp, dark | `testReportAndResolveRobotIssue` |
+| [robot-issue-dark.png](robot-issue-dark.png) | Robot Issue detail with correct updated timestamp and History above the tab bar, dark | `testReportAndResolveRobotIssue` |
 | [readiness-dark.png](readiness-dark.png) | Completed readiness run, dark | `testCompleteReadinessRun` |
 | [engineering-sprint-dark.png](engineering-sprint-dark.png) | Engineering Sprint, dark | `testEngineeringOperationsScreens` |
 | [sign-in-light.png](sign-in-light.png) | Sign-in, light | `testLoginLayout` |
@@ -43,10 +43,10 @@ The captures are curated from `WorkspaceSmokeTests`. They show the 2.0 UI at one
 - Home shows the next-match surface, quick actions and Operations summary; Match Day Brief, watchlist, scouting, profile, chat, practice, robot issue, readiness, engineering sprint, settings and tasks render in light or dark appearance.
 - **Accessibility XXXL sign-in is fixed:** the decorative chip row is hidden and Email Sign-In, Sign in with Apple and Sign in with Google are all visible without hyphenation.
 - **SwiftData timestamps are fixed:** Robot Issue History shows `Reported` and `Last updated` on Dec 17, 2026 instead of Jan 1, 2001.
+- **iOS 26 tab bar clearance is fixed:** Home, Hub and Robot Issue add bottom content space; Robot Issue has a keyboard Done button, and the capture shows History above the floating tab bar with the keyboard dismissed.
 
 ## What the captures show that still needs work
 
-- **The iOS 26 floating tab bar still overlaps the last row at rest** on Home (readiness tile row) and on Robot Issue (History card).
 - **Only one device size is represented** (iPhone 17 Pro simulator); iPad, compact iPhone, landscape, VoiceOver, Reduce Motion and physical-device captures are missing.
 - **Home shows “Time pending”** because the fixture match has no scheduled start; time/zone rendering is code-verified, not capture-verified.
 - These are internal captures of the unsigned 2.0 CI build. They do not prove working Sign in with Apple (needs the paid capability), live-account flows, Operations or Create Team. App Store screenshot sets must be captured from the signed build at accepted iPhone and iPad sizes.

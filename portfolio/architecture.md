@@ -80,7 +80,7 @@ Record kinds cover tasks, engineering notes, issues/repairs, inventory, practice
 - Firestore/Auth emulator tests: `firebase/workspace.test.mjs` (14) + `firebase/edge-cases.test.mjs` (160) = **174**. Tests cover rules and Auth flows, including real Auth emulator Google sessions, team creation atomicity, invites, multi-team and 17-member setups, finance denial/validation, approver preservation, part plan/meeting roles and restore routing.
 - Static audit: `scripts/static-audit.py` verifies the app source manifest, privacy manifest, export key, icon opacity, rules markers, required docs, secret/private-key exclusions and commit ancestry. Self-test proves forbidden-file detection.
 - Swift structural sanity: `scripts/swift-sanity.py` checks delimiters, duplicate types, SwiftData schema wiring, record kinds and view counts without compiling SwiftUI.
-- Native tests run on GitHub Actions macOS CI: run `49987001775` (commit `1db9702`) passes 19 unit, 1 collaboration integration and 10 UI smoke tests and builds two verified unsigned 2.0 (11) IPAs. Physical-device, iPad, VoiceOver and signed interactive Apple/Google sign-in verification remain open.
+- Native tests run on GitHub Actions macOS CI: run `50231836590` (commit `d814a6d`) passes 19 unit, 2 collaboration integration and 10 UI smoke tests and builds two verified unsigned 2.0 (11) IPAs. Physical-device, iPad, VoiceOver and signed interactive Apple/Google sign-in verification remain open.
 
 ## Known architecture gaps
 
