@@ -36,9 +36,7 @@ final class WorkspaceSmokeTests: XCTestCase {
     func testEngineeringOperationsScreens() {
         let app = launchWorkspace(appearance: "Dark")
         app.tabBars.buttons["Hub"].tap()
-        let sprint = app.staticTexts["Engineering Sprint"]
-        XCTAssertTrue(sprint.waitForExistence(timeout: 8))
-        sprint.tap()
+        tapRow("Engineering Sprint", in: app)
         XCTAssertTrue(app.navigationBars["Engineering Sprint"].waitForExistence(timeout: 8))
         capture("Engineering-sprint-dark", from: app)
     }

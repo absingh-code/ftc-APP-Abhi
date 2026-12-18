@@ -112,6 +112,7 @@ struct TeamTabView: View {
             }
         }
         .scrollContentBackground(.hidden)
+        .floatingTabBarClearance()
         .background(DS.Color.background)
         .sheet(isPresented: $quickLog) { EngineeringQuickLogView() }
         .navigationTitle("Hub")
