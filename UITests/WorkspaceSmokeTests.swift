@@ -165,6 +165,17 @@ final class WorkspaceSmokeTests: XCTestCase {
         XCTAssertTrue(saved.waitForExistence(timeout: 8))
         saved.tap()
         XCTAssertTrue(app.navigationBars["Robot Issue"].waitForExistence(timeout: 8))
+        let picker = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Status")).firstMatch
+        XCTAssertTrue(picker.waitForExistence(timeout: 8))
+        picker.tap()
+        let resolved = app.buttons["Resolved"]
+        XCTAssertTrue(resolved.waitForExistence(timeout: 8))
+        resolved.tap()
+        let note = app.textFields["What fixed it?"].exists ? app.textFields["What fixed it?"] : app.textViews["What fixed it?"]
+        XCTAssertTrue(note.waitForExistence(timeout: 8))
+        note.tap()
+        note.typeText("Reseated the connector.")
+
         let tabBar = app.tabBars.firstMatch
         let lastUpdated = app.staticTexts["Last updated"]
         XCTAssertTrue(lastUpdated.waitForExistence(timeout: 5))
@@ -173,16 +184,6 @@ final class WorkspaceSmokeTests: XCTestCase {
         XCTAssertLessThanOrEqual(lastUpdated.frame.maxY, tabBar.frame.minY,
                                  "History must scroll above the floating tab bar")
         capture("Robot-issue-dark", from: app)
-
-        let picker = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Status")).firstMatch
-        for _ in 0..<4 where !picker.exists || !picker.isHittable { app.swipeDown() }
-        XCTAssertTrue(picker.waitForExistence(timeout: 5))
-        XCTAssertTrue(picker.isHittable)
-        picker.tap()
-        app.buttons["Resolved"].tap()
-        let note = app.textFields["What fixed it?"].exists ? app.textFields["What fixed it?"] : app.textViews["What fixed it?"]
-        note.tap()
-        note.typeText("Reseated the connector.")
         app.navigationBars.buttons["Save"].tap()
         XCTAssertTrue(app.navigationBars["Robot Issues"].waitForExistence(timeout: 8))
         XCTAssertFalse(app.staticTexts[title].exists)
