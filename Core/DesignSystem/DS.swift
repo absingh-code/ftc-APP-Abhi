@@ -176,6 +176,19 @@ struct FormSaveError: View {
     }
 }
 
+extension View {
+    /// Leaves room for the iOS 26 floating tab bar so the last row can scroll
+    /// fully above it. Older iOS versions already inset tab content correctly.
+    @ViewBuilder
+    func floatingTabBarClearance() -> some View {
+        if #available(iOS 26.0, *) {
+            contentMargins(.bottom, DS.Control.minimum + DS.Spacing.xxxl, for: .scrollContent)
+        } else {
+            self
+        }
+    }
+}
+
 extension String {
     var trimmed: String { trimmingCharacters(in: .whitespacesAndNewlines) }
 }

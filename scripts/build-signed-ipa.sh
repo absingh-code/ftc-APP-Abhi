@@ -23,11 +23,14 @@ fi
 
 cd "$(dirname "$0")/.."
 info_backup="$(mktemp)"
+firebase_backup="$(mktemp)"
 cp Resources/Info.plist "$info_backup"
+cp Resources/GoogleService-Info.plist "$firebase_backup"
 verification=""
 cleanup() {
   cp "$info_backup" Resources/Info.plist
-  rm -f "$info_backup"
+  cp "$firebase_backup" Resources/GoogleService-Info.plist
+  rm -f "$info_backup" "$firebase_backup"
   [[ -z "$verification" ]] || rm -rf "$verification"
 }
 trap cleanup EXIT

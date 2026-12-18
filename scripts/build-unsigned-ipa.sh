@@ -2,11 +2,14 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 info_backup="$(mktemp)"
+firebase_backup="$(mktemp)"
 cp Resources/Info.plist "$info_backup"
+cp Resources/GoogleService-Info.plist "$firebase_backup"
 staging=""
 cleanup() {
   cp "$info_backup" Resources/Info.plist
-  rm -f "$info_backup"
+  cp "$firebase_backup" Resources/GoogleService-Info.plist
+  rm -f "$info_backup" "$firebase_backup"
   [[ -z "$staging" ]] || rm -rf "$staging"
 }
 trap cleanup EXIT

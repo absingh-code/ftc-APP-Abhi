@@ -272,8 +272,24 @@ final class SharedWorkspace {
                 }
                 let page = snapshot.documents.compactMap(Self.message)
                 let pageIDs = Set(page.map(\.id))
-                self.olderMessages += self.liveMessages.filter { !pageIDs.contains($0.id) }
+                let missing = self.liveMessages.filter { !pageIDs.contains($0.id) }
+                // Keep messages that only moved past the live page. Check the
+                // server before keeping them, because a deleted message must
+                // disappear from every open chat.
+                self.olderMessages += missing.filter { old in
+                    !self.olderMessages.contains { $0.id == old.id }
+                }
                 self.liveMessages = page
+                for message in missing {
+                    Task { @MainActor [weak self] in
+                        guard let self, self.running, self.messagesListener != nil else { return }
+                        let exists = (try? await self.tenant.collection("messages")
+                            .document(message.id).getDocument(source: .server).exists) ?? true
+                        if !exists {
+                            self.olderMessages.removeAll { $0.id == message.id }
+                        }
+                    }
+                }
             }
         }
     }
@@ -281,6 +297,11 @@ final class SharedWorkspace {
     func closeChat() {
         messagesListener?.remove()
         messagesListener = nil
+        olderMessages = []
+        liveMessages = []
+        lastPage = nil
+        historyAvailable = false
+        messagesReady = false
     }
 
     func loadChatDraft() -> String {

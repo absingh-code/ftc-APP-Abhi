@@ -111,8 +111,6 @@ def manifest_hashes(root: Path) -> list[str]:
     lines = []
     for path in normalized_source_files(root):
         relative = path.relative_to(root).as_posix()
-        if relative == "Resources/GoogleService-Info.plist":
-            continue
         digest = hashlib.sha256(path.read_bytes()).hexdigest()
         lines.append(f"{digest}  {relative}")
     return lines
@@ -210,6 +208,7 @@ def main() -> int:
         "Features/Film/LocalAssistant.swift", "Features/Film/FilmLibrary.swift",
         "firebase/firestore.rules", "firebase/firestore.indexes.json", "project.yml",
         "firebase/edge-cases.test.mjs", "Resources/PrivacyInfo.xcprivacy",
+        "Resources/GoogleService-Info.plist",
         "docs/app-store/README.md", "docs/app-store/privacy-policy.md",
         "docs/app-store/support.md", "docs/app-store/app-store-listing.md",
         "docs/app-store/review-notes.md",
@@ -227,6 +226,20 @@ def main() -> int:
     audit.check("MLX pinned", 'exactVersion: "2.31.3"' in project)
     audit.check("device entitlements configured",
                 '"CODE_SIGN_ENTITLEMENTS[sdk=iphoneos*]": scripts/Device.entitlements' in project)
+
+    firebase_path = root / "Resources/GoogleService-Info.plist"
+    if firebase_path.is_file():
+        try:
+            firebase = plistlib.loads(firebase_path.read_bytes())
+            audit.check("Firebase config matches the app bundle and live project",
+                        firebase.get("BUNDLE_ID") == "com.wildcircuits36611.teamhub"
+                        and firebase.get("PROJECT_ID") == "wild-circuits-team-hub"
+                        and all(firebase.get(key) for key in
+                                ("API_KEY", "GOOGLE_APP_ID", "CLIENT_ID", "REVERSED_CLIENT_ID")))
+        except (plistlib.InvalidFileException, ValueError, TypeError):
+            audit.check("Firebase config parses", False)
+    else:
+        audit.check("Firebase config is present for local builds", False)
 
     device_entitlements = (root / "scripts/Device.entitlements").read_text(encoding="utf-8") \
         if (root / "scripts/Device.entitlements").is_file() else ""
@@ -317,7 +330,7 @@ def main() -> int:
     for path in iter_text_files(root):
         relative = path.relative_to(root).as_posix()
         if "GoogleService-Info.plist" in relative:
-            # Firebase iOS configuration is a public client configuration injected by CI.
+            # Firebase iOS configuration is public client configuration, not a private key.
             continue
         try:
             text = path.read_text(encoding="utf-8")
@@ -426,10 +439,6 @@ def main() -> int:
                        f"{len(status.splitlines())} entries; app-target drift is checked by the manifest")
     else:
         audit.warn("git metadata unavailable", "cannot verify HEAD; manifest still applies")
-
-    if not (root / "Resources/GoogleService-Info.plist").is_file():
-        audit.warn("Firebase plist absent from source checkout",
-                   "expected; CI secret FTCTEAMHUB_FIREBASE_PLIST_BASE64 injects it")
 
     return audit.report()
 

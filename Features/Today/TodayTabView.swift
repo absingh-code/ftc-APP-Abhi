@@ -153,6 +153,7 @@ struct TodayTabView: View {
                 }
             }
             .scrollContentBackground(.hidden)
+            .floatingTabBarClearance()
             .background(DS.Color.background)
             .navigationTitle("Home")
             .navigationBarTitleDisplayMode(.large)

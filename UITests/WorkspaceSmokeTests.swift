@@ -167,6 +167,10 @@ final class WorkspaceSmokeTests: XCTestCase {
         XCTAssertTrue(saved.waitForExistence(timeout: 8))
         saved.tap()
         XCTAssertTrue(app.navigationBars["Robot Issue"].waitForExistence(timeout: 8))
+        let lastUpdated = app.staticTexts["Last updated"]
+        for _ in 0..<3 where !lastUpdated.exists || !lastUpdated.isHittable { app.swipeUp() }
+        XCTAssertTrue(lastUpdated.waitForExistence(timeout: 5))
+        XCTAssertTrue(lastUpdated.isHittable, "History must scroll above the floating tab bar")
         capture("Robot-issue-dark", from: app)
 
         let picker = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Status")).firstMatch
