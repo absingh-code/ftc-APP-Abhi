@@ -180,7 +180,10 @@ final class WorkspaceSmokeTests: XCTestCase {
         let lastUpdated = app.staticTexts["Last updated"]
         XCTAssertTrue(lastUpdated.waitForExistence(timeout: 5))
         XCTAssertTrue(tabBar.waitForExistence(timeout: 5))
-        for _ in 0..<4 where lastUpdated.frame.maxY > tabBar.frame.minY - 8 { app.swipeUp() }
+        for _ in 0..<5 where !lastUpdated.isHittable || lastUpdated.frame.maxY > tabBar.frame.minY - 8 {
+            app.swipeUp()
+        }
+        XCTAssertTrue(lastUpdated.isHittable, "History must be visible above the keyboard and tab bar")
         XCTAssertLessThanOrEqual(lastUpdated.frame.maxY, tabBar.frame.minY,
                                  "History must scroll above the floating tab bar")
         capture("Robot-issue-dark", from: app)

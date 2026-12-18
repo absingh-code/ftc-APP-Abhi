@@ -140,6 +140,7 @@ struct RobotIssueEditor: View {
             FormSaveError(message: error)
         }
         .floatingTabBarClearance()
+        .scrollDismissesKeyboard(.immediately)
         .navigationTitle(issue == nil ? "New Robot Issue" : "Robot Issue")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
