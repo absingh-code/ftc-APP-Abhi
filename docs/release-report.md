@@ -112,14 +112,14 @@ This confirms the live endpoint paths and field names, not a signed-in app sessi
 
 Seventeen captures from the CI simulator UI-test run on **iPhone 17 Pro, iOS 26.2**, using the labeled fixture workspace, are in `docs/screenshots/`. They are real app captures from the same commit, not mockups. They include light and dark appearances, an accessibility text size, and the main competition, scouting, watchlist, brief, practice, issue, chat, and settings screens.
 
-The captures show a coherent dark/light native system, a consistent 20-point content column, tabular match numbers, a wide next-match surface, compact supporting tiles, and one blue accent. They also show issues that remain in this build:
+The captures show a coherent dark/light native system, a consistent 20-point content column, tabular match numbers, a wide next-match surface, compact supporting tiles, and one blue accent. They also show limits in those 1.5 captures:
 
-- The floating iOS 26 tab bar covers a full row (for example Robot & CAD on Home) and the row beneath in some lists at rest.
-- The in-app launch overlay holds for about 1.85 seconds by design. That is longer than the brief's "no artificial wait" guidance.
-- At Accessibility XXXL, the sign-in chips hyphenate mid-word and push the Google card below the fold; the email action remains reachable.
-- The only Home capture shows “Match time unavailable” because the fixture has no scheduled start. Time/zone rendering is code-verified, not capture-verified.
+- In the 1.5 captures, the floating iOS 26 tab bar covered a full row (for example Robot & CAD on Home) and the row beneath in some lists at rest. Team Hub 2.0 adds bottom clearance on Home, Hub and Robot Issue; the Robot Issue UI test and fresh capture verify History above the bar, while Home and Hub still need a device check.
+- The 1.5 build kept an in-app launch overlay for about 1.85 seconds; 2.0 removes it.
+- At Accessibility XXXL, the 1.5 sign-in chips hyphenated mid-word and pushed the Google card below the fold; 2.0 hides the chip row and fits all sign-in buttons.
+- The fixture's Home capture shows “Match time unavailable” because it has no scheduled start. Time/zone rendering is code-verified, not capture-verified.
 
-These are recorded in `docs/known-limitations.md` and should be corrected in the next compiled build.
+These 1.5 limits are recorded in `docs/known-limitations.md`; the 2.0 fixes are verified in CI run `50231836590`.
 
 ### 3.5 Server configuration
 
@@ -135,7 +135,7 @@ This is an internal engineering review, not a judge evaluation. Scores are delib
 |---|---:|---|
 | Visual fidelity | 7/10 | Native composition, consistent grid and type scale; the four December reference images were not available for a pixel comparison. |
 | First impression | 8/10 | Real team mark, launch screen, coherent sign-in stack, provider-native Google button. |
-| Spacing and typography | 7/10 | Consistent 20-point insets and tabular digits; only one device size is captured, and the tab bar covers a full row at rest. |
+| Spacing and typography | 7/10 | Consistent 20-point insets and tabular digits; only one device size is captured. The 1.5 tab-bar coverage is addressed in 2.0 source; Robot Issue is verified and Home/Hub still need a device check. |
 | Content and branding | 8/10 | Correct team name and number, real FTCScout labels, no cloud-AI copy or generated artwork. |
 | Account completion | 6/10 | Delivered 1.5 build: Google, email/password, verification, invites, optional phone; no live account test and no Apple/deletion. The 2.0 source adds Sign in with Apple, provider-aware reauthentication, deletion, sole-administrator handoff, invite cancellation, and local-cleanup retry; it compiles and passes simulator tests in CI but is unsigned and not live-tested. |
 | Scouting depth | 8/10 | Match and pit capture, assignments, drafts, duplicate protection, CSV export, and unit coverage. |

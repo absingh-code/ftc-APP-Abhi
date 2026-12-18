@@ -93,7 +93,7 @@ CI run `50231836590` (commit `d814a6d`) compiles 2.0 on macOS and passes all fou
 
 ## 10. UI consistency, accessibility and performance
 
-- Launch overlay is removed, Accessibility XXXL sign-in layout is fixed, and iOS 26 tab bar clearance is added to Home, Hub and Robot Issue.
+- Launch overlay is removed, Accessibility XXXL sign-in layout is fixed, and iOS 26 bottom tab-bar clearance is added to Home, Hub and Robot Issue (Robot Issue verified; Home and Hub still need a device check).
 - Run VoiceOver, Switch Control, Reduce Motion, Reduce Transparency and largest
   text passes on device.
 - Measure startup, search, save and scroll p50/p95 on a release device and page

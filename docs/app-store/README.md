@@ -22,7 +22,7 @@ CI run `50231836590` on commit `d814a6d` passes all four jobs (`firebase`, `ipa`
 | Audit assumed `HEAD` stays on the 1.5 release commit | Audit now requires the 1.5 artifact commit in `release/commit.txt`, and accepts a newer `HEAD` only when the 1.5 release commit is an ancestor | Audit self-test and run on the new history |
 | Removed or moderated chat messages stayed in the reporter chat | `SharedWorkspace.openChat()` checks the server before retaining a message that leaves the live page, and `closeChat()` resets pagination state | Native moderation test passes in CI; 174/174 emulator rules tests pass |
 | Fresh Mac builds showed “Sign-in unavailable” and needed a hand-downloaded Firebase file | Tracked the live public Firebase client config at `Resources/GoogleService-Info.plist` and the matching Google callback in `Resources/Info.plist` | Static audit checks bundle ID, project ID and callback; fresh build needs no Firebase setup |
-| iOS 26 floating tab bar could cover bottom content | Added bottom safe-area clearance to Home, Hub and Robot Issue, plus a keyboard Done button on Robot Issue | UI test verifies the keyboard dismisses and History is visible above the tab bar in CI screenshot `robot-issue-dark.png` |
+| iOS 26 floating tab bar could cover bottom content | Added bottom safe-area clearance to Home, Hub and Robot Issue, plus a keyboard Done button on Robot Issue | UI test verifies the keyboard dismisses and History is visible above the tab bar in CI screenshot `robot-issue-dark.png`; Home and Hub use the same inset and need a device check |
 
 ## App Review Guidelines cross-check
 

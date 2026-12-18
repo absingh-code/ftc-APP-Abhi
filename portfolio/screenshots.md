@@ -55,8 +55,8 @@ The original capture index is in [`../docs/screenshots/README.md`](../docs/scree
 - Team Hub 2.0 launches with the five-tab shell and renders light/dark screens with real labels and fixture data.
 - Home, Match Day Brief, watchlist, scouting, team profile, chat, practice results, robot issue, readiness, engineering sprint, settings and tasks screens are shown.
 - **Accessibility XXXL sign-in is fixed:** the decorative chip row is hidden and Email Sign-In, Sign in with Apple and Sign in with Google are all visible without hyphenation.
-- **SwiftData timestamps are fixed:** Robot Issue History shows the real updated timestamp on Dec 17, 2026 instead of Jan 1, 2001.
-- **iOS 26 tab bar clearance is fixed:** Home, Hub and Robot Issue add bottom content space, and the Robot Issue capture shows History above the floating tab bar with the keyboard dismissed.
+- **SwiftData timestamps are fixed:** Robot Issue History shows the real updated timestamp on Dec 18, 2026 at 5:40 AM instead of Jan 1, 2001.
+- **iOS 26 bottom tab-bar clearance is added:** Home, Hub and Robot Issue get bottom content space, and the Robot Issue capture shows History above the floating tab bar with the keyboard dismissed. The Home capture is at the top of scroll, so it still shows content behind the glass bar; confirm Home and Hub on device.
 
 ## What they do not prove (and what must be fixed before release)
 

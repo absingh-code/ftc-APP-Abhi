@@ -143,7 +143,7 @@ This document explains what changed, why it mattered, and where to find it. For 
 
 ### 1.5 (10) release artifacts
 - CI run `47477616515`: Xcode 27.1 primary unsigned IPA and Xcode 26.6 compatibility IPA, checksums, build logs, 17 simulator screenshots, emulator logs and IPA verification. See `release/README.md` and `docs/release-report.md`.
-- **Known capture gaps:** tab bar covers some rows in iOS 26, Accessibility XXXL sign-in hyphenates chips and pushes the Google card below the fold, and only one device size was captured. These gaps are documented in `docs/screenshots/README.md` and `docs/known-limitations.md`.
+- **Known 1.5 capture gaps:** the 1.5 tab bar covered some rows in iOS 26, Accessibility XXXL sign-in hyphenated chips and pushed the Google card below the fold, and only one device size was captured. Team Hub 2.0 hides the sign-in chip row, removes the launch overlay, and adds bottom tab-bar clearance to Home, Hub and Robot Issue (Robot Issue is verified; Home and Hub still need a device check). See `docs/screenshots/README.md` and `docs/known-limitations.md`.
 
 ---
 

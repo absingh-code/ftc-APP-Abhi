@@ -12,7 +12,7 @@ Checked against [cider.hackclub.com](https://cider.hackclub.com/) and the `hackc
 | At least three core features that work together | Met in source and CI build: match/scouting workspace, team chat and shared records, robot issues/readiness/practice, Operations/finance, any-team workspace creation with invite codes, local assistant. |
 | Data management system | Met: Firebase Auth + Firestore with offline SwiftData projection and rules; live shared project `wild-circuits-team-hub`, smoke-tested through REST. |
 | External API or advanced feature | Met: FTCScout competition API, on-device Apple Foundation Models / optional MLX assistant, camera/QR and film workflows in source. |
-| Clean, user-friendly design | 2.0 CI captures and the design system in `docs/design-system.md`; tab bar clearance is fixed, and iPad layout plus device verification still need work before App Store screenshots. |
+| Clean, user-friendly design | 2.0 CI captures and the design system in `docs/design-system.md`; Robot Issue tab bar clearance is fixed and verified; Home and Hub use the same inset, and iPad layout plus device verification still need work before App Store screenshots. |
 | Demo, TestFlight and video | **User action:** submit the demo form, record a short demo video, post in `#ship`, and add the TestFlight link after a signed build exists. No signed TestFlight build exists yet because it needs paid Apple Developer membership. |
 
 ## Cider submission steps (user actions)

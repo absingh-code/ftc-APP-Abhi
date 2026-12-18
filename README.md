@@ -51,7 +51,7 @@ These are real simulator captures from the 2.0 (11) app at commit `d814a6d` (CI 
 |---|---|---|---|
 | ![Home light](docs/screenshots/today-light.png) | ![Match Day Brief dark](docs/screenshots/match-day-brief-dark.png) | ![Engineering Sprint dark](docs/screenshots/engineering-sprint-dark.png) | ![Sign-in light](docs/screenshots/sign-in-light.png) |
 
-**Screenshot gaps:** the September prototype and October classic app have no committed UI screenshots. The 2.0 captures come from one simulator size (iPhone 17 Pro, iOS 26.2); iPad, compact iPhone, landscape, VoiceOver and physical-device captures are still missing. The iOS 26 floating tab bar clearance is fixed on Home, Hub and Robot Issue; the Robot Issue capture shows History above the tab bar. These internal captures are not a complete App Store screenshot set.
+**Screenshot gaps:** the September prototype and October classic app have no committed UI screenshots. The 2.0 captures come from one simulator size (iPhone 17 Pro, iOS 26.2); iPad, compact iPhone, landscape, VoiceOver and physical-device captures are still missing. Robot Issue bottom clearance for the iOS 26 floating tab bar is verified by the UI test and the fresh capture. Home and Hub use the same bottom inset, but their captures are at the top of scroll and still show list content behind the glass bar. These internal captures are not a complete App Store screenshot set.
 
 ## The story in four paragraphs
 

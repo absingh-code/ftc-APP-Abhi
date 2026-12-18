@@ -136,7 +136,7 @@ Nothing below is marked Verified on the strength of a view existing. Where a cla
 
 - 20-point content insets, grouped surfaces, consistent type ramp, tabular match numbers, one accent, conservative color.
 - Captures cover iPhone 17 Pro only; compact width, iPad layout, and landscape were not captured.
-- Tab-bar clearance is fixed on Home, Hub and Robot Issue; the Robot Issue UI test verifies the History row above the tab bar.
+- Tab-bar clearance is added to Home, Hub and Robot Issue; the Robot Issue UI test verifies the History row above the tab bar. Home and Hub captures are at the top of scroll and need a device check.
 
 ### 16. Practice Lab
 

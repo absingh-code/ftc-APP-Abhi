@@ -42,8 +42,8 @@ The captures are curated from `WorkspaceSmokeTests`. They show the 2.0 UI at one
 - Team Hub 2.0 launches into the five-tab shell with real labels and fixture data.
 - Home shows the next-match surface, quick actions and Operations summary; Match Day Brief, watchlist, scouting, profile, chat, practice, robot issue, readiness, engineering sprint, settings and tasks render in light or dark appearance.
 - **Accessibility XXXL sign-in is fixed:** the decorative chip row is hidden and Email Sign-In, Sign in with Apple and Sign in with Google are all visible without hyphenation.
-- **SwiftData timestamps are fixed:** Robot Issue History shows `Reported` and `Last updated` on Dec 17, 2026 instead of Jan 1, 2001.
-- **iOS 26 tab bar clearance is fixed:** Home, Hub and Robot Issue add bottom content space; Robot Issue has a keyboard Done button, and the capture shows History above the floating tab bar with the keyboard dismissed.
+- **SwiftData timestamps are fixed:** Robot Issue History shows `Reported` and `Last updated` on Dec 18, 2026 at 5:40 AM instead of Jan 1, 2001.
+- **iOS 26 bottom tab-bar clearance is added:** Home, Hub and Robot Issue get bottom content space, and Robot Issue has a keyboard Done button. The capture shows History above the floating tab bar with the keyboard dismissed. The Home capture is at the top of scroll, so it still shows content behind the glass bar; confirm Home and Hub on device.
 
 ## What the captures show that still needs work
 
