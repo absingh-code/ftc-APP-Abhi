@@ -75,9 +75,11 @@ struct RobotIssueFormSheet: View {
 }
 
 struct RobotIssueEditor: View {
+    private enum Field { case title, detail, owner, resolution }
     var issue: RobotIssue?
     var match: FTCMatch?
     var practiceTrial: PracticeTrial?
+    @FocusState private var focusedField: Field?
     @Environment(\.modelContext) private var context
     @Environment(\.teamWorkspace) private var shared
     @Environment(\.dismiss) private var dismiss
@@ -93,8 +95,9 @@ struct RobotIssueEditor: View {
     var body: some View {
         Form {
             Section("Issue") {
-                TextField("Title", text: $title)
+                TextField("Title", text: $title).focused($focusedField, equals: .title)
                 TextField("What happened?", text: $detail, axis: .vertical).lineLimit(3...7)
+                    .focused($focusedField, equals: .detail)
                 Picker("Subsystem", selection: $subsystem) {
                     ForEach(RobotSubsystem.allCases) { Text($0.rawValue).tag($0) }
                 }
@@ -112,7 +115,7 @@ struct RobotIssueEditor: View {
                         }
                     }
                 } else {
-                    TextField("Owner", text: $owner)
+                    TextField("Owner", text: $owner).focused($focusedField, equals: .owner)
                 }
                 if let label = match?.label ?? issue?.matchLabel {
                     LabeledContent("Related match", value: label)
@@ -126,6 +129,7 @@ struct RobotIssueEditor: View {
                     ForEach(IssueStatus.allCases) { Text($0.rawValue).tag($0) }
                 }
                 TextField("What fixed it?", text: $resolution, axis: .vertical).lineLimit(2...6)
+                    .focused($focusedField, equals: .resolution)
                 if status == .resolved && resolution.trimmed.isEmpty {
                     Text("Add a resolution note to mark this issue resolved.")
                         .font(.footnote).foregroundStyle(.secondary)
@@ -140,10 +144,13 @@ struct RobotIssueEditor: View {
             FormSaveError(message: error)
         }
         .floatingTabBarClearance()
-        .scrollDismissesKeyboard(.immediately)
         .navigationTitle(issue == nil ? "New Robot Issue" : "Robot Issue")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
+            ToolbarItemGroup(placement: .keyboard) {
+                Spacer()
+                Button("Done") { focusedField = nil }
+            }
             if issue == nil {
                 ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
             }
