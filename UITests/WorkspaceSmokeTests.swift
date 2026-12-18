@@ -180,16 +180,22 @@ final class WorkspaceSmokeTests: XCTestCase {
         done.tap()
         XCTAssertTrue(app.keyboards.firstMatch.waitForNonExistence(timeout: 5), "Done must dismiss the keyboard")
 
+        let window = app.windows.firstMatch
         let tabBar = app.tabBars.firstMatch
         let lastUpdated = app.staticTexts["Last updated"]
         XCTAssertTrue(lastUpdated.waitForExistence(timeout: 5))
         XCTAssertTrue(tabBar.waitForExistence(timeout: 5))
-        for _ in 0..<6 where !lastUpdated.isHittable || lastUpdated.frame.maxY > tabBar.frame.minY - 8 {
+        var updatedFrame = lastUpdated.frame
+        for _ in 0..<6 {
+            updatedFrame = lastUpdated.frame
+            if updatedFrame.height > 0, updatedFrame.minY >= window.frame.minY,
+               updatedFrame.maxY <= tabBar.frame.minY - 8 { break }
             app.swipeUp()
         }
-        XCTAssertTrue(lastUpdated.isHittable, "History must be visible above the tab bar")
-        XCTAssertLessThanOrEqual(lastUpdated.frame.maxY, tabBar.frame.minY,
-                                 "History must scroll above the floating tab bar")
+        updatedFrame = lastUpdated.frame
+        XCTAssertTrue(updatedFrame.height > 0 && updatedFrame.minY >= window.frame.minY &&
+                      updatedFrame.maxY <= tabBar.frame.minY - 8,
+                      "History must be on screen above the floating tab bar: updated \(updatedFrame), tab bar \(tabBar.frame), window \(window.frame)")
         capture("Robot-issue-dark", from: app)
         app.navigationBars.buttons["Save"].tap()
         XCTAssertTrue(app.navigationBars["Robot Issues"].waitForExistence(timeout: 8))
