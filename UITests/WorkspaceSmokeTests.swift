@@ -167,14 +167,19 @@ final class WorkspaceSmokeTests: XCTestCase {
         XCTAssertTrue(saved.waitForExistence(timeout: 8))
         saved.tap()
         XCTAssertTrue(app.navigationBars["Robot Issue"].waitForExistence(timeout: 8))
+        let tabBar = app.tabBars.firstMatch
         let lastUpdated = app.staticTexts["Last updated"]
-        for _ in 0..<3 where !lastUpdated.exists || !lastUpdated.isHittable { app.swipeUp() }
         XCTAssertTrue(lastUpdated.waitForExistence(timeout: 5))
-        XCTAssertTrue(lastUpdated.isHittable, "History must scroll above the floating tab bar")
+        XCTAssertTrue(tabBar.waitForExistence(timeout: 5))
+        for _ in 0..<4 where lastUpdated.frame.maxY > tabBar.frame.minY - 8 { app.swipeUp() }
+        XCTAssertLessThanOrEqual(lastUpdated.frame.maxY, tabBar.frame.minY,
+                                 "History must scroll above the floating tab bar")
         capture("Robot-issue-dark", from: app)
 
         let picker = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Status")).firstMatch
-        XCTAssertTrue(picker.exists)
+        for _ in 0..<4 where !picker.exists || !picker.isHittable { app.swipeDown() }
+        XCTAssertTrue(picker.waitForExistence(timeout: 5))
+        XCTAssertTrue(picker.isHittable)
         picker.tap()
         app.buttons["Resolved"].tap()
         let note = app.textFields["What fixed it?"].exists ? app.textFields["What fixed it?"] : app.textViews["What fixed it?"]

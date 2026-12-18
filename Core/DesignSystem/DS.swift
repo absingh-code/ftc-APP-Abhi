@@ -182,7 +182,11 @@ extension View {
     @ViewBuilder
     func floatingTabBarClearance() -> some View {
         if #available(iOS 26.0, *) {
-            contentMargins(.bottom, DS.Control.minimum + DS.Spacing.xxxl, for: .scrollContent)
+            safeAreaInset(edge: .bottom, spacing: 0) {
+                Color.clear
+                    .frame(height: DS.Control.minimum + DS.Spacing.xxxl)
+                    .accessibilityHidden(true)
+            }
         } else {
             self
         }
