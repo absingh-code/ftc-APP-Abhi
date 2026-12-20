@@ -21,6 +21,18 @@ final class FTCTeamHubTests: XCTestCase {
         XCTAssertEqual(VerificationCooldown.seconds(until: Date(timeIntervalSinceReferenceDate: .infinity), now: now), 0)
     }
 
+    @MainActor
+    func testWorkspaceCodeNormalizesInputAndRejectsInvalidValues() {
+        XCTAssertEqual(AuthenticationViewModel.workspaceCode("  FTC-Team-ABC123  "), "ftc-team-abc123")
+        XCTAssertEqual(AuthenticationViewModel.workspaceCode("36611"), "36611")
+        XCTAssertNil(AuthenticationViewModel.workspaceCode("abc"))
+        XCTAssertNil(AuthenticationViewModel.workspaceCode("has space"))
+        XCTAssertNil(AuthenticationViewModel.workspaceCode("team_code"))
+        XCTAssertNil(AuthenticationViewModel.workspaceCode(String(repeating: "a", count: 65)))
+        XCTAssertEqual(AuthenticationViewModel.workspaceCode(String(repeating: "a", count: 64)),
+                       String(repeating: "a", count: 64))
+    }
+
     func testInventoryQRRejectsInvalidPayloadsAndPreservesLegacyIDs() {
         let id = UUID()
         XCTAssertEqual(InventoryQR.identifier(InventoryQR.payload(id)), id)

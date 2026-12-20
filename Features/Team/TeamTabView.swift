@@ -294,9 +294,9 @@ struct AccountSettingsView: View {
                 let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "—"
                 let build = Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? "—"
                 LabeledContent("Version", value: "\(version) (\(build))")
-                Link("Privacy Policy", destination: URL(string: "https://github.com/absingh-code/ftc-engineering-portfolio/blob/main/docs/app-store/privacy-policy.md")!)
-                Link("Support", destination: URL(string: "https://github.com/absingh-code/ftc-engineering-portfolio/blob/main/docs/app-store/support.md")!)
-                Link("Report an App Issue", destination: URL(string: "https://github.com/absingh-code/ftc-engineering-portfolio/issues")!)
+                Link("Privacy Policy", destination: URL(string: "https://github.com/absingh-code/ftc-APP-Abhi/blob/main/docs/app-store/privacy-policy.md")!)
+                Link("Support", destination: URL(string: "https://github.com/absingh-code/ftc-APP-Abhi/blob/main/docs/app-store/support.md")!)
+                Link("Report an App Issue", destination: URL(string: "https://github.com/absingh-code/ftc-APP-Abhi/issues")!)
             }
             if let googleID = auth.previousGoogleID {
                 Section("Legacy records") {

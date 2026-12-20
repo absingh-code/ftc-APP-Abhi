@@ -462,7 +462,7 @@
           <li>CI run <code>50231836590</code> (commit <code>d814a6d</code>): all four jobs pass; 19 unit + 2 native integration + 10 UI tests pass; two unsigned 2.0 (11) IPAs verified with live plist, URL scheme, privacy manifest and export key.</li>
           <li><code>PrivacyInfo.xcprivacy</code> embedded in CI IPAs: tracking off, seven linked data types, reasons <code>CA92.1</code> and <code>E174.1</code>; <code>ITSAppUsesNonExemptEncryption = false</code>.</li>
           <li>Opaque 1024×1024 RGB app icon (no alpha); privacy policy, support page, listing draft and reviewer notes in <code>docs/app-store/</code>; Settings links to Privacy, Support and issues.</li>
-          <li>Repository live at <a href="https://github.com/absingh-code/ftc-engineering-portfolio">absingh-code/ftc-engineering-portfolio</a>; Privacy Policy, Support and issue links verified HTTP 200.</li>
+          <li>Repository live at <a href="https://github.com/absingh-code/ftc-APP-Abhi">absingh-code/ftc-APP-Abhi</a> (renamed from <code>ftc-engineering-portfolio</code>); Privacy Policy, Support and issue links verified HTTP 200 on 2026-12-20.</li>
           <li>SwiftData <code>updated</code> timestamp bug fixed across nine models with a regression test; Accessibility XXXL sign-in layout fixed; artificial launch overlay removed.</li>
           <li>Sign in with Apple and account deletion compiled in 2.0 CI IPAs.</li>
           <li>Static audit checks all of the above plus 174/174 emulator tests passing.</li>
@@ -513,11 +513,10 @@
       </div>
       <div class="card">
         <div class="kicker">Mac test path</div>
-        <pre>cp /path/to/GoogleService-Info.plist Resources/
-python3 scripts/configure-firebase.py
-xcodegen generate
-bash scripts/test-ios.sh
-open FTCTeamHub.xcodeproj</pre>
+        <pre>xcodegen generate
+open FTCTeamHub.xcodeproj
+# Scheme: FTCTeamHub · target: iPhone simulator · Run</pre>
+        <p style="margin-top:10px">No Firebase file download is needed. The live public client config is tracked in <code>Resources/GoogleService-Info.plist</code>.</p>
         <p style="margin-top:12px">Full signed-export steps: <code>docs/signed-build.md</code>. Build and emulator verification: <code>docs/release.md</code>.</p>
         <div class="kicker" style="margin-top:18px">Current evidence</div>
         <p>174/174 Firestore/Auth emulator tests pass · CI run <code>50231836590</code> (commit <code>d814a6d</code>) passes all four jobs with 19 unit + 2 native integration + 10 UI tests · Swift sanity passes (66 files, 236 types, 24 models, 49 views) · static audit 0 failures (79-file 2.0 manifest) · two unsigned 2.0 (11) IPAs verified with live <code>wild-circuits-team-hub</code> plist · live backend REST smoke test passed.</p>
@@ -539,7 +538,7 @@ open FTCTeamHub.xcodeproj</pre>
       <a href="portfolio/commit-history.md">Commit ledger</a> ·
       <a href="portfolio/screenshots.md">Screenshots</a> ·
       <a href="docs/app-store/README.md">App Store audit</a><br>
-      Live repo: <a href="https://github.com/absingh-code/ftc-engineering-portfolio">github.com/absingh-code/ftc-engineering-portfolio</a> · Updated 2026-12-17
+      Live repo: <a href="https://github.com/absingh-code/ftc-APP-Abhi">github.com/absingh-code/ftc-APP-Abhi</a> · Updated 2026-12-20
     </div>
   </div>
 </footer>

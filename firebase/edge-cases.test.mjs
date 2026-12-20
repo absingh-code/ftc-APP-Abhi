@@ -3,7 +3,8 @@ import { randomUUID } from 'node:crypto';
 import { after, before, test } from 'node:test';
 import { assertFails, initializeTestEnvironment } from '@firebase/rules-unit-testing';
 import { initializeApp, deleteApp } from 'firebase/app';
-import { GoogleAuthProvider, connectAuthEmulator, getAuth, signInWithCredential } from 'firebase/auth';
+import { GoogleAuthProvider, applyActionCode, connectAuthEmulator, createUserWithEmailAndPassword,
+  getAuth, sendEmailVerification, signInWithCredential } from 'firebase/auth';
 import { connectFirestoreEmulator, doc, getDoc, getDocs, getFirestore, serverTimestamp, setDoc, updateDoc,
   writeBatch, collection, query, where } from 'firebase/firestore';
 import { restoreWorkspace } from './restore-workspace.mjs';
@@ -1119,4 +1120,134 @@ test('real Google Auth sessions can create a team, invite a member and join with
   } finally {
     await Promise.all([deleteApp(admin.app), deleteApp(member.app)]);
   }
+});
+
+async function passwordSession(name, email) {
+  const authHost = process.env.FIREBASE_AUTH_EMULATOR_HOST;
+  const firestoreHost = process.env.FIRESTORE_EMULATOR_HOST;
+  assert.ok(authHost && firestoreHost, 'Run this test with both Firebase emulators');
+  const app = initializeApp({ projectId: PROJECT, apiKey: 'demo-emulator-key' }, name + '-' + id());
+  const auth = getAuth(app);
+  connectAuthEmulator(auth, 'http://' + authHost, { disableWarnings: true });
+  const result = await createUserWithEmailAndPassword(auth, email, 'emulator-example-only');
+  const db = getFirestore(app);
+  const [host, port] = firestoreHost.split(':');
+  connectFirestoreEmulator(db, host, Number(port));
+  return { app, auth, db, user: result.user, uid: result.user.uid, email };
+}
+
+async function verifyPasswordSession(session) {
+  await sendEmailVerification(session.user);
+  const authHost = process.env.FIREBASE_AUTH_EMULATOR_HOST;
+  const response = await fetch(`http://${authHost}/emulator/v1/projects/${PROJECT}/oobCodes`);
+  assert.equal(response.ok, true);
+  const { oobCodes } = await response.json();
+  const action = oobCodes.find((item) => item.email.toLowerCase() === session.email.toLowerCase()
+    && item.requestType === 'VERIFY_EMAIL');
+  assert.ok(action, 'verification email was not queued for ' + session.email);
+  await applyActionCode(session.auth, action.oobCode);
+  await session.user.reload();
+  const token = await session.user.getIdTokenResult(true);
+  assert.equal(token.claims.email_verified, true);
+  return token;
+}
+
+test('real email/password accounts can create a team, join by invite, and rejoin after revocation', async () => {
+  const suffix = id().slice(0, 8).toLowerCase();
+  const adminEmail = `edge-email-admin-${suffix}@example.test`;
+  const memberEmail = `edge-email-member-${suffix}@example.test`;
+  const admin = await passwordSession('edge-email-admin', adminEmail);
+  const member = await passwordSession('edge-email-member', memberEmail);
+  try {
+    const adminToken = await verifyPasswordSession(admin);
+    assert.equal(adminToken.signInProvider, 'password');
+    const team = nextTeam('email');
+
+    // Same writes as AuthenticationViewModel.createTeam, using the email token's default name.
+    const creation = writeBatch(admin.db);
+    creation.set(doc(admin.db, 'workspaces', team), { name: 'Email Team', number: 4242,
+      createdBy: admin.uid, createdAt: serverTimestamp() });
+    creation.set(doc(admin.db, memberPath(team, admin.uid)), { name: 'Team member', role: 'admin',
+      active: true, joinedAt: serverTimestamp() });
+    creation.set(indexDoc(admin.db, admin.uid, team), { joinedAt: serverTimestamp() });
+    await creation.commit();
+    await setDoc(doc(admin.db, invitePath(team, memberEmail)), {
+      role: 'member', active: true, invitedBy: admin.uid, invitedAt: serverTimestamp()
+    });
+
+    // The same batch as AuthenticationViewModel.acceptInvite is denied before verification.
+    const unverified = writeBatch(member.db);
+    unverified.set(doc(member.db, memberPath(team, member.uid)), { name: 'Team member', role: 'member',
+      active: true, joinedAt: serverTimestamp() });
+    unverified.set(indexDoc(member.db, member.uid, team), { joinedAt: serverTimestamp() });
+    unverified.update(doc(member.db, invitePath(team, memberEmail)), { active: false, acceptedBy: member.uid });
+    await assertFails(unverified.commit());
+    const unverifiedToken = await member.user.getIdTokenResult();
+    assert.equal(unverifiedToken.claims.email_verified, false);
+
+    const memberToken = await verifyPasswordSession(member);
+    assert.equal(memberToken.claims.name, undefined);
+    const join = writeBatch(member.db);
+    join.set(doc(member.db, memberPath(team, member.uid)), { name: 'Team member', role: 'member',
+      active: true, joinedAt: serverTimestamp() });
+    join.set(indexDoc(member.db, member.uid, team), { joinedAt: serverTimestamp() });
+    join.update(doc(member.db, invitePath(team, memberEmail)), { active: false, acceptedBy: member.uid });
+    await join.commit();
+    assert.equal((await getDoc(doc(member.db, 'workspaces', team))).data().name, 'Email Team');
+    assert.equal((await getDoc(doc(member.db, memberPath(team, member.uid)))).data().role, 'member');
+    const consumed = await getDoc(doc(member.db, invitePath(team, memberEmail)));
+    assert.equal(consumed.data().active, false);
+    assert.equal(consumed.data().acceptedBy, member.uid);
+    assert.equal((await getDocs(query(collection(admin.db, 'workspaces', team, 'members'),
+      where('active', '==', true)))).size, 2);
+
+    // A second invitation must not downgrade or overwrite an active member.
+    await setDoc(doc(admin.db, invitePath(team, memberEmail)), {
+      role: 'viewer', active: true, invitedBy: admin.uid, invitedAt: serverTimestamp()
+    });
+    const downgrade = writeBatch(member.db);
+    downgrade.set(doc(member.db, memberPath(team, member.uid)), { name: 'Team member', role: 'viewer',
+      active: true, joinedAt: serverTimestamp() });
+    downgrade.set(indexDoc(member.db, member.uid, team), { joinedAt: serverTimestamp() });
+    downgrade.update(doc(member.db, invitePath(team, memberEmail)), { active: false, acceptedBy: member.uid });
+    await assertFails(downgrade.commit());
+    assert.equal((await getDoc(doc(member.db, memberPath(team, member.uid)))).data().role, 'member');
+
+    // Revocation removes access; a fresh invitation lets the same account rejoin with a new role.
+    await updateDoc(doc(admin.db, memberPath(team, member.uid)), { active: false });
+    await assertFails(getDoc(doc(member.db, 'workspaces', team)));
+    await setDoc(doc(admin.db, invitePath(team, memberEmail)), {
+      role: 'scout', active: true, invitedBy: admin.uid, invitedAt: serverTimestamp()
+    });
+    const rejoin = writeBatch(member.db);
+    rejoin.set(doc(member.db, memberPath(team, member.uid)), { name: 'Team member', role: 'scout',
+      active: true, joinedAt: serverTimestamp() });
+    rejoin.set(indexDoc(member.db, member.uid, team), { joinedAt: serverTimestamp() });
+    rejoin.update(doc(member.db, invitePath(team, memberEmail)), { active: false, acceptedBy: member.uid });
+    await rejoin.commit();
+    assert.equal((await getDoc(doc(member.db, memberPath(team, member.uid)))).data().role, 'scout');
+    assert.equal((await getDoc(doc(member.db, 'workspaces', team))).data().number, 4242);
+    await assertFails(getDocs(collection(member.db, 'workspaces', team, 'financeRecords')));
+  } finally {
+    await Promise.all([deleteApp(admin.app), deleteApp(member.app)]);
+  }
+});
+
+test('mixed-case verified email claims match a lowercase invitation document', async () => {
+  const admin = 'mixed-admin';
+  const member = 'mixed-member';
+  const { team, db } = await createWorkspace(admin);
+  const address = 'mixed.member@example.test';
+  const claims = { ...google('Mixed.Member@Example.Test'), name: 'Mixed Member' };
+  const memberDb = context(member, claims);
+  await setDoc(doc(db, invitePath(team, address)), {
+    role: 'member', active: true, invitedBy: admin, invitedAt: serverTimestamp()
+  });
+  const batch = writeBatch(memberDb);
+  batch.set(doc(memberDb, memberPath(team, member)), { name: 'Mixed Member', role: 'member',
+    active: true, joinedAt: serverTimestamp() });
+  batch.set(indexDoc(memberDb, member, team), { joinedAt: serverTimestamp() });
+  batch.update(doc(memberDb, invitePath(team, address)), { active: false, acceptedBy: member });
+  await batch.commit();
+  assert.equal((await getDoc(doc(memberDb, 'workspaces', team))).data().name, 'Edge Team');
 });

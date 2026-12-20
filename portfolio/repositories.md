@@ -49,7 +49,7 @@ Use `git log --graph --oneline --all` to see the merged lines. Native and protot
 
 ## Security and licensing notes
 
-- The current root keeps `Resources/GoogleService-Info.plist` untracked (`.gitignore`) and provides `scripts/configure-firebase.py` for local or CI injection.
+- The current root tracks the public live Firebase client config at `Resources/GoogleService-Info.plist` so local builds work without setup. CI can override it with a secret; `scripts/configure-firebase.py` validates it.
 - The archived prototype and classic app snapshots include their original `GoogleService-Info.plist` files because those files were already public in the upstream repositories. They are Firebase client configuration, not server secrets. Restrict or rotate any keys if those old projects are reused.
 - A historical embedded Gemini API key was found in original upstream `absingh-code/app` commits `6451ab9`..`eceb86f`. Upstream `main` and `security/firebase-auth-google-firestore` were rewritten and force-pushed on 2026-12-16 to the sanitized history (`277ea1d` and `c517288`), matching `archive/app-v1`. GitHub PR #1's read-only head ref and older clones may still show the old commits. **The exposed key was verified invalid on 2026-12-17** (HTTP 401 from the Gemini API), and GitHub secret-scanning alert #1 is resolved as revoked.
 - No private signing keys, APNs keys, service-account JSON, `.p8`, `.p12`, provisioning profiles or `.env` secrets were found in the merged trees. `.p8` and signing material are scanned by `scripts/static-audit.py` self-test.
@@ -57,9 +57,9 @@ Use `git log --graph --oneline --all` to see the merged lines. Native and protot
 
 ## Repository identity (live)
 
-- Canonical name: **`ftc-engineering-portfolio`**
-- Live URL: `https://github.com/absingh-code/ftc-engineering-portfolio` (pushed 2026-12-16; one branch `main` and five tags)
+- Canonical name: **`ftc-APP-Abhi`** (renamed from `ftc-engineering-portfolio`; old URLs redirect)
+- Live URL: `https://github.com/absingh-code/ftc-APP-Abhi` (one branch `main` and five tags)
 - Default branch: `main`
 - Description: "FTC Team Hub engineering portfolio: 3 merged repositories, timeline, screenshots, native SwiftUI app source and App Store readiness audit."
 - Topics: `ftc`, `swiftui`, `ios`, `firebase`, `engineering-portfolio`, `robotics`.
-- Verified live (2026-12-16): repository page, Privacy Policy, Support and Issues URLs return HTTP 200.
+- Verified live (2026-12-20): repository page, Privacy Policy, Support and Issues URLs return HTTP 200 under the new name.

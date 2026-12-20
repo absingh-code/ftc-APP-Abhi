@@ -14,7 +14,7 @@ This folder preserves the two earlier GitHub repositories that led to the curren
 
 The earliest prototype of Team Hub (September 5 – October 5, 2026). It started as a single SwiftUI test app with SwiftData models, scouting, tasks, engineering notebook, ideas, messaging, Firebase sync and an unsigned IPA GitHub Actions workflow. The `build-desktop-snapshot-20260927` branch holds later HIG refresh, Xcode 26 build fixes, iPad orientation support, sideloading documentation and the App Intents metadata fix. The upstream default `main` branch (`4aa3c13`) is an ancestor of this snapshot. `Dev` has the same tip as `main`.
 
-This archive includes the original `FTCTeamHub/GoogleService-Info.plist` from the public upstream repository. That file contains Firebase client identifiers (API key, app ID, client ID) that Firebase treats as client configuration, not server secrets. The current app root does not track its Firebase plist and injects it from a CI secret or local file. If you reuse that old Firebase project, restrict the old API key and review its OAuth clients.
+This archive includes the original `FTCTeamHub/GoogleService-Info.plist` from the public upstream repository. That file contains Firebase client identifiers (API key, app ID, client ID) that Firebase treats as client configuration, not server secrets. The current app root tracks its own live public Firebase client plist and can override it from a CI secret. If you reuse that old Firebase project, restrict the old API key and review its OAuth clients.
 
 ### `archive/ftc-2026-2027-hig-revamp/`
 

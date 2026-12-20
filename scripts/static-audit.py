@@ -379,11 +379,29 @@ def main() -> int:
                 "revokeToken(withAuthorizationCode:" in view_model
                 and "authorizationCode" in view_model)
 
+    canonical_repo = "https://github.com/absingh-code/ftc-APP-Abhi"
+    old_repo = "github.com/absingh-code/ftc-engineering-portfolio"
+    team_source = (root / "Features/Team/TeamTabView.swift").read_text(encoding="utf-8") \
+        if (root / "Features/Team/TeamTabView.swift").is_file() else ""
+    audit.check("Settings links use the live repository name",
+                canonical_repo in team_source and old_repo not in team_source
+                and all(path in team_source for path in [
+                    "/blob/main/docs/app-store/privacy-policy.md",
+                    "/blob/main/docs/app-store/support.md", "/issues"]))
+    store_docs = root / "docs/app-store"
+    stale_docs = [path.name for path in sorted(store_docs.glob("*.md"))
+                  if old_repo in path.read_text(encoding="utf-8")] if store_docs.is_dir() else ["missing"]
+    live_docs = all((store_docs / name).is_file()
+                    and canonical_repo in (store_docs / name).read_text(encoding="utf-8")
+                    for name in ["privacy-policy.md", "support.md", "app-store-listing.md", "apple-developer-cider.md"])
+    audit.check("App Store docs use the live repository name", not stale_docs and live_docs,
+                "; ".join(stale_docs[:5]))
+
     app_unit = count_tests(root / "Tests/FTCTeamHubTests.swift")
     native = count_tests(root / "Tests/NativeCollaborationTests.swift")
     ui_tests = count_tests(root / "UITests/WorkspaceSmokeTests.swift")
-    audit.check("app unit tests present", app_unit >= 18, f"{app_unit} test functions")
-    audit.check("native integration test present", native >= 1, f"{native} test function")
+    audit.check("app unit tests present", app_unit >= 20, f"{app_unit} test functions")
+    audit.check("native integration test present", native >= 2, f"{native} test functions")
     audit.check("UI smoke tests present", ui_tests >= 10, f"{ui_tests} test functions")
 
     for relative in [

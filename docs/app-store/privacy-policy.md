@@ -4,7 +4,7 @@
 **App:** Team Hub (FTC team workspace), version 2.0
 **Operator:** Wild Circuits FTC Team 36611, a community robotics team project
 
-**Public URL:** `https://github.com/absingh-code/ftc-engineering-portfolio/blob/main/docs/app-store/privacy-policy.md`
+**Public URL:** `https://github.com/absingh-code/ftc-APP-Abhi/blob/main/docs/app-store/privacy-policy.md`
 
 Team Hub is an independent team workspace app for FIRST Tech Challenge teams. It is not affiliated with, sponsored by, or endorsed by FIRST or its partners. This policy explains what data the app processes, why, and what choices you have.
 
@@ -77,4 +77,4 @@ Our service providers may process data in countries other than yours. Where requ
 
 We may update this policy when the app or legal requirements change. The effective date at the top will change, and material updates will be noted in the repository or app support page.
 
-Questions or requests: use the **Support** page or open an issue at `https://github.com/absingh-code/ftc-engineering-portfolio/issues` titled "Privacy request" with **no personal data**, and ask for a private contact channel. Do not post personal data, account details, or student information in a public issue.
+Questions or requests: use the **Support** page or open an issue at `https://github.com/absingh-code/ftc-APP-Abhi/issues` titled "Privacy request" with **no personal data**, and ask for a private contact channel. Do not post personal data, account details, or student information in a public issue.

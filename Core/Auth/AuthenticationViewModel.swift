@@ -784,10 +784,7 @@ final class AuthenticationViewModel {
             if autoSelect { openPreferredTeam(uid: user.id) }
         } catch {
             guard request == generation else { return }
-            let failure = error as NSError
-            let networkFailure = failure.domain == NSURLErrorDomain && failure.code == NSURLErrorNotConnectedToInternet
-                || failure.domain == "FIRFirestoreErrorDomain" && [4, 14].contains(failure.code)
-            if restoringAccount, networkFailure, let url = try? membershipURL(uid: user.id),
+            if restoringAccount, Self.isConnectivityFailure(error), let url = try? membershipURL(uid: user.id),
                let data = try? Data(contentsOf: url),
                let cache = try? JSONDecoder().decode(MembershipSnapshot.self, from: data), cache.usable {
                 teams = cache.teams
@@ -822,6 +819,12 @@ final class AuthenticationViewModel {
         return code
     }
 
+    private static func isConnectivityFailure(_ error: Error) -> Bool {
+        let failure = error as NSError
+        return (failure.domain == NSURLErrorDomain && failure.code == NSURLErrorNotConnectedToInternet)
+            || (failure.domain == "FIRFirestoreErrorDomain" && [4, 14].contains(failure.code))
+    }
+
     /// Creates a new private workspace and makes the caller its first
     /// administrator. The workspace, member and membership index are written
     /// in one batch; Firestore rules require all three and reject an existing
@@ -832,7 +835,8 @@ final class AuthenticationViewModel {
             throw WorkspaceError.message("Sign in with a verified email before creating a team.")
         }
         let teamName = name.trimmed
-        guard !teamName.isEmpty, teamName.count <= 80 else {
+        // Firestore rules size strings as Unicode scalars, not grapheme clusters.
+        guard !teamName.isEmpty, teamName.unicodeScalars.count <= 80 else {
             throw WorkspaceError.message("Enter a team name up to 80 characters.")
         }
         let digits = number.trimmed
@@ -858,12 +862,19 @@ final class AuthenticationViewModel {
         do {
             try await batch.commit()
         } catch {
-            throw WorkspaceError.message("Couldn’t create the team. Choose a different workspace code and try again.")
+            if Self.isConnectivityFailure(error) {
+                throw WorkspaceError.message("Couldn’t reach the team service. Check your connection and try again.")
+            }
+            let failure = error as NSError
+            if failure.domain == "FIRFirestoreErrorDomain" && failure.code == 7 {
+                throw WorkspaceError.message("Couldn’t create the team. Choose a different workspace code and try again.")
+            }
+            throw WorkspaceError.message("Couldn’t create the team. Try again.")
         }
         await refreshMemberships(autoSelect: false)
         if let created = teams.first(where: { $0.id == workspaceID }) {
             open(created)
-        } else {
+        } else if membershipError == nil {
             membershipError = "The team was created, but its access could not be loaded. Tap Check Team Access Again."
         }
     }
@@ -877,21 +888,55 @@ final class AuthenticationViewModel {
         }
         let tenant = db.collection("workspaces").document(key)
         let invitation = tenant.collection("invites").document(user.email)
-        let invite = try await invitation.getDocument(source: .server)
-        guard invite.get("active") as? Bool == true, let role = invite.get("role") as? String else {
-            throw WorkspaceError.message("There’s no active invitation for this email and workspace code.")
-        }
         let member = tenant.collection("members").document(user.id)
         let index = db.collection("workspaceUsers").document(user.id).collection("memberships").document(key)
-        let batch = db.batch()
-        batch.setData([
-            "name": user.name, "role": role, "active": true,
-            "joinedAt": FieldValue.serverTimestamp()
-        ], forDocument: member)
-        batch.setData(["joinedAt": FieldValue.serverTimestamp()], forDocument: index)
-        batch.updateData(["active": false, "acceptedBy": user.id], forDocument: invitation)
-        try await batch.commit()
-        await refreshMemberships()
+        do {
+            let invite = try await invitation.getDocument(source: .server)
+            guard invite.get("active") as? Bool == true, let role = invite.get("role") as? String else {
+                throw WorkspaceError.message("There’s no active invitation for this email and workspace code.")
+            }
+            guard ["member", "scout", "viewer"].contains(role) else {
+                throw WorkspaceError.message("This invitation isn’t valid. Ask an administrator to send a new one.")
+            }
+            // A teammate who already has access must not overwrite their role or
+            // membership document. Refresh and open the team instead.
+            let existing = try await member.getDocument(source: .server)
+            if existing.get("active") as? Bool == true {
+                await refreshMemberships(autoSelect: false)
+                if let current = teams.first(where: { $0.id == key }) {
+                    open(current)
+                } else if membershipError == nil {
+                    membershipError = "You already have access to this team. Tap Check Team Access Again."
+                }
+                return
+            }
+            let batch = db.batch()
+            batch.setData([
+                "name": user.name, "role": role, "active": true,
+                "joinedAt": FieldValue.serverTimestamp()
+            ], forDocument: member)
+            batch.setData(["joinedAt": FieldValue.serverTimestamp()], forDocument: index)
+            batch.updateData(["active": false, "acceptedBy": user.id], forDocument: invitation)
+            try await batch.commit()
+        } catch let error as WorkspaceError {
+            throw error
+        } catch {
+            if Self.isConnectivityFailure(error) {
+                throw WorkspaceError.message("Couldn’t reach the team service. Check your connection and try again.")
+            }
+            let failure = error as NSError
+            if failure.domain == "FIRFirestoreErrorDomain" && failure.code == 7 {
+                throw WorkspaceError.message("Couldn’t accept this invitation. It may have expired or changed. Ask an administrator to resend it, then try again.")
+            }
+            throw WorkspaceError.message("Couldn’t accept the invitation. Try again.")
+        }
+        // Open the team that was just joined, not the last-used team.
+        await refreshMemberships(autoSelect: false)
+        if let accepted = teams.first(where: { $0.id == key }) {
+            open(accepted)
+        } else if membershipError == nil {
+            membershipError = "The invitation was accepted, but the team could not be loaded. Tap Check Team Access Again."
+        }
     }
 
     func open(_ access: TeamAccess) {

@@ -333,7 +333,7 @@ final class SharedWorkspace {
         let normalized = email.trimmed.lowercased()
         guard running, team.canCoordinate, ["member", "scout", "viewer"].contains(role),
               normalized.count <= 254, normalized.range(of: #"^[^@/\s]+@[^@/\s]+\.[^@/\s]+$"#, options: .regularExpression) != nil else {
-            throw WorkspaceError.message("Enter the teammate’s Google email and role.")
+            throw WorkspaceError.message("Enter the teammate’s sign-in email and role.")
         }
         try await tenant.collection("invites").document(normalized).setData([
             "role": role, "active": true, "invitedBy": uid, "invitedAt": FieldValue.serverTimestamp()

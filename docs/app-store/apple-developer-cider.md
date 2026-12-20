@@ -6,7 +6,7 @@ Checked against [cider.hackclub.com](https://cider.hackclub.com/) and the `hackc
 
 | Cider requirement | Team Hub status |
 |---|---|
-| Open-source, original, unique app in SwiftUI | Met: native SwiftUI app, MIT License in `LICENSE`, public repository `absingh-code/ftc-engineering-portfolio`. |
+| Open-source, original, unique app in SwiftUI | Met: native SwiftUI app, MIT License in `LICENSE`, public repository `absingh-code/ftc-APP-Abhi`. |
 | At least 40 hours and Hackatime logging | **User action:** the live site requires Hackatime to log progress while building. Track honestly; this repository does not contain or invent Hackatime hours. Add the shared Hackatime project link to the submission. |
 | At least five unique screens | Met: 17 real 2.0 CI simulator screenshots in `docs/screenshots/` and 49 SwiftUI views in source. |
 | At least three core features that work together | Met in source and CI build: match/scouting workspace, team chat and shared records, robot issues/readiness/practice, Operations/finance, any-team workspace creation with invite codes, local assistant. |
@@ -31,7 +31,7 @@ Checked against [cider.hackclub.com](https://cider.hackclub.com/) and the `hackc
 
 **Description**: Team Hub is a native iOS workspace for FIRST Tech Challenge teams. It brings match-day briefings, scouting, team chat, robot issue and readiness logs, practice trials, an engineering notebook, and coordinator-only finance and operations into one app. Any verified account can create its own private team workspace and invite teammates with a code, without setting up Firebase. I built it for FTC teams like Wild Circuits 36611 so practice notes and competition decisions stay in one place instead of scattered chats and spreadsheets.
 
-**GitHub URL**: https://github.com/absingh-code/ftc-engineering-portfolio
+**GitHub URL**: https://github.com/absingh-code/ftc-APP-Abhi
 
 **How did you build this**: I built the app in SwiftUI with SwiftData for the local projection, Firebase Authentication and Firestore for team sync, and XcodeGen for the project. I used GitHub Actions macOS runners to compile, test and build the unsigned app and to capture simulator screenshots. [Personalize this paragraph with your own build story and be honest about any tools you used.]
 

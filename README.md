@@ -2,13 +2,13 @@
 
 **One structured home for the Team Hub app journey: three original repositories, 229 upstream commits, 17 real 2.0 CI screenshots, 174 emulator tests, a live shared backend and the current 2.0 SwiftUI app.**
 
-**Live repository:** [github.com/absingh-code/ftc-engineering-portfolio](https://github.com/absingh-code/ftc-engineering-portfolio) (branch `main`). The Privacy Policy, Support and issue links used by the app are live and verified HTTP 200.
+**Live repository:** [github.com/absingh-code/ftc-APP-Abhi](https://github.com/absingh-code/ftc-APP-Abhi) (branch `main`; renamed from `ftc-engineering-portfolio`, old links redirect). The Privacy Policy, Support and issue links used by the app are live and verified HTTP 200.
 
 Team Hub is a native iOS/iPadOS workspace for FIRST Tech Challenge teams. It covers match-day briefings, scouting, team lookup, watchlists, engineering records, robot readiness, practice, team chat, match film, an on-device assistant, and coordinator-only finance and operations.
 
 > **App Store status:** Team Hub 2.0 (11) compiles and passes tests in CI, and its shared Firebase backend is live at `wild-circuits-team-hub`, so any verified account can create its own team workspace without Firebase setup. It is **not ready to submit yet**: the CI IPAs are unsigned, Sign in with Apple needs the paid Apple Developer capability, and device tests, submission screenshots and the App Store Connect record are still open. Read the verdict and checklist in [`docs/app-store/README.md`](docs/app-store/README.md).
 
-**Visual portfolio page:** open [`index.html`](index.html) in a browser, or enable GitHub Pages on `main` (root) to publish it at `https://absingh-code.github.io/ftc-engineering-portfolio/`.
+**Visual portfolio page:** open [`index.html`](index.html) in a browser, or enable GitHub Pages on `main` (root) to publish it at `https://absingh-code.github.io/ftc-APP-Abhi/`.
 
 ---
 
@@ -161,11 +161,11 @@ Expected: Swift structural check passes; static audit passes; emulator reports *
 - **No cloud AI in the current app:** optional Local Assistant runs on device (Apple Foundation Models or MLX Qwen 2.5 0.5B 4-bit). Archived classic app code contains historical Gemini work only under `archive/app-v1/`.
 - **No tracking/ads/analytics SDKs; no in-app purchases.** Privacy policy, support and App Privacy answer drafts are in `docs/app-store/`.
 - **Account deletion:** in-app deletion with reauthentication, sole-administrator handoff, invite cancellation, Firebase account deletion and local cleanup retry exists in source. Team-owned records and inactive display names remain as disclosed in the privacy policy.
-- **Secrets:** root does not track `GoogleService-Info.plist`; CI injects it. No private keys or signing material found. Archived prototype/classic snapshots include their original public Firebase client plist from upstream; restrict old API keys if reused.
+- **Secrets:** root tracks the live public Firebase client config at `Resources/GoogleService-Info.plist` so local builds work with no setup; CI can override it with a secret. No private keys or signing material found. Archived prototype/classic snapshots include their original public Firebase client plist from upstream; restrict old API keys if reused.
 
 ## Provenance and license
 
 - Merged upstream repositories: `https://github.com/FTC-wildcircuits/FTC-2026-2027`, `https://github.com/absingh-code/app`, `https://github.com/absingh-code/FTCTeamHub`.
-- Live repository: `https://github.com/absingh-code/ftc-engineering-portfolio` (branch `main`; 5 tags; Privacy Policy, Support and issue links verified HTTP 200 on 2026-12-16).
+- Live repository: `https://github.com/absingh-code/ftc-APP-Abhi` (branch `main`; 5 tags; renamed from `ftc-engineering-portfolio`; Privacy Policy, Support and issue links verified HTTP 200 on 2026-12-20).
 - Released under the MIT License; see [LICENSE](LICENSE). Upstream snapshots in `archive/` are kept for provenance.
 - Team Hub is an independent FTC team project and is not affiliated with, sponsored by, or endorsed by FIRST. Public competition data comes from FTCScout; verify official results with FIRST.
