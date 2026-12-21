@@ -151,14 +151,16 @@ merged into a teammate's revision.
 
 ## Verification status
 
-- Firestore/Auth emulator: **174 tests pass** — 14 collaboration tests in
-  `firebase/workspace.test.mjs` plus 160 edge-case tests in
+- Firestore/Auth emulator: **176 tests pass** — 14 collaboration tests in
+  `firebase/workspace.test.mjs` plus 162 edge-case tests in
   `firebase/edge-cases.test.mjs`. Coverage includes coordinator-only finance
   reads/writes, role and outsider denial, cross-team isolation, 17-member teams,
   workspace creation and duplicate-code rejection, email-bound invite acceptance,
   promotion/revocation, finance validation bounds, approver preservation, part
-  plan and meeting rules, restore routing, and real Auth emulator Google
-  sessions. Run with:
+  plan and meeting rules, restore routing, real Auth emulator Google sessions,
+  real email/password create-team, invite, join, unverified denial, active role
+  preservation, finance denial and revoke/re-invite/rejoin flows, plus a separate
+  verified-email claims test for mixed-case invites. Run with:
 
   ```bash
   PATH="../.tools/node/node-v22.14.0-win-x64:$PATH" \

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Team Hub — FTC Engineering Portfolio</title>
-<meta name="description" content="Team Hub engineering portfolio: three merged repositories, timeline, 17 real 2.0 CI screenshots, native SwiftUI app with a live shared backend, 174 emulator tests and App Store readiness audit.">
+<meta name="description" content="Team Hub engineering portfolio: three merged repositories, timeline, 17 real 2.0 CI screenshots, native SwiftUI app with a live shared backend, 176 emulator tests and App Store readiness audit.">
 <style>
   :root {
     --bg: #071018;
@@ -222,8 +222,8 @@
         <h1>Team Hub<span>.</span><br>Prototype to 2.0.</h1>
         <p class="lede">Three original repositories, 229 upstream commits, one native SwiftUI workspace for FIRST Tech Challenge teams. This portfolio explains how the app evolved, shows the real 2.0 CI captures, and tracks the app from coordinator-only finance privacy to a live shared backend and App Store preparation.</p>
         <div class="pills">
-          <span class="pill good">174/174 emulator tests</span>
-          <span class="pill good">31 tests pass</span>
+          <span class="pill good">176/176 emulator tests</span>
+          <span class="pill good">32 tests pass</span>
           <span class="pill">2.0 (11) CI build</span>
           <span class="pill">Live backend</span>
           <span class="pill warn">Signed build pending Apple Developer</span>
@@ -245,7 +245,7 @@
       <div class="stat"><b>3</b><span>repositories merged with history</span></div>
       <div class="stat"><b>229</b><span>upstream commits preserved</span></div>
       <div class="stat"><b>17</b><span>real 2.0 CI simulator captures</span></div>
-      <div class="stat"><b>174</b><span>Firestore/Auth emulator tests pass</span></div>
+      <div class="stat"><b>176</b><span>Firestore/Auth emulator tests pass</span></div>
     </div>
   </section>
 
@@ -365,12 +365,20 @@
           <div class="chips"><span class="tag">This repository</span><span class="tag">233 commits before portfolio commit</span><span class="tag">Mac checklist ready</span></div>
         </div>
       </article>
-      <article class="era current">
+      <article class="era">
         <div class="when">DEC 17<br>2026</div>
         <div class="body">
           <h3>Live backend, 2.0 CI build and timestamp fix</h3>
           <p>The shared Firebase project <code>wild-circuits-team-hub</code> goes live with Email/Password and Google providers, deployed rules and the <code>records.data</code> index override; a live REST smoke test verifies workspace creation and chat. CI run <code>50231836590</code> passes all four jobs (19 unit, 2 native integration, 10 UI tests) and builds two verified unsigned 2.0 (11) IPAs. Commit <code>1db9702</code> fixes SwiftData resetting <code>updated</code> timestamps to 2001 across nine models; commit <code>c68c989</code> adds coordinator removal of reported chat messages and finishes the <code>updatedAt</code> cleanup with an audit guard. Commits <code>2217e58</code>–<code>d814a6d</code> fix deleted-message removal, track the live Firebase client config for zero-setup sign-in, and clear the iOS 26 tab bar.</p>
           <div class="chips"><span class="tag">Live backend</span><span class="tag">d814a6d</span><span class="tag">19 unit + 2 native + 10 UI</span><span class="tag">2 IPAs verified</span></div>
+        </div>
+      </article>
+      <article class="era current">
+        <div class="when">DEC 20<br>2026</div>
+        <div class="body">
+          <h3>Onboarding edge cases, CI rerun and repository rename</h3>
+          <p>Commit <code>bac18cc</code> hardens team creation and invite acceptance: clear connectivity and invite errors, role validation, no role downgrade for an active member, and opening the newly joined team. Real Auth emulator email/password tests cover create team, invite, join, unverified denial, revoke, re-invite and rejoin (162 edge cases; 176 total). The repository is renamed to <code>absingh-code/ftc-APP-Abhi</code>, and all live links are updated. CI run <code>50586177643</code> passes all four jobs with 20 unit, 2 native integration, 10 UI and 176 emulator tests, and both unsigned 2.0 (11) IPAs verify. The 17 screenshots remain from run <code>50231836590</code>.</p>
+          <div class="chips"><span class="tag">176/176 emulator tests</span><span class="tag">20 unit + 2 native + 10 UI</span><span class="tag">bac18cc</span><span class="tag">ftc-APP-Abhi</span><span class="tag">2 IPAs verified</span></div>
         </div>
       </article>
     </div>
@@ -412,7 +420,7 @@
         <h3>Coordinator-only finance</h3>
         <p>Budgets, ledger entries and purchases live in <code>financeRecords</code>, readable and writable only by active <code>admin</code> and <code>mentor</code> accounts. Rules reject finance kinds in <code>records</code>, client cache is purged fail-closed for other roles, coordinator workspaces require an online role check, and Team Handoff deduplicates and exports finance records.</p>
         <ul>
-          <li>174 emulator tests cover finance denial, validation bounds and approver preservation.</li>
+          <li>176 emulator tests cover finance denial, validation bounds, approver preservation and onboarding edge cases.</li>
           <li>Legacy pre-2.0 finance docs in <code>records</code> need a one-time migration.</li>
         </ul>
       </article>
@@ -459,13 +467,14 @@
         <h3><span class="dot ok"></span>Done and verified</h3>
         <ul>
           <li>Live shared backend <code>wild-circuits-team-hub</code>: Email/Password and Google providers enabled, rules and <code>records.data</code> index override deployed; REST smoke test for workspace creation and chat passed and cleaned up.</li>
-          <li>CI run <code>50231836590</code> (commit <code>d814a6d</code>): all four jobs pass; 19 unit + 2 native integration + 10 UI tests pass; two unsigned 2.0 (11) IPAs verified with live plist, URL scheme, privacy manifest and export key.</li>
+          <li>CI run <code>50586177643</code> (commit <code>bac18cc</code>): all four jobs pass; 20 unit + 2 native integration + 10 UI tests and 176/176 emulator tests pass; two unsigned 2.0 (11) IPAs verified with live plist, URL scheme, privacy manifest, export key and matching <code>sha256.txt</code>.</li>
           <li><code>PrivacyInfo.xcprivacy</code> embedded in CI IPAs: tracking off, seven linked data types, reasons <code>CA92.1</code> and <code>E174.1</code>; <code>ITSAppUsesNonExemptEncryption = false</code>.</li>
           <li>Opaque 1024×1024 RGB app icon (no alpha); privacy policy, support page, listing draft and reviewer notes in <code>docs/app-store/</code>; Settings links to Privacy, Support and issues.</li>
           <li>Repository live at <a href="https://github.com/absingh-code/ftc-APP-Abhi">absingh-code/ftc-APP-Abhi</a> (renamed from <code>ftc-engineering-portfolio</code>); Privacy Policy, Support and issue links verified HTTP 200 on 2026-12-20.</li>
+          <li>Team create/join edge cases fixed in commit <code>bac18cc</code>: clear errors, role validation, no active-role downgrade and opening the newly joined team; real email/password setup, join and rejoin flows pass in the emulator.</li>
           <li>SwiftData <code>updated</code> timestamp bug fixed across nine models with a regression test; Accessibility XXXL sign-in layout fixed; artificial launch overlay removed.</li>
           <li>Sign in with Apple and account deletion compiled in 2.0 CI IPAs.</li>
-          <li>Static audit checks all of the above plus 174/174 emulator tests passing.</li>
+          <li>Static audit checks all of the above plus 176/176 emulator tests passing.</li>
         </ul>
       </article>
       <article class="card no">
@@ -499,7 +508,7 @@
 ├── index.html                this visual page
 ├── App/ Core/ Features/ ...   Team Hub 2.0 source
 ├── Resources/PrivacyInfo.xcprivacy
-├── firebase/                 rules, indexes, 174 emulator tests
+├── firebase/                 rules, indexes, 176 emulator tests
 ├── docs/                     app docs + docs/app-store/
 ├── portfolio/                timeline, changelog, gallery, ledger
 ├── archive/
@@ -519,7 +528,7 @@ open FTCTeamHub.xcodeproj
         <p style="margin-top:10px">No Firebase file download is needed. The live public client config is tracked in <code>Resources/GoogleService-Info.plist</code>.</p>
         <p style="margin-top:12px">Full signed-export steps: <code>docs/signed-build.md</code>. Build and emulator verification: <code>docs/release.md</code>.</p>
         <div class="kicker" style="margin-top:18px">Current evidence</div>
-        <p>174/174 Firestore/Auth emulator tests pass · CI run <code>50231836590</code> (commit <code>d814a6d</code>) passes all four jobs with 19 unit + 2 native integration + 10 UI tests · Swift sanity passes (66 files, 236 types, 24 models, 49 views) · static audit 0 failures (79-file 2.0 manifest) · two unsigned 2.0 (11) IPAs verified with live <code>wild-circuits-team-hub</code> plist · live backend REST smoke test passed.</p>
+        <p>176/176 Firestore/Auth emulator tests pass · CI run <code>50586177643</code> (commit <code>bac18cc</code>) passes all four jobs with 20 unit + 2 native integration + 10 UI tests · Swift sanity passes (66 files, 236 types, 24 models, 49 views) · static audit 0 failures (79-file 2.0 manifest) · two unsigned 2.0 (11) IPAs verified with live <code>wild-circuits-team-hub</code> plist · live backend REST smoke test passed.</p>
       </div>
     </div>
   </section>

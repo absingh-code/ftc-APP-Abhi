@@ -1,6 +1,6 @@
 # Wild Circuits Team Hub 1.5 (10) — Unsigned iOS Release Report
 
-> **2.0 status note (2026-12-17):** the detailed report and both IPAs below describe 1.5 (10), commit `bc05ca7`, and remain the historical release evidence in `release/`. The working tree is now Team Hub 2.0 (11). GitHub Actions run `50231836590` (commit `d814a6d`) passes all four jobs, with 19 unit + 2 native integration + 10 UI smoke tests and two unsigned 2.0 (11) IPAs verified with embedded `wild-circuits-team-hub` config, Google URL scheme, privacy manifest and export-compliance key. The shared backend `wild-circuits-team-hub` is live and passed a REST smoke test (test data deleted). The App Store readiness verdict is still **not ready to submit** because paid Apple Developer membership/signing, the Sign in with Apple capability and Firebase Apple provider, live interactive Google/Apple/email and device tests, App Store submission screenshots and the App Store Connect record are incomplete. See [`app-store/README.md`](app-store/README.md), [`known-limitations.md`](known-limitations.md) and [`release.md`](release.md).
+> **2.0 status note (2026-12-20):** the detailed report and both IPAs below describe 1.5 (10), commit `bc05ca7`, and remain the historical release evidence in `release/`. The working tree is now Team Hub 2.0 (11). GitHub Actions run `50586177643` (commit `bac18cc`) passes all four jobs, with 20 unit + 2 native integration + 10 UI smoke tests, 176/176 emulator tests and two unsigned 2.0 (11) IPAs verified with embedded `wild-circuits-team-hub` config, Google URL scheme, privacy manifest and export-compliance key. The repository is now `absingh-code/ftc-APP-Abhi`; live Privacy Policy, Support and issue URLs returned HTTP 200 on 2026-12-20. The shared backend `wild-circuits-team-hub` is live and passed a REST smoke test (test data deleted). The App Store readiness verdict is still **not ready to submit** because paid Apple Developer membership/signing, the Sign in with Apple capability and Firebase Apple provider, live interactive Google/Apple/email and device tests, App Store submission screenshots and the App Store Connect record are incomplete. See [`app-store/README.md`](app-store/README.md), [`known-limitations.md`](known-limitations.md) and [`release.md`](release.md).
 
 **Prepared:** 2026-12-06
 **Release channel:** Unsigned physical-device IPA for authorized sideload signing
@@ -119,7 +119,7 @@ The captures show a coherent dark/light native system, a consistent 20-point con
 - At Accessibility XXXL, the 1.5 sign-in chips hyphenated mid-word and pushed the Google card below the fold; 2.0 hides the chip row and fits all sign-in buttons.
 - The fixture's Home capture shows “Match time unavailable” because it has no scheduled start. Time/zone rendering is code-verified, not capture-verified.
 
-These 1.5 limits are recorded in `docs/known-limitations.md`; the 2.0 fixes are verified in CI run `50231836590`.
+These 1.5 limits are recorded in `docs/known-limitations.md`; the 2.0 fixes are verified in CI run `50586177643` (and earlier run `50231836590`).
 
 ### 3.5 Server configuration
 

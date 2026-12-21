@@ -185,7 +185,7 @@ No inference request leaves the device. The only network calls in this path are 
 | Unit tests (18) | Toast, scout feed, cached API, membership snapshots, legacy decoding, match identity, practice math, CSV, shortlist revision, finance/operations math and record round trips, etc. |
 | Native integration (1) | Two Firebase iOS SDK clients, shared records, durable outbox replay after relaunch. |
 | UI smoke (10) | Launch, sign-in states, tab navigation, scouting, watchlist, brief, practice, issues, chat, settings. |
-| Rules/collaboration (174) | 14 collaboration tests plus 160 edge-case tests: workspace creation and duplicate-code rejection, email-bound invite acceptance and workspace code, many-member teams, multi-team isolation, coordinator-only finance reads/writes, finance validation bounds and approver preservation, part plan/meeting roles, restore routing and real Auth emulator Google sessions. |
+| Rules/collaboration (176) | 14 collaboration tests plus 162 edge-case tests: workspace creation and duplicate-code rejection, email-bound invite acceptance and workspace code, real Auth emulator Google and email/password sessions, unverified denial, no role downgrade for an active member, revoke/re-invite/rejoin, many-member teams, multi-team isolation, coordinator-only finance reads/writes, finance validation bounds and approver preservation, part plan/meeting roles and restore routing. |
 
 The simulator suite runs against seeded fixtures with `--ui-testing-*` arguments, so it does not need a live account. The Firebase suite uses synthetic emulator identities.
 

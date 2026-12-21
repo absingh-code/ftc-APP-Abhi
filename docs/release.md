@@ -13,7 +13,7 @@
 | Java | 21 for the Firestore emulator |
 | pnpm | 11.25.0 for the Firebase test workspace |
 
-`project.yml` pins Firebase 12.6.0, GoogleSignIn 9.0.0, MLX 0.31.6, and MLXLM 2.31.3. The 2.0 source declares version 2.0, build 11. It also adds `Resources/PrivacyInfo.xcprivacy` and sets `ITSAppUsesNonExemptEncryption = false` in `Resources/Info.plist`. CI run `50231836590` (commit `d814a6d`) builds the unsigned 2.0 (11) archive and two IPAs as GitHub Actions artifacts; the files in `release/` are still the 1.5 (10) archives.
+`project.yml` pins Firebase 12.6.0, GoogleSignIn 9.0.0, MLX 0.31.6, and MLXLM 2.31.3. The 2.0 source declares version 2.0, build 11. It also adds `Resources/PrivacyInfo.xcprivacy` and sets `ITSAppUsesNonExemptEncryption = false` in `Resources/Info.plist`. CI run `50586177643` (commit `bac18cc`) builds the unsigned 2.0 (11) archive and two IPAs as GitHub Actions artifacts; the files in `release/` are still the 1.5 (10) archives.
 
 Before any App Store submission, run the App Review guideline cross-check and Mac checklist in [`app-store/README.md`](app-store/README.md). The readiness verdict is **not ready to submit yet**: compile, simulator tests, live backend smoke tests, static audit and unsigned IPAs now pass, but a signed archive with the Apple capability/provider, live interactive Google/Apple/email and device tests, 2.0 submission screenshots, App Store Connect answers and a seeded demo account are still required. Privacy/support text is in [`app-store/privacy-policy.md`](app-store/privacy-policy.md), [`app-store/support.md`](app-store/support.md), [`app-store/app-store-listing.md`](app-store/app-store-listing.md) and [`app-store/review-notes.md`](app-store/review-notes.md).
 
@@ -73,7 +73,7 @@ PATH="../.tools/node/node-v22.14.0-win-x64:$PATH" \
   "node --test firebase/workspace.test.mjs firebase/edge-cases.test.mjs"
 ```
 
-Expected: `swift-sanity` passes, the static audit passes against `release/app-source-manifest.2.0.txt`, the self-test catches its forbidden fixtures, and the emulator reports 174/174. These checks do **not** compile SwiftUI, render a screen, or install an app. A green run is source evidence only.
+Expected: `swift-sanity` passes, the static audit passes against `release/app-source-manifest.2.0.txt`, the self-test catches its forbidden fixtures, and the emulator reports 176/176. These checks do **not** compile SwiftUI, render a screen, or install an app. A green run is source evidence only.
 
 After changing app-target sources, regenerate the manifest deliberately:
 
@@ -146,7 +146,7 @@ python3 scripts/static-audit.py
 
 `verify-ipa.py` checks the ZIP, bundle, plist, Mach-O platform/CPU/min-OS, unsigned state, Firebase configuration, Google URL scheme, asset catalog, and published SHA-256. `static-audit.py` re-hashes every app-target file against a manifest, checks git HEAD, and rejects cloud-AI providers, private keys, signing files, and unapproved `.env` files. Its `--self-test` proves the forbidden-file scan rejects a temporary `.p8`/`.env` fixture.
 
-`release/app-source-manifest.txt` describes the source used for the delivered `1.5 (10)` IPAs. The 2.0 app target is recorded separately in `release/app-source-manifest.2.0.txt` (79 files) and checked by the default audit. CI run `50231836590` (commit `d814a6d`) builds two unsigned 2.0 (11) IPAs as workflow artifacts and passes the simulator tests; `release/` still contains only the 1.5 (10) archives. The default audit no longer reports 2.0 source drift; it only warns while packaging or documentation changes are uncommitted. Regenerate `release/app-source-manifest.2.0.txt` with `--write-manifest` after any app-target change and verify the new run before recording a new commit. Never regenerate the manifest to hide an unintended change: it is a drift detector, not proof that a binary came from the current tree.
+`release/app-source-manifest.txt` describes the source used for the delivered `1.5 (10)` IPAs. The 2.0 app target is recorded separately in `release/app-source-manifest.2.0.txt` (79 files) and checked by the default audit. CI run `50586177643` (commit `bac18cc`) builds two unsigned 2.0 (11) IPAs as workflow artifacts and passes the simulator tests and 176/176 emulator tests; `release/` still contains only the 1.5 (10) archives. The default audit no longer reports 2.0 source drift; it only warns while packaging or documentation changes are uncommitted. Regenerate `release/app-source-manifest.2.0.txt` with `--write-manifest` after any app-target change and verify the new run before recording a new commit. Never regenerate the manifest to hide an unintended change: it is a drift detector, not proof that a binary came from the current tree.
 
 ## Reproduce the exact source
 

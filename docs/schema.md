@@ -178,7 +178,7 @@ Fields include:
 
 Account deletion does not remove team-owned records. It deactivates the member document with `role: member`, deletes the account's membership index, removes the account's personal watchlist, deletes the caller's own invite in teams they administer, and cancels active invitations in a team left with no administrator. The display name remains as roster history; member documents do not store email addresses, while other inactive invitation documents still contain the invited address. The client enforces the sole-administrator handoff and invite cancellation because rules cannot count active administrators.
 
-The rules are tested in the emulator; they are the security boundary, not the UI. The 2.0 source suite has **174 passing tests** (14 collaboration tests plus 160 edge-case tests), including coordinator-only finance reads and writes, any-team creation, invite acceptance, many-member teams, multi-team isolation, role changes, finance bounds, part plan and meeting roles, restore routing and real Auth emulator Google sessions. See [`operations.md`](operations.md) for the money model and permission matrix.
+The rules are tested in the emulator; they are the security boundary, not the UI. The 2.0 source suite has **176 passing tests** (14 collaboration tests plus 162 edge-case tests), including coordinator-only finance reads and writes, any-team creation, invite acceptance with Google and email/password sessions, active-member role preservation, revoke/re-invite/rejoin, many-member teams, multi-team isolation, role changes, finance bounds, part plan and meeting roles and restore routing. See [`operations.md`](operations.md) for the money model and permission matrix.
 
 ## 7. Limits
 

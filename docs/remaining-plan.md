@@ -20,7 +20,7 @@ in `records`, where Firestore cannot filter a collection `list` by kind.
 
 ## 2. Finish 2.0 device, live-account and signing verification (highest delivery priority)
 
-CI run `50231836590` (commit `d814a6d`) compiles 2.0 on macOS and passes all four jobs: 19 unit tests, 2 native integration tests (including coordinator removal of a reported chat message), 10 UI smoke tests, 174 emulator tests, and two verified unsigned IPAs. The live `wild-circuits-team-hub` backend has deployed rules and was smoke-tested through REST for email/password workspace creation and chat. Remaining:
+CI run `50586177643` (commit `bac18cc`) compiles 2.0 on macOS and passes all four jobs: 20 unit tests, 2 native integration tests (including coordinator removal of a reported chat message), 10 UI smoke tests, 176 emulator tests, and two verified unsigned IPAs. The live `wild-circuits-team-hub` backend has deployed rules and was smoke-tested through REST for email/password workspace creation and chat. Remaining:
 
 - Add UI tests for team creation, invite with workspace code, and coordinator-only finance visibility (the current UI smoke tests cover launch, sign-in/verification, home, work, scouting, chat, practice, robot issues, readiness and sprint screens).
 - Test interactive Google and email sign-in, verification-email delivery, password reset, create team, invite a scout/member/viewer, join with the workspace code, promote a member to admin, verify finance denial for non-coordinators, and test the 12-hour offline path separately for a member and a coordinator.

@@ -1,7 +1,7 @@
 # Master Specification — Requirement Traceability
 
 Source: `FTC-Team-Hub-2.0-ULTIMATE-MASTER-PROMPT.txt` (185,153 bytes, sections 1–57).
-Source tree: Wild Circuits Team Hub 2.0 (11). CI run `50231836590` (commit `d814a6d`) passes all four jobs and builds two verified unsigned 2.0 (11) IPAs with 19 unit + 2 native integration + 10 UI tests. The files in `release/` are the 1.5 (10) archives from `bc05ca7`. The live backend `wild-circuits-team-hub` is provisioned and REST smoke-tested.
+Source tree: Wild Circuits Team Hub 2.0 (11). CI run `50586177643` (commit `bac18cc`) passes all four jobs and builds two verified unsigned 2.0 (11) IPAs with 20 unit + 2 native integration + 10 UI tests and 176/176 emulator tests. The files in `release/` are the 1.5 (10) archives from `bc05ca7`. The live backend `wild-circuits-team-hub` is provisioned and REST smoke-tested.
 
 **Status key**
 
@@ -415,8 +415,8 @@ Nothing below is marked Verified on the strength of a view existing. Where a cla
 **Status: Partial**
 
 - 1.5 evidence: compile, 14 app unit + 1 native integration, 10 UI smoke, 9 rules/collaboration, provider schema, binary checks, index JSON validation.
-- 2.0 source evidence: `swift-sanity.py` structural checks; 174/174 Firebase emulator tests (14 collaboration + 160 edge cases: coordinator-only finance reads/writes, any-team creation and code-based invites, Google Auth emulator sessions, 17-member and multi-team isolation, finance validation bounds, part plan/meeting roles, restore routing); finance arithmetic and parsing unit tests in source; static audit and manifest.
-- 2.0 CI evidence (run `50231836590`, commit `d814a6d`): all four jobs pass; 19 unit + 2 native integration + 10 UI smoke tests; two unsigned 2.0 (11) IPAs verified; live backend REST smoke test passed (cleaned up); 17 2.0 simulator captures; 174/174 emulator tests.
+- 2.0 source evidence: `swift-sanity.py` structural checks; 176/176 Firebase emulator tests (14 collaboration + 162 edge cases: coordinator-only finance reads/writes, any-team creation and code-based invites, Google and email/password Auth emulator sessions, active-member role preservation, unverified denial, revoke/re-invite/rejoin, 17-member and multi-team isolation, finance validation bounds, part plan/meeting roles, restore routing); finance arithmetic and parsing unit tests in source; static audit and manifest.
+- 2.0 CI evidence (run `50586177643`, commit `bac18cc`): all four jobs pass; 20 unit + 2 native integration + 10 UI smoke tests; two unsigned 2.0 (11) IPAs verified; live backend REST smoke test passed (cleaned up); 17 2.0 simulator captures from run `50231836590`; 176/176 emulator tests.
 - Still not run for 2.0: signed archive, physical-device install, interactive live Google/Apple/email auth, account deletion, VoiceOver, camera, push, MLX on device, real scrimmage, reference comparison, iPad screenshots.
 
 ### 54. Unsigned IPA delivery
@@ -424,7 +424,7 @@ Nothing below is marked Verified on the strength of a view existing. Where a cla
 **Status: Verified**
 
 - Two real 1.5 IPAs in `release/`, both unsigned arm64 iOS device builds, with SHA-256, commit, version, build, bundle, min OS, SDK, and CI provenance.
-- CI run `50231836590` also produced two unsigned 2.0 (11) IPAs as GitHub artifacts; both were downloaded and verified (bundle, version 2.0, build 11, embedded `wild-circuits-team-hub` plist, Google URL scheme, privacy manifest, export key, matching `sha256.txt`). They are unsigned and expire as artifacts.
+- CI run `50586177643` also produced two unsigned 2.0 (11) IPAs as GitHub artifacts; both were downloaded and verified (bundle, version 2.0, build 11, embedded `wild-circuits-team-hub` plist, Google URL scheme, privacy manifest, export key, matching `sha256.txt`). They are unsigned and expire as artifacts.
 - No IPA was invented or rebuilt from source on this host.
 
 ### 55. Vertical slices

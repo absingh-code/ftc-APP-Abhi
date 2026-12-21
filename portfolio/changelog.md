@@ -203,3 +203,15 @@ This document explains what changed, why it mattered, and where to find it. For 
 - `index.html`: self-contained visual portfolio page for GitHub Pages or local viewing.
 - `docs/app-overview.md`: previous app README preserved.
 - Root `README.md`: portfolio landing page with quick links and Mac test instructions.
+
+---
+
+## K. Onboarding edge cases, CI rerun and repository rename — Dec 20
+
+- `Core/Auth/AuthenticationViewModel.swift`: `acceptInvite` validates the invite role, keeps an active member's existing role, refuses to switch to a different existing team, maps offline/expired/used invite failures, reloads memberships without auto-selecting an old team, and opens the newly joined team. `createTeam` enforces the 80-character limit on Unicode scalars and gives clearer connectivity, permission and generic errors. `isConnectivityFailure` centralizes offline detection for onboarding and membership refresh. `SharedWorkspace.swift` invite guidance says sign-in email.
+- `Tests/FTCTeamHubTests.swift`: added a workspace-code normalization and validation unit test (20 unit tests total).
+- `firebase/edge-cases.test.mjs`: added real Auth emulator email/password create-team, invite, join, unverified denial, no active-role downgrade, finance denial and revoke/re-invite/rejoin tests, plus a separate verified-email claims test for mixed-case invites (162 edge cases + 14 collaboration = 176/176 passing).
+- `Features/Team/TeamTabView.swift`, `docs/app-store/*`, `README.md`, `index.html`, `portfolio/*`, `archive/README.md`: updated live links to the renamed repository `absingh-code/ftc-APP-Abhi` (Privacy Policy, Support and issue URLs verified HTTP 200 on 2026-12-20) and removed stale setup text.
+- `scripts/static-audit.py`: checks that Settings and App Store docs use the live repository URL; thresholds raised to 20 unit, 2 native and 10 UI tests. Source manifest regenerated: 79 files.
+- CI run `50586177643` on commit `bac18cc`: all four jobs pass; 20 unit + 2 native integration + 10 UI smoke tests and 176/176 emulator tests pass; both unsigned 2.0 (11) IPAs verified against `sha256.txt`, embedded plist, Google URL scheme, privacy manifest and export-compliance key.
+- Verdict: still **not ready to submit** until paid Apple Developer signing, the Apple capability/provider, live device/account tests, submission screenshots and App Store Connect are complete.

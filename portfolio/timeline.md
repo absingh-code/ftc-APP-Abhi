@@ -81,6 +81,15 @@ Three repositories are merged into one structured repository with preserved Git 
 - **Layout fix:** Accessibility XXXL sign-in hides the decorative chip row and fits Email, Apple and Google sign-in buttons without hyphenation. The artificial launch overlay was removed. Home, Hub and Robot Issue add bottom clearance for the iOS 26 floating tab bar; Robot Issue adds a keyboard Done button, and the UI test verifies the keyboard dismisses and History sits above the tab bar. The Home capture is at the top of scroll and still shows content behind the glass bar; confirm Home and Hub on device.
 - **Honest verdict:** **not yet ready to submit.** Paid Apple Developer membership (Hack Club Cider grant or paid), Sign in with Apple capability and Firebase Apple provider, signed archive, physical-device and live interactive account tests, iPad/submission screenshots and the App Store Connect record remain. See `docs/app-store/README.md`.
 
+## Era 12 — Onboarding edge cases, CI rerun and repository rename (Dec 20)
+
+- **Create and join fixes (`bac18cc`):** team creation checks the 80-character rule limit on Unicode scalars and clarifies offline, permission and other errors. Invite acceptance checks the invite role, keeps an active member's current role, refuses to switch to a different existing team, maps offline/expired/used invite errors, and opens the newly joined team. Invite text says sign-in email instead of Google email.
+- **Tests:** 162 edge-case tests in `firebase/edge-cases.test.mjs` plus 14 collaboration tests = **176/176 passing**. New real Auth emulator email/password tests cover create team, invite, join, unverified denial, no role downgrade for an active member, finance denial, and revoke, re-invite and rejoin. A separate verified-email claims test covers mixed-case invites. Unit tests now total 20.
+- **CI:** run `50586177643` on commit `bac18cc` passes all four jobs (`firebase`, `ipa`, `film-ipa`, `simulator`) with **20 unit + 2 native integration + 10 UI smoke tests** and 176/176 emulator tests. Both unsigned 2.0 (11) IPAs were downloaded and verified against their `sha256.txt` values, embedded live plist, Google URL scheme, privacy manifest and export-compliance key.
+- **Repository rename:** the live repository is now `absingh-code/ftc-APP-Abhi` (old links redirect). Settings links, App Store docs, README, this page, the portfolio and archive notes use the new URL; Privacy Policy, Support and issue URLs returned HTTP 200 on 2026-12-20.
+- **Screenshots:** the 17 captures in `docs/screenshots/` remain from run `50231836590`; the only UI text change after that run is the Settings link URL.
+- **Verdict:** still **not ready to submit**. Paid Apple Developer membership/signing, the Sign in with Apple capability and Firebase Apple provider, live device/account tests, submission screenshots and App Store Connect remain open.
+
 ## Screenshot snapshot at this point
 
 | Era | Upstream repository | Captured screenshots available |
