@@ -17,7 +17,7 @@ struct TeamTabView: View {
                         .listRowBackground(Color.clear)
                         .listRowSeparator(.hidden)
                 }
-                if let workspace, workspace.team.canCoordinate {
+                if workspace?.team.canCoordinate == true || fixtureCoordinator {
                     Section {
                         Button { showingInvite = true } label: {
                             Label("Invite a Teammate", systemImage: "person.badge.plus")
@@ -120,12 +120,28 @@ struct TeamTabView: View {
         .background(DS.Color.background)
         .floatingTabBarClearance()
         .sheet(isPresented: $showingInvite) {
-            if let workspace { InviteView(workspace: workspace) }
+            if let workspace {
+                InviteView(team: workspace.team, online: workspace.online) { email, role in
+                    try await workspace.invite(email: email, role: role)
+                }
+            } else if fixtureCoordinator, let team = auth.team {
+                InviteView(team: team, online: true) { _, _ in }
+            }
         }
         .sheet(isPresented: $quickLog) { EngineeringQuickLogView() }
         .navigationTitle("Hub")
         .navigationBarTitleDisplayMode(.large)
     }
+
+    #if DEBUG
+    /// UI-test fixture: without a live workspace the preview user acts as the
+    /// team's coordinator so the invite action and sheet can be exercised.
+    private var fixtureCoordinator: Bool {
+        ProcessInfo.processInfo.arguments.contains("--ui-testing-invite")
+    }
+    #else
+    private var fixtureCoordinator: Bool { false }
+    #endif
 
     private func hubSectionHeader(_ title: String) -> some View {
         ConsoleEyebrow(text: title)
@@ -280,7 +296,9 @@ struct InitialsBadge: View {
 }
 
 private struct InviteView: View {
-    let workspace: SharedWorkspace
+    let team: TeamAccess
+    let online: Bool
+    let sendInvite: @MainActor (String, String) async throws -> Void
     @Environment(\.dismiss) private var dismiss
     @State private var email = ""
     @State private var role = "member"
@@ -299,7 +317,7 @@ private struct InviteView: View {
     }
 
     private var canInvite: Bool {
-        !email.trimmed.isEmpty && emailProblem == nil && !saving && workspace.online
+        !email.trimmed.isEmpty && emailProblem == nil && !saving && online
     }
 
     var body: some View {
@@ -379,7 +397,7 @@ private struct InviteView: View {
                     .foregroundStyle(DS.Color.muted)
                     .fixedSize(horizontal: false, vertical: true)
             }
-            if !workspace.online {
+            if !online {
                 Label("Connect to the internet to create an invitation.", systemImage: "wifi.slash")
                     .font(.footnote.weight(.semibold))
                     .foregroundStyle(DS.Color.signal)
@@ -394,7 +412,7 @@ private struct InviteView: View {
             }
             .buttonStyle(HubPrimaryAction())
             .disabled(!canInvite)
-            Label("Workspace code \(workspace.team.id)", systemImage: "number")
+            Label("Workspace code \(team.id)", systemImage: "number")
                 .font(.footnote.monospaced())
                 .foregroundStyle(DS.Color.muted)
         }
@@ -435,7 +453,7 @@ private struct InviteView: View {
             VStack(alignment: .leading, spacing: DS.Spacing.sm) {
                 ConsoleEyebrow(text: "Workspace code")
                 HStack(spacing: DS.Spacing.sm) {
-                    Text(workspace.team.id)
+                    Text(team.id)
                         .font(.headline.monospaced())
                         .foregroundStyle(DS.Color.ink)
                         .lineLimit(1)
@@ -443,7 +461,7 @@ private struct InviteView: View {
                         .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
                         .padding(.horizontal, DS.Spacing.lg)
                         .background(DS.Color.raised, in: RoundedRectangle(cornerRadius: DS.Radius.control, style: .continuous))
-                    HubCopyPill(text: workspace.team.id, label: "Copy")
+                    HubCopyPill(text: team.id, label: "Copy")
                 }
             }
             ShareLink(item: shareText) {
@@ -464,7 +482,7 @@ private struct InviteView: View {
     }
 
     private var shareText: String {
-        "You are invited to \(workspace.team.name) on Team Hub. Sign in with \(email.trimmed), then enter workspace code \(workspace.team.id) or open ftcteamhub://join?code=\(workspace.team.id)."
+        "You are invited to \(team.name) on Team Hub. Sign in with \(email.trimmed), then enter workspace code \(team.id) or open ftcteamhub://join?code=\(team.id)."
     }
 
     private func send() {
@@ -474,7 +492,7 @@ private struct InviteView: View {
         Task {
             defer { saving = false }
             do {
-                try await workspace.invite(email: email, role: role)
+                try await sendInvite(email, role)
                 invited = true
                 toast = "Invitation saved for \(email.trimmed)."
                 Task { @MainActor in

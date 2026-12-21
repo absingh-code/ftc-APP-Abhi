@@ -412,7 +412,17 @@ def main() -> int:
                 and ".handleInviteLink(" in onboarding_text,
                 f"{onboarding_count} onboarding test functions")
     audit.check("native integration test present", native >= 2, f"{native} test functions")
-    audit.check("UI smoke tests present", ui_tests >= 10, f"{ui_tests} test functions")
+    audit.check("UI smoke tests present", ui_tests >= 12, f"{ui_tests} test functions")
+    ui_test_text = (root / "UITests/WorkspaceSmokeTests.swift").read_text(encoding="utf-8") \
+        if (root / "UITests/WorkspaceSmokeTests.swift").is_file() else ""
+    audit.check("simulator fixtures cover Hub, Team Access, invite sheet and appearance studio",
+                "--ui-testing-membership" in view_model
+                and "--ui-testing-invite" in (root / "Features/Team/TeamTabView.swift").read_text(encoding="utf-8")
+                and "--ui-testing-invite" in ui_test_text
+                and "studio-preview" in (root / "Features/Team/AppearanceStudioView.swift").read_text(encoding="utf-8")
+                and all(f'"{name}"' in ui_test_text for name in [
+                    "Hub-dark", "Invite-teammate-dark", "Invite-ready-dark",
+                    "Team-access-join-light", "Team-access-create-light", "Appearance-cobalt-light"]))
 
     onboarding_backend = (root / "Core/Auth/TeamOnboardingBackend.swift").read_text(encoding="utf-8") \
         if (root / "Core/Auth/TeamOnboardingBackend.swift").is_file() else ""
@@ -449,6 +459,13 @@ def main() -> int:
                 and "case signal, cobalt, emerald, mono" in design
                 and "struct HubSegmentedPill" in design and "struct HubCopyPill" in design
                 and "struct HubToast" in design)
+    audit.check("Google button uses the four-color vector G",
+                "struct GoogleGlyph" in design and "struct GoogleGPiece" in design
+                and "point(46.98, 24.55)" in design
+                and all(token in design for token in ["0xEA4335", "0x4285F4", "0xFBBC05", "0x34A853"])
+                and "GoogleGlyph()" in design and "GoogleButtonLabel" in design
+                and "GoogleButtonLabel()" in (root / "Core/Auth/AuthenticationView.swift").read_text(encoding="utf-8")
+                and "GoogleButtonLabel()" in (root / "Core/Auth/DeleteAccountView.swift").read_text(encoding="utf-8"))
     studio_path = root / "Features/Team/AppearanceStudioView.swift"
     studio = studio_path.read_text(encoding="utf-8") if studio_path.is_file() else ""
     audit.check("personalization studio persists surface, accent and clock",

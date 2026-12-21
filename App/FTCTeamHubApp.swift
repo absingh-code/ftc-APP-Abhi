@@ -7,6 +7,18 @@ struct FTCTeamHubApp: App {
     @State private var auth = AuthenticationViewModel()
     @AppStorage("appearance") private var appearance = Appearance.dark.rawValue
 
+    init() {
+        #if DEBUG
+        // Only UI-test launches reset surface, accent and clock preferences, so
+        // one test cannot leak a selected accent into the next test's capture.
+        if ProcessInfo.processInfo.arguments.contains(where: { $0.hasPrefix("--ui-testing") }) {
+            for key in ["appearance", "accentChoice", "clock24Hour"] {
+                UserDefaults.standard.removeObject(forKey: key)
+            }
+        }
+        #endif
+    }
+
     var body: some Scene {
         WindowGroup {
             ContentView()

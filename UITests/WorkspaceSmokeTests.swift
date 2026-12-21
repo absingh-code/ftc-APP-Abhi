@@ -227,6 +227,73 @@ final class WorkspaceSmokeTests: XCTestCase {
     }
 
     @MainActor
+    func testHubAndInviteSheet() {
+        let app = XCUIApplication()
+        app.launchArguments = ["--ui-testing-workspace", "--ui-testing-invite", "-appearance", "Dark"]
+        app.launch()
+        XCTAssertTrue(app.navigationBars["Home"].waitForExistence(timeout: 10))
+        app.tabBars.buttons["Hub"].tap()
+        XCTAssertTrue(app.navigationBars["Hub"].waitForExistence(timeout: 8))
+        let inviteButton = app.buttons["Invite a Teammate"]
+        XCTAssertTrue(inviteButton.waitForExistence(timeout: 8))
+        XCTAssertTrue(app.staticTexts["Wild Circuits"].exists)
+        capture("Hub-dark", from: app)
+        inviteButton.tap()
+        XCTAssertTrue(app.navigationBars["Invite Teammate"].waitForExistence(timeout: 8))
+        capture("Invite-teammate-dark", from: app)
+        let email = app.textFields["Teammate’s email address"]
+        XCTAssertTrue(email.waitForExistence(timeout: 8))
+        email.tap()
+        email.typeText("jordan@example.invalid")
+        let create = app.buttons["Create Invitation"]
+        for _ in 0..<4 where !create.isHittable { app.swipeUp() }
+        XCTAssertTrue(create.isHittable)
+        XCTAssertTrue(create.isEnabled)
+        create.tap()
+        XCTAssertTrue(app.staticTexts["Invitation ready"].waitForExistence(timeout: 8))
+        capture("Invite-ready-dark", from: app)
+    }
+
+    @MainActor
+    func testTeamAccessAndAppearanceStudio() {
+        let access = XCUIApplication()
+        access.launchArguments = ["--ui-testing-membership", "-appearance", "Light"]
+        access.launch()
+        XCTAssertTrue(access.navigationBars["Team Access"].waitForExistence(timeout: 10))
+        XCTAssertTrue(access.staticTexts["Start with your team."].waitForExistence(timeout: 8))
+        capture("Team-access-join-light", from: access)
+        let createMode = access.buttons["Create a Team"]
+        XCTAssertTrue(createMode.waitForExistence(timeout: 8))
+        createMode.tap()
+        XCTAssertTrue(access.textFields["Team name"].waitForExistence(timeout: 8))
+        XCTAssertTrue(createMode.isSelected)
+        capture("Team-access-create-light", from: access)
+        access.terminate()
+
+        let studio = launchWorkspace(appearance: "Light")
+        studio.buttons["Settings"].tap()
+        XCTAssertTrue(studio.navigationBars["Settings"].waitForExistence(timeout: 8))
+        tapRow("Appearance", in: studio)
+        XCTAssertTrue(studio.navigationBars["Appearance"].waitForExistence(timeout: 8))
+        let preview = studio.descendants(matching: .any)["studio-preview"]
+        XCTAssertTrue(preview.waitForExistence(timeout: 8))
+        let cobalt = studio.buttons["Cobalt"]
+        XCTAssertTrue(cobalt.waitForExistence(timeout: 8))
+        for _ in 0..<3 where !cobalt.isHittable { studio.swipeUp() }
+        XCTAssertTrue(cobalt.isHittable)
+        cobalt.tap()
+        XCTAssertTrue(cobalt.isSelected)
+        let clock = studio.buttons["24-hour"]
+        for _ in 0..<4 where !clock.isHittable { studio.swipeUp() }
+        XCTAssertTrue(clock.isHittable)
+        clock.tap()
+        XCTAssertTrue(clock.isSelected)
+        for _ in 0..<3 { studio.swipeDown() }
+        XCTAssertTrue(studio.buttons["Cobalt"].isSelected)
+        capture("Appearance-cobalt-light", from: studio)
+    }
+
+    @MainActor
     private func launchWorkspace(appearance: String) -> XCUIApplication {
         let app = XCUIApplication()
         app.launchArguments = ["--ui-testing-workspace", "-appearance", appearance]

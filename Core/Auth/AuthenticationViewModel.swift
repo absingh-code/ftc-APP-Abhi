@@ -89,8 +89,17 @@ final class AuthenticationViewModel {
         if ProcessInfo.processInfo.arguments.contains("--ui-testing-workspace") {
             let user = AppUser(id: "fixture-member", name: "Taylor Rivera", email: "", role: "Member")
             currentUser = user
-            team = TeamAccess(id: "fixture", name: "Wild Circuits", number: 36611, role: "member")
+            let coordinator = ProcessInfo.processInfo.arguments.contains("--ui-testing-invite")
+            team = TeamAccess(id: "fixture", name: "Wild Circuits", number: 36611,
+                              role: coordinator ? "admin" : "member")
             authState = .signedIn(user)
+            return
+        }
+        if ProcessInfo.processInfo.arguments.contains("--ui-testing-membership") {
+            let user = AppUser(id: "fixture-member", name: "Taylor Rivera",
+                               email: "taylor@example.invalid", role: "Member")
+            currentUser = user
+            authState = .membership
             return
         }
         if ProcessInfo.processInfo.arguments.contains("--ui-testing-verification") {

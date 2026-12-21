@@ -227,39 +227,81 @@ struct HubMarkView: View {
     }
 }
 
-/// Vector Google "G" used by the Google sign-in button so that button follows
-/// the editorial button system instead of a stock SDK rectangle.
+/// Vector Google "G" used by the Google sign-in buttons so that they follow
+/// the editorial button system instead of a stock SDK rectangle. The four
+/// filled regions use Google's standard 48×48 four-color "G" outline, so the
+/// glyph keeps its heavy rounded ring and crisp center bar at every size.
 struct GoogleGlyph: View {
     var body: some View {
         GeometryReader { proxy in
             let side = min(proxy.size.width, proxy.size.height)
-            let width = side * 0.2
-            let radius = (side - width) / 2
-            let center = CGPoint(x: proxy.size.width / 2, y: proxy.size.height / 2)
             ZStack {
-                arc(center: center, radius: radius, from: 216, to: 312, width: width, color: DS.Color.opaque(0xEA4335))
-                arc(center: center, radius: radius, from: 322, to: 44, width: width, color: DS.Color.opaque(0x4285F4))
-                arc(center: center, radius: radius, from: 50, to: 130, width: width, color: DS.Color.opaque(0x34A853))
-                arc(center: center, radius: radius, from: 136, to: 210, width: width, color: DS.Color.opaque(0xFBBC05))
-                Path { path in
-                    path.addRect(CGRect(x: center.x - width * 0.1,
-                                        y: center.y - width / 2,
-                                        width: radius + width / 2 + width * 0.1,
-                                        height: width))
-                }
-                .fill(DS.Color.opaque(0x4285F4))
+                GoogleGPiece(piece: .red).fill(DS.Color.opaque(0xEA4335))
+                GoogleGPiece(piece: .blue).fill(DS.Color.opaque(0x4285F4))
+                GoogleGPiece(piece: .yellow).fill(DS.Color.opaque(0xFBBC05))
+                GoogleGPiece(piece: .green).fill(DS.Color.opaque(0x34A853))
             }
+            .frame(width: side, height: side)
+            .position(x: proxy.size.width / 2, y: proxy.size.height / 2)
         }
         .aspectRatio(1, contentMode: .fit)
     }
+}
 
-    private func arc(center: CGPoint, radius: CGFloat, from: Double, to: Double,
-                     width: CGFloat, color: Color) -> some View {
-        Path { path in
-            path.addArc(center: center, radius: radius,
-                        startAngle: .degrees(from), endAngle: .degrees(to), clockwise: false)
+/// One color region of the Google "G", drawn from the standard 48-unit paths.
+private struct GoogleGPiece: Shape {
+    enum Piece { case blue, green, yellow, red }
+    let piece: Piece
+
+    func path(in rect: CGRect) -> Path {
+        let side = min(rect.width, rect.height)
+        let scale = side / 48
+        let originX = rect.midX - side / 2
+        let originY = rect.midY - side / 2
+        func point(_ x: CGFloat, _ y: CGFloat) -> CGPoint {
+            CGPoint(x: originX + x * scale, y: originY + y * scale)
         }
-        .stroke(color, style: StrokeStyle(lineWidth: width, lineCap: .butt))
+        func curve(_ path: inout Path, _ first: (CGFloat, CGFloat), _ second: (CGFloat, CGFloat), _ end: (CGFloat, CGFloat)) {
+            path.addCurve(to: point(end.0, end.1), control1: point(first.0, first.1), control2: point(second.0, second.1))
+        }
+        var path = Path()
+        switch piece {
+        case .red:
+            path.move(to: point(24, 9.5))
+            curve(&path, (27.54, 9.5), (30.71, 10.72), (33.21, 13.1))
+            path.addLine(to: point(40.06, 6.25))
+            curve(&path, (35.9, 2.38), (30.47, 0), (24, 0))
+            curve(&path, (14.62, 0), (6.51, 5.38), (2.55, 13.22))
+            path.addLine(to: point(10.53, 19.41))
+            curve(&path, (12.43, 13.72), (17.74, 9.5), (24, 9.5))
+        case .blue:
+            path.move(to: point(46.98, 24.55))
+            curve(&path, (46.98, 22.98), (46.83, 21.46), (46.6, 20))
+            path.addLine(to: point(24, 20))
+            path.addLine(to: point(24, 29.02))
+            path.addLine(to: point(36.94, 29.02))
+            curve(&path, (36.36, 31.98), (34.68, 34.5), (32.16, 36.2))
+            path.addLine(to: point(39.89, 42.2))
+            curve(&path, (44.4, 38.02), (46.98, 31.84), (46.98, 24.55))
+        case .yellow:
+            path.move(to: point(10.53, 28.59))
+            curve(&path, (10.05, 27.14), (9.77, 25.6), (9.77, 24))
+            curve(&path, (9.77, 22.4), (10.04, 20.86), (10.53, 19.41))
+            path.addLine(to: point(2.55, 13.22))
+            curve(&path, (0.92, 16.46), (0, 20.12), (0, 24))
+            curve(&path, (0, 27.88), (0.92, 31.54), (2.56, 34.78))
+            path.addLine(to: point(10.53, 28.59))
+        case .green:
+            path.move(to: point(24, 48))
+            curve(&path, (30.48, 48), (35.93, 45.87), (39.89, 42.2))
+            path.addLine(to: point(32.16, 36.2))
+            curve(&path, (30.01, 37.64), (27.24, 38.5), (24, 38.5))
+            curve(&path, (17.74, 38.5), (12.43, 34.27), (10.53, 28.59))
+            path.addLine(to: point(2.56, 34.78))
+            curve(&path, (6.51, 42.62), (14.62, 48), (24, 48))
+        }
+        path.closeSubpath()
+        return path
     }
 }
 
@@ -268,7 +310,7 @@ struct GoogleButtonLabel: View {
     var body: some View {
         HStack(spacing: DS.Spacing.sm) {
             GoogleGlyph()
-                .frame(width: 18, height: 18)
+                .frame(width: 20, height: 20)
                 .accessibilityHidden(true)
             Text("Sign in with Google")
                 .fixedSize(horizontal: false, vertical: true)

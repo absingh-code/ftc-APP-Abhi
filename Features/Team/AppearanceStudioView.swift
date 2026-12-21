@@ -16,6 +16,7 @@ struct AppearanceStudioView: View {
                 StudioPreview(appearance: appearance, accent: accent, clock24Hour: clock24Hour)
                     .accessibilityElement(children: .combine)
                     .accessibilityLabel("Live preview")
+                    .accessibilityIdentifier("studio-preview")
 
                 section(title: "Surface", detail: surfaceDetail) {
                     HubSegmentedPill(
