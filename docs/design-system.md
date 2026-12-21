@@ -2,7 +2,7 @@
 
 Team Hub 2.0 uses a small, bespoke SwiftUI design system. Version 2.0's December 21 overhaul replaces the earlier blue-accent Console look with two flagship surface modes, curated accent colors, a custom vector brand mark and a focus-first layout. Tokens live in `Core/DesignSystem/DS.swift`; screen code consumes them instead of scattering color and radius literals.
 
-> **Evidence note:** the 23 simulator captures in `docs/screenshots/` were refreshed from CI run `50837144500` (commit `5bf4193`) and show the December 21 design system on iPhone 17 Pro (iOS 26.2): Home light/dark, sign-in (light, with the four-color vector Google button; Accessibility XXXL dark), verify-email, Settings, tasks, scouting, profile, chat, practice, readiness, Robot Issue, sprint, watchlist, Hub with the administrator invite action, the invite sheet before and after Create Invitation is tapped, Team Access Join and Create in light mode, and the Appearance studio with the Cobalt accent and 24-hour clock. The dark Appearance studio, other surface modes, Emerald and Obsidian accents, Operations, iPad and device views still need a visual pass. Regenerate captures with `bash scripts/test-ios.sh` on a Mac.
+> **Evidence note:** the 23 simulator captures in `docs/screenshots/` were refreshed from CI run `50910349742` (commit `5e1e9c5`) and show the December 21 design system on iPhone 17 Pro (iOS 26.2): Home light/dark, sign-in (light, with the shorter hero line and four-color vector Google button; Accessibility XXXL dark), verify-email, Settings, tasks, scouting, profile, chat, practice, readiness, Robot Issue, sprint, watchlist, Hub with the administrator invite action, the invite sheet before and after Create Invitation is tapped, Team Access Join and Create in light mode, and the Appearance studio with the Cobalt accent and the Clock control and selected 24-hour pill above the floating tab bar. The dark Appearance studio, other surface modes, Emerald and Obsidian accents, Operations, iPad and device views still need a visual pass. Regenerate captures with `bash scripts/test-ios.sh` on a Mac.
 
 ## 1. Surface modes
 
@@ -99,11 +99,11 @@ Display headlines on rebuilt screens use tight tracking (`-1.2` to `-2.0`). Edit
 `Features/Team/AppearanceStudioView.swift` is opened from Settings → Appearance. It contains:
 
 - a live preview card rendered with the selected surface mode, accent and clock format;
-- a segmented **Surface** control (System / Light / Dark);
-- four accent swatches (Signal, Cobalt, Emerald, Obsidian) with selection ring;
-- a segmented **Clock** control (12-hour / 24-hour) used by `MatchClock`.
+- a segmented **Surface** control (System / Light / Dark) with one-line detail text ("Stone canvas, white cards and dark ink.", "Charcoal canvas, graphite cards and light ink.", "Follows the device appearance.");
+- four accent swatches (Signal, Cobalt, Emerald, Obsidian) with selection ring and one-line detail (for Cobalt: "Cobalt #2563EB. Themes buttons, links and selected states. Button text keeps contrast.");
+- a segmented **Clock** control (12-hour / 24-hour) used by `MatchClock`, with the detail "Used by the next-match clock and match day brief."
 
-Preferences persist in `UserDefaults` through `@AppStorage` (`appearance`, `accentChoice`, `clock24Hour`, plus the existing `localAssistantEnabled`) and apply immediately. They are device-local and intentionally not written to Firestore: the deployed rules have no user profile document, and adding one would need a rules change and deployment. This is recorded in `docs/known-limitations.md`.
+The scroll view has bottom tab-bar clearance (`.floatingTabBarClearance()`), so the Clock control can scroll above the floating tab bar. Preferences persist in `UserDefaults` through `@AppStorage` (`appearance`, `accentChoice`, `clock24Hour`, plus the existing `localAssistantEnabled`) and apply immediately, with no animation. They are device-local and intentionally not written to Firestore: the deployed rules have no user profile document, and adding one would need a rules change and deployment. This is recorded in `docs/known-limitations.md`.
 
 ## 8. Screen focus
 
@@ -118,8 +118,8 @@ Preferences persist in `UserDefaults` through `@AppStorage` (`appearance`, `acce
 ## 9. Motion
 
 - Standard navigation and sheet transitions are system-provided.
-- Segmented pills, copy confirmation, invite-success reveal and press feedback use `easeOut(duration: 0.2)`; pressed controls scale to 0.97.
-- No looping animation, parallax, autoplay or artificial launch delay. `WildCircuitsLaunchView` uses the same vector mark and stays off in normal launch.
+- Segmented pills, copy confirmation, invite-success reveal and press feedback use `easeOut(duration: 0.2)`; pressed controls scale to 0.97. Appearance studio changes apply without animation.
+- No looping animation, parallax, autoplay or artificial launch delay. `WildCircuitsLaunchView` is a static view (no entrance animation) that uses the same vector mark and stays off in normal launch.
 - Reduce Motion disables press scaling and the sliding pill animation.
 
 ## 10. Accessibility and verification
@@ -129,5 +129,5 @@ Preferences persist in `UserDefaults` through `@AppStorage` (`appearance`, `acce
 - Copy confirmation includes text ("Copied ✓"), haptics and an updated accessibility label.
 - Combined rows keep labels where separate elements would be noise; decorative icons are hidden.
 - Errors announce as frequently updating content.
-- The 12 UI tests cover the Sign-in hero, email sheet, Accessibility XXXL sign-in, verify-email error state, Settings → Appearance row, Home "Open Match", "Report a Robot Issue", Hub → Work/Practice Lab/Pit → Robot Issues/readiness, tab bar clearance, Hub and the invite sheet (fixture administrator), Team Access Join/Create and the Appearance studio (Cobalt accent and 24-hour clock). Operations, coordinator finance and the invite-link flow remain outside the UI suite.
-- Verified visually in simulator captures: Home (light/dark), sign-in (light and Accessibility XXXL, with the four-color vector Google button), verify-email, Settings, tasks, scouting, profile, chat, practice, readiness, Robot Issue, engineering sprint, watchlist, Hub (administrator fixture), the invite sheet before and after Create Invitation is tapped, Team Access Join and Create in light mode, and the Appearance studio with the Cobalt accent and 24-hour clock, plus 37 unit-bundle and 12 UI tests in CI. The UI suite also taps the Create a Team segment and checks it is selected, then checks that the Cobalt swatch and the 24-hour clock are selected. Not yet verified visually: the dark studio, System surface mode, Emerald and Obsidian accents, Operations, account deletion, live sign-in, and any device, iPad, compact, landscape, VoiceOver or Reduce Motion view.
+- The 13 UI tests cover the Sign-in hero, email sheet, Accessibility XXXL sign-in, verify-email error state, Settings → Appearance row, Home "Open Match", "Report a Robot Issue", Hub → Work/Practice Lab/Pit → Robot Issues/readiness, tab bar clearance, Hub and the invite sheet (fixture administrator), Team Access (`testTeamAccessJoinAndCreate`) and the Appearance studio (`testAppearanceStudio`: Cobalt accent and 24-hour clock selected, then the studio scrolls until the Clock control sits at least 12 points above the floating tab bar, its detail line is hittable, the Cobalt swatch stays hittable, and `clock.frame.maxY <= bar.frame.minY`). Operations, coordinator finance and the invite-link flow remain outside the UI suite. Home pull-to-refresh (`CompetitionWorkspace.refreshAll()`) is covered by the static audit, not by a UI swipe.
+- Verified visually in simulator captures: Home (light/dark), sign-in (light and Accessibility XXXL, with the shorter hero and the four-color vector Google button), verify-email, Settings, tasks, scouting, profile, chat, practice, readiness, Robot Issue, engineering sprint, watchlist, Hub (administrator fixture), the invite sheet before and after Create Invitation is tapped, Team Access Join and Create in light mode, and the Appearance studio with the Cobalt accent, the Clock control and selected 24-hour pill above the floating tab bar, plus 37 unit-bundle and 13 UI tests in CI. The UI suite also taps the Create a Team segment and checks it is selected, then checks that the Cobalt swatch and the 24-hour clock are selected. Not yet verified visually: the dark studio, System surface mode, Emerald and Obsidian accents, Operations, account deletion, live sign-in, and any device, iPad, compact, landscape, VoiceOver or Reduce Motion view.

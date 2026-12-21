@@ -1,13 +1,13 @@
 # Screenshot Gallery
 
-The repository contains **23 real simulator captures** from the Team Hub 2.0 (11) CI build, refreshed from the December 21 redesign at commit `5bf4193` (CI run `50837144500`). They are not mockups or generated images. No UI screenshots exist in the upstream repositories for the September prototype or the October classic app, and no iPad, compact iPhone, landscape, VoiceOver, physical-device or signed-build App Store screenshot set exists yet.
+The repository contains **23 real simulator captures** from the Team Hub 2.0 (11) CI build, refreshed from the December 21 redesign at commit `5e1e9c5` (CI run `50910349742`). They are not mockups or generated images. No UI screenshots exist in the upstream repositories for the September prototype or the October classic app, and no iPad, compact iPhone, landscape, VoiceOver, physical-device or signed-build App Store screenshot set exists yet.
 
 ## Provenance
 
 | Property | Value |
 |---|---|
-| Source | `FTCTeamHub-simulator-results` CI artifact, run `50837144500` |
-| Commit | `5bf4193` ("fix: label Team Access segments, show disabled actions and drop the overlapping invite toast") |
+| Source | `FTCTeamHub-simulator-results` CI artifact, run `50910349742` |
+| Commit | `5e1e9c5` ("feat: split Team Access and studio UI tests, keep the Clock pill clear of the tab bar, trim UI fluff and add Home pull-to-refresh") |
 | Version | 2.0 (11), unsigned CI build |
 | Device | iPhone 17 Pro simulator |
 | OS | iOS 26.2 |
@@ -65,11 +65,11 @@ The capture index is in [`../docs/screenshots/README.md`](../docs/screenshots/RE
 - Team Hub 2.0 launches with the five-tab shell and renders light/dark screens with real labels and fixture data.
 - The December 21 redesign is visible: `HubMark` vector mark on the Home masthead and sign-in header, matte stone (`#F4F4F5` / white cards) and obsidian (`#0A0A0C` / `#141416` cards) surfaces, 1px hairlines, Signal Orange primary actions and links, and tabular figures. Sign-in shows the four-color vector Google G.
 - **Hub, invite sheet and Team Access render as designed:** the coordinator fixture shows the Hub masthead and one Invite a Teammate action; the sheet shows the email field, role pill and a Create Invitation button that is visibly disabled until the email is valid, then the Invitation ready card with the workspace code, Copy, Share Invitation and Done and no overlapping banner. Team Access shows Join a Team and Create a Team as distinct segments, with the disabled Accept Invitation button in a matte raised style instead of the accent fill.
-- **Appearance studio re-themes live:** with Cobalt selected, the live preview and selected swatch switch to Cobalt blue, and the preview clock reads 14:30 on the 24-hour setting. The Clock control sits below the fold behind the floating tab bar in this top-of-scroll capture, as on the Home and Hub captures.
+- **Appearance studio re-themes live:** with Cobalt selected, the live preview and selected swatch switch to Cobalt blue, and the preview clock reads 14:30 on the 24-hour setting. The capture is scrolled so the Clock control, its selected 24-hour pill and its detail line sit above the floating tab bar while the Cobalt swatch stays on screen.
 - **Fixture limits in these captures:** the Hub capture runs on the fixture workspace without a live `SharedWorkspace`, so the Communication, Membership, Finance and Procurement rows and the sync pill are absent, and the workspace code reads `fixture`. The invite sheet's send closure is a fixture no-op, so the Invitation ready card proves the success layout and state, not a Firestore write; unit and emulator tests cover the real invite write.
 - Home leads with the next-match hero and one "Open Match" action, then quick actions and Today items. Settings shows the Appearance studio entry and the current style. Readiness, Robot Issue, Match Day Brief, scouting, profile, chat, sprint, practice, watchlist and Tasks screens render in the refreshed palette.
-- **Accessibility XXXL sign-in holds:** the mark, eyebrow, "Team Hub" hero, description and primary button stack without clipping; the page scrolls to the remaining providers.
-- **SwiftData timestamps are fixed:** Robot Issue History shows the real updated timestamp on Dec 21, 2026 at 4:06 PM instead of Jan 1, 2001.
+- **Accessibility XXXL sign-in holds:** with the shorter hero line, the mark, eyebrow, "Team Hub" hero, description, Continue with Email and Apple button stack without clipping; the page scrolls to the remaining provider.
+- **SwiftData timestamps are fixed:** Robot Issue History shows the real updated timestamp on Dec 21, 2026 at 10:34 PM instead of Jan 1, 2001.
 - **iOS 26 bottom tab-bar clearance is added:** the Robot Issue capture shows History above the floating tab bar with the keyboard dismissed. Home and Match Day Brief are captured at the top of scroll, so they still show content behind the glass bar; confirm on device.
 
 ## What they do not prove (and what must be fixed before release)
@@ -88,7 +88,7 @@ The capture index is in [`../docs/screenshots/README.md`](../docs/screenshots/RE
 | Oct 10, 2026 | `app` | None | Source snapshot only. |
 | Oct 9–Dec 4, 2026 | `FTCTeamHub` | 1.5 CI captures superseded by the 2.0 runs | CI run `47477616515` built the verified unsigned 1.5 (10) IPAs; `release/` keeps those archives and logs. |
 | Dec 15–20, 2026 | Team Hub 2.0 (Console UI) | Superseded | The earlier 17 captures from run `50231836590` (commit `d814a6d`) were replaced on Dec 21 by refreshed captures of the redesign. |
-| Dec 21, 2026 | Team Hub 2.0 (redesign) | 23 CI captures (run `50837144500`, commit `5bf4193`) | Shown above. Includes Hub, the invite sheet, Team Access Join/Create, the Appearance studio with Cobalt, the four-color vector Google button and 12 UI smoke tests. No iPad, device, dark studio, Emerald/Obsidian accent or App Store sets yet. |
+| Dec 21, 2026 | Team Hub 2.0 (redesign) | 23 CI captures (run `50910349742`, commit `5e1e9c5`) | Shown above. Includes Hub, the invite sheet, Team Access Join/Create, the Appearance studio with Cobalt and the Clock control and selected 24-hour pill above the floating tab bar, the four-color vector Google button and 13 UI smoke tests. No iPad, device, dark studio, Emerald/Obsidian accent or App Store sets yet. |
 
 ## Regenerate from source on macOS
 
