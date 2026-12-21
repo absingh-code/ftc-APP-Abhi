@@ -1,37 +1,61 @@
 # Design System
 
-The app uses a small, native system: system type, system materials where appropriate, one blue action accent, and restrained neutral surfaces. Version 2.0 adds an editorial **Console** layer for Home, Hub and Operations: compressed display numerals, hairline rules, a warm signal accent for match-critical items, and a mint tone for confirmed readiness and money. Tokens live in `Core/DesignSystem/DS.swift` and `Core/DesignSystem/Console.swift`; screen code consumes them rather than scattering literals.
+Team Hub 2.0 uses a small, bespoke SwiftUI design system. Version 2.0's December 21 overhaul replaces the earlier blue-accent Console look with two flagship surface modes, curated accent colors, a custom vector brand mark and a focus-first layout. Tokens live in `Core/DesignSystem/DS.swift`; screen code consumes them instead of scattering color and radius literals.
 
-## 1. Color
+> **Evidence note:** the 17 simulator captures in `docs/screenshots/` were taken from run `50231836590` (commit `d814a6d`) and show the earlier 2.0 UI. The December 21 design system is compiled and tested in CI, but it has not been recaptured or viewed on a device yet. Treat the captures as historical 2.0 evidence, not as proof of the new look. Regenerate them with `bash scripts/test-ios.sh` on a Mac.
+
+## 1. Surface modes
 
 Colors are adaptive `UIColor` values resolved per appearance, so SwiftUI previews and screenshots match the running app.
 
-| Token | Light | Dark | Use |
+### Light — "Editorial Stone & Alabaster"
+
+| Token | Value | Use |
+|---|---|---|
+| `background` / `canvas` | `#F4F4F5` | Matte stone canvas |
+| `surface` | `#FFFFFF` | Crisp white modular cards, sheets, grouped rows |
+| `raised` | `#ECECEF` | Nested tiles, icon wells, segmented track |
+| `hairline` / `stroke` | `#E4E4E7` | 1px structural borders and dividers (black/10 equivalent) |
+| `ink` | `#09090B` | Obsidian ink for titles, figures and icons |
+| `muted` / `detail` | `#71717A` | Muted slate labels and metadata |
+
+### Dark — "Tactile Obsidian"
+
+| Token | Value | Use |
+|---|---|---|
+| `background` / `canvas` | `#0A0A0C` | Deep matte obsidian |
+| `surface` | `#141416` | Raised charcoal glass-free cards |
+| `raised` | `#1D1D20` | Nested tiles, icon wells, segmented track |
+| `hairline` / `stroke` | `#27272A` | 1px structural borders (white/10 equivalent) |
+| `ink` | `#F4F4F5` | Crisp chalk ink |
+| `muted` / `detail` | `#A1A1AA` | Secondary labels |
+
+Semantic tones: `ready` / `mint` (`#047857` light, `#34D399` dark), `signal` (`#C2410C` light, `#FB923C` dark for urgency), `allianceRed` (`#B91C1C` / `#FF6B63`), `allianceBlue` (`#1D4ED8` / `#7CB4FF`). There are no decorative gradients, neon glows or multi-color card fills.
+
+## 2. Accent colors
+
+`AccentChoice` in `DS.swift` defines four intentional accents. `DS.Color.action`, `DS.Color.onAction` and `DS.Color.accent` are computed from the stored `accentChoice` value, so changing the accent in the studio re-themes primary buttons, links, focus rings and selection on the next render.
+
+| Choice | Button fill (light / dark) | Text on fill (light / dark) | Tint (light / dark) |
 |---|---|---|---|
-| `background` | `#F5F6F8` | `#000000` | Screen background |
-| `surface` | `#FFFFFF` | `#1C1C1E` | Cards, grouped rows, sheets |
-| `raised` | `#E9EBEF` | `#2C2C2E` | Nested tiles, icon wells, secondary buttons |
-| `stroke` | `#DCE0E5` | `#202022` | Card outline at 65% opacity |
-| `detail` | `#515862` | `#8E8E93` | Supporting metadata |
-| `action` | `#1C58AF` | `#0A84FF` | Primary filled button |
-| `onAction` | `#FFFFFF` | `#000000` | Text/icon on `action` |
-| `ready` | `#248A3D` | `#30D158` | Ready, success, in-stock |
-| `canvas` | `#F4F3EE` | `#0B0D10` | Editorial screens and grouped scroll backgrounds |
-| `ink` | `#17181A` | `#F3F4F5` | Primary editorial text and figures |
-| `muted` | `#6C6E70` | `#A4A9AF` | Editorial metadata |
-| `hairline` | `#DCDAD2` | `#2A2E34` | Section rules and dividers |
-| `signal` | `#A65312` | `#FFB067` | Next match, pending approval, live urgency |
-| `mint` | `#0E7C66` | `#63E0BC` | Confirmed, remaining, healthy totals |
-| `allianceRed` / `allianceBlue` | accessible red / blue | accessible red / blue | Alliance labels only |
-| `accent` (asset) | `#007AFF` | `#0A84FF` | Links, selection, interactive tint |
-| `labelPrimary` | system primary | system primary | Titles and body |
-| `labelSecondary` | system secondary | system secondary | Metadata and captions |
+| Signal (default) | `#F26419` / `#F26419` | `#09090B` / `#09090B` | `#C2410C` / `#FB7C3C` |
+| Cobalt | `#2563EB` / `#2563EB` | `#FFFFFF` / `#FFFFFF` | `#1D4ED8` / `#60A5FA` |
+| Emerald | `#047857` / `#34D399` | `#FFFFFF` / `#09090B` | `#047857` / `#34D399` |
+| Obsidian | `#09090B` / `#F4F4F5` | `#FFFFFF` / `#09090B` | `#09090B` / `#F4F4F5` |
 
-Launch background (`LaunchBackground` asset): light `#F5F8FB`, dark `#0C131C`. The static launch screen and the in-app launch view use it so the handoff does not flash.
+## 3. Brand mark
 
-Semantic colors are intentionally limited. Status uses `ready` plus system `.orange`/`.red` only where the state demands it (critical issue, failure). No decorative gradients, no tinted glass, no category rainbow.
+`HubMark: Shape` is the bespoke vector mark, drawn in a 64-unit box from three polygons:
 
-## 2. Type
+- a left monolith with a chamfered top-left corner,
+- a right monolith with a chamfered bottom-right corner,
+- a rising diagonal bridge that joins them.
+
+It reads as an architectural "H" for Hub and as a step upward for progress. It renders in `DS.Color.ink` (monochrome, currentColor-style) and scales from a 20-point masthead mark to an 84-point launch mark. `TeamIdentity` uses the mark for the app identity and team 36611, and a geometric monogram tile for other teams.
+
+The same geometry generates the app icon: `scripts/make-app-icon.py` rasterizes the polygons into an opaque 1024×1024 RGB PNG (alabaster mark on obsidian, no alpha or `tRNS` chunk) and writes both `AppIcon.appiconset` and the `TeamHubMark` launch image, so the static launch screen, app icon and in-app mark match. No third-party imaging library is required. The portfolio page (`index.html`) uses the same mark as an inline SVG favicon and header brand.
+
+## 4. Typography
 
 | Token | Style |
 |---|---|
@@ -43,109 +67,67 @@ Semantic colors are intentionally limited. Status uses `ready` plus system `.ora
 | `caption` | `.footnote` |
 | `number` | `.title3.semibold().monospacedDigit()` |
 
-All styles are Dynamic Type text styles, so they scale with the user's setting. Numeric match, rank, and score values use `monospacedDigit` to prevent layout jitter. No custom font is bundled; the app inherits San Francisco and the user's preferred size.
+Display headlines on rebuilt screens use tight tracking (`-1.2` to `-2.0`). Editorial figures use `.fontWidth(.compressed)` with `.monospacedDigit()` so timers, scores and counters do not jitter. No custom font is bundled; Dynamic Type text styles are used throughout.
 
-## 3. Spacing and shape
+## 5. Spacing, shape and depth
 
 - Spacing scale: 4, 8, 12, 16, 20, 24, 32 (`xs`–`xxxl`).
-- Screen content inset: 20 points (`xl`).
-- Card padding: 16 points (`lg`).
-- Card radius: 14 (`row`); control radius: 12 (`control`).
-- Minimum control: 44 points; team mark: 48 points.
-- Cards use a 0.5-point stroke at 65% opacity instead of a heavy border or shadow.
+- Screen inset: 20 points (`xl`); rebuilt onboarding, home and studio screens cap content at 520–640 points and center it on iPad.
+- Card padding: 20 points; card radius: 22 (`row`); control radius: 14 (`control`); fields and primary buttons are 52 points tall; minimum tap target 44 points.
+- Structure comes from 1px hairlines (`DS.Color.hairline`) and flat layered surfaces. No heavy drop-shadow stacks; only the toast uses a light shadow.
+- Native inputs are replaced on rebuilt screens by `HubInputField`: a hairline container with an accent focus ring and red error ring. Native system controls keep their accessibility behavior elsewhere.
 
-The layout is a single column on iPhone. Dense data is grouped into cards rather than compressed into a grid. Rows use the full width and align trailing values with tabular digits.
-
-## 4. Components
+## 6. Components
 
 | Component | Behavior |
 |---|---|
-| `HubSurface` | Surface/raised card with padding, radius, and hairline stroke. |
-| `HubPrimaryAction` | Full-width 44-point filled button; darkens on press; respects Reduce Motion. |
-| `TeamIdentity` | 48-point team mark, team name, `FTC #36611`; combined accessibility element. |
-| `StatusLabel` | Capsule label with icon and tinted 12% background. |
-| `DataNotice` | Title, explanation, optional retry; used for unavailable/stale data. |
-| `FormSaveError` | Inline error with `updatesFrequently` accessibility trait. |
+| `HubSurface` | Card with 20-point padding, 22-point radius and 1px hairline border. |
+| `HubPrimaryAction` | Full-width 52-point accent-filled button; uses `onAction` contrast text; press scale 0.97 and opacity feedback; respects Reduce Motion. |
+| `HubSecondaryAction` | 44-point outlined surface button for the one secondary action beside a primary one. |
+| `HubPressStyle` | Tactile press feedback for custom tappable cards and tiles. |
+| `HubSegmentedPill` | Hardware-inspired segmented control with a sliding selected segment, hairline track and text-weight selection. Used for Join/Create, surface mode, invite role and 12h/24h clock. |
+| `HubCopyPill` | One-tap copy pill that morphs to "Copied ✓" for two seconds with success haptics. |
+| `HubToast` | Non-intrusive top confirmation banner used instead of success alerts. |
+| `HubInputField` | Hairline text-field container with focus ring, error ring and 52-point height. |
+| `HubMarkView` / `HubMark` | Adaptive monochrome vector brand mark. |
+| `TeamIdentity` | 48-point mark or monogram tile, team name and `FTC #number`; combined accessibility element. |
+| `StatusLabel`, `ConsoleEyebrow`, `ConsoleRule`, `ConsoleMetric`, `ConsoleStatus`, `MatchClock`, `OperationsBar` | Editorial status and figure components used by Home, Hub and Operations. `MatchClock` honors the 12h/24h clock preference. |
+| `DataNotice`, `FormSaveError` | Unavailable/stale data with optional retry; inline error with the `updatesFrequently` trait. |
 
-Screens also use native `Form`, `List`, `Section`, `NavigationStack`, `TabView`, `.searchable`, `.refreshable`, `ShareLink`, `PhotosPicker`, and `fileImporter`. Native controls are preferred over custom recreations because they inherit accessibility, keyboard, and appearance behavior.
+## 7. Personalization studio
 
-## 5. Layout patterns
+`Features/Team/AppearanceStudioView.swift` is opened from Settings → Appearance. It contains:
 
-- **Wide hero:** next match, event, or team identity with one primary action. Used on Home, event detail, team profile.
-- **Stat strip:** two or three equal tiles with a number, label, and optional note. Used for readiness, record, rank, inventory.
-- **Grouped list:** sectioned rows with a leading icon well and trailing value/chevron. Used in Hub tools and settings.
-- **Form:** grouped input sections with a persistent save action and inline validation. Used for scouting, issues, tasks, invitations.
-- **Empty state:** icon, one sentence, one action. Never a blank screen.
-- **Data notice:** stale/fallback/unavailable state with source and retry.
+- a live preview card rendered with the selected surface mode, accent and clock format;
+- a segmented **Surface** control (System / Light / Dark);
+- four accent swatches (Signal, Cobalt, Emerald, Obsidian) with selection ring;
+- a segmented **Clock** control (12-hour / 24-hour) used by `MatchClock`.
 
-## 6. Motion
+Preferences persist in `UserDefaults` through `@AppStorage` (`appearance`, `accentChoice`, `clock24Hour`, plus the existing `localAssistantEnabled`) and apply immediately. They are device-local and intentionally not written to Firestore: the deployed rules have no user profile document, and adding one would need a rules change and deployment. This is recorded in `docs/known-limitations.md`.
+
+## 8. Screen focus
+
+- **Sign-in** — brand mark, tight "Team Hub" hero, one primary action (Continue with Email), Apple and Google below a hairline "OR" divider, and one short privacy line.
+- **Verify email** — title, one instruction card, one primary check button, resend below; other account actions sit in a quiet grouped card.
+- **Team Access** — "Join a Team / Create a Team" segmented pill switches the form in place. Join shows one code field with inline validation and one primary Accept button; Create shows name, number and code fields with inline validation, a generated code with copy/new pills, and one primary Create button. Existing teams appear first for quick reopening; account actions sit at the bottom and the toolbar. No sheet, no page reload.
+- **Invite sheet** — email and role pill, one primary create button, then an invitation-ready card with the workspace code, copy pill, share text containing an `ftcteamhub://join?code=…` link, and Done.
+- **Home** — next-match hero with one primary "Open Match" action, three quick action tiles, today's critical issues and due tasks, Operations summary, then a collapsed "More for today" disclosure for competitions, calendar, inventory alerts, tools and team readiness.
+- **Hub** — team masthead card with the mark, compressed team name, role and sync pills, workspace code with a copy pill and a FIRST profile link; one primary "Invite a Teammate" button for coordinators; grouped hairline sections for Operations, Competition & build, Team tools, Communication, Membership and Account.
+- **Settings** — Appearance studio entry, current style summary, Local Assistant toggle, account rows, app links and destructive actions.
+
+## 9. Motion
 
 - Standard navigation and sheet transitions are system-provided.
-- Press feedback uses a subtle scale (0.97) and spring only when Reduce Motion is off.
-- Launch uses the system launch screen only (app mark on `LaunchBackground`); no artificial timed overlay.
-- No looping animation, parallax, or autoplaying video.
-- Film playback is user-initiated.
+- Segmented pills, copy confirmation, toast and press feedback use `easeOut(duration: 0.2)`; pressed controls scale to 0.97.
+- No looping animation, parallax, autoplay or artificial launch delay. `WildCircuitsLaunchView` uses the same vector mark and stays off in normal launch.
+- Reduce Motion disables press scaling and the sliding pill animation.
 
-## 7. Accessibility
+## 10. Accessibility and verification
 
-- Interactive rows and buttons meet the 44-point minimum.
-- Team identity, status, and composite rows combine labels where separate elements would be noise.
-- Icons that duplicate text are hidden from accessibility.
+- Tap targets meet 44 points; primary controls are 52 points.
+- Focused inputs use a 1.5px accent ring plus the system caret; errors use a red ring plus inline text, so color is never the only signal.
+- Copy confirmation includes text ("Copied ✓"), haptics and an updated accessibility label.
+- Combined rows keep labels where separate elements would be noise; decorative icons are hidden.
 - Errors announce as frequently updating content.
-- Dynamic Type is used throughout; one CI capture runs at an accessibility text size.
-- Color is not the only signal: status labels include text and an icon.
-- Reduce Motion is checked for the launch overlay and button press.
-- Reduce Transparency is inherited from system materials; the app does not add custom blur.
-
-Not yet verified: VoiceOver rotor order on every screen, Switch Control, Bold Text, Increase Contrast, and landscape/iPad layouts.
-
-## 8. Content and tone
-
-- Labels are short and literal: "Next match", "Saved teams", "Ready to verify".
-- Numbers are never rounded to imply precision that the provider did not supply.
-- A missing value shows "—" or an explanatory line, never `0`.
-- Provider data is labeled "FTCScout" and carries a retrieval time.
-- The assistant is labeled "On-device" and never implies cloud processing.
-- Errors say what happened and what to do next; they do not blame the user.
-
-## 9. Reference mapping
-
-The brief named Reminders for grouped work lists, Messages for the bottom composer and inline retry, Apple Sports for the compact-score-to-detail transition, and Apple's data-entry guidance for grouped scouting controls and review before submission. Those patterns are visible in the task filters, chat composer, match rows/detail, and scouting review step.
-
-Three of the four December 5 references were visible in this work session: the editorial split clock with the warm orange field, the analytics/onboarding composition with deliberate chart hierarchy, and the monochrome minimal screens with fine separators. The calm smart-home reference was not available, so only its described principles (compact operational controls, purposeful chart surfaces) were applied. Nothing from the images is traced, embedded or redistributed. The editorial clock informs the Home match block and Operations figures; the monochrome compositions inform the hairline rules and restrained canvas; the analytics composition informs the category bars and ledger hierarchy, not its purple theme.
-
-Exact pixel comparison of the original two screenshots is still not possible: they are not present in either repository or this workspace. The CI captures in `docs/screenshots/` are the visual evidence for the 2.0 build. Operations, Create Team and Join with code screens still have no captures, so their layout is source-reviewed rather than visually verified.
-
-## 10. Editorial Console layer (2.0)
-
-`Console.swift` adds the following. All values shown are real records; no metric is invented for the composition.
-
-| Component | Purpose |
-|---|---|
-| `ConsolePageHeader` | Eyebrow, compressed display title, optional detail and a trailing status. |
-| `ConsoleEyebrow` | Short tracked caption; used once per block, not on every row. |
-| `ConsoleRule` | A single hairline between operational groups instead of another card. |
-| `ConsoleMetric` | Label, tabular figure, optional detail and tone. |
-| `ConsoleStatus` | Text status with a thin outline, readable without color. |
-| `MatchClock` | Large compressed start time, zone abbreviation, and “Time pending” when the feed has no time. |
-| `OperationsBar` | Thin plan/commitment bar; clamped and hidden from accessibility because the number is also stated in text. |
-
-Typography: the display face is still San Francisco. Editorial figures use `.system(.largeTitle, ...).weight(.bold).fontWidth(.compressed)` with `.monospacedDigit()` and `minimumScaleFactor`, so they scale with Dynamic Type rather than using a fixed point size. No novelty font is bundled.
-
-Screen use:
-
-- **Home** — next match becomes match identity plus a large start time, followed by a two-column quick-action grid and an Operations strip (remaining plan, approvals, next meeting).
-- **Hub** — team number, compressed team name, role/sync status and a grouped directory; Operations gets its own section instead of a wall of equal tiles.
-- **Operations** — remaining-plan hero, approval queue, directory rows, then Finance, Procurement, Part plan and Meetings detail screens built from rules and figures, not cards on cards.
-
-Accessibility: every row keeps a 44-point target, the compressed numerals remain text, status has words as well as tone, and the plan bar is not the only carrier of a value. Accessibility XXXL sign-in is fixed and captured in `sign-in-accessibility-dark.png`; VoiceOver and largest text on other screens still need a device/simulator pass.
-
-## 11. Known visual issues
-
-1. The iOS 26 floating tab bar clearance is added to Home, Hub and Robot Issue with bottom safe-area insets; Robot Issue also has a keyboard Done button. The UI test checks the keyboard dismisses and History sits above the tab bar. Home and Hub captures are at the top of scroll, so they still show content behind the glass bar; confirm them on device.
-2. Launch overlay: the artificial 1.85-second overlay and sleep were removed in the 2.0 build.
-3. Only iPhone 17 Pro captures exist; compact iPhone, iPad, and landscape layouts are unverified.
-4. 2.0 CI captures exist for Home, Hub, Work, readiness, sprint, chat, settings and sign-in states; Operations, Create Team, Join with code, account deletion, iPad and VoiceOver screens are not captured yet.
-5. The Home Operations panel adds a fourth quick surface below the shortcuts; at accessibility text sizes the order should be rechecked on device.
-
-These are tracked in `docs/known-limitations.md`.
+- The existing UI tests still cover the Sign-in hero, email sheet, Accessibility XXXL sign-in, verify-email error state, Settings → Appearance row, Home "Open Match", "Report a Robot Issue", Hub → Work/Practice Lab/Pit → Robot Issues/readiness and tab bar clearance. New screens are covered by unit tests, static checks and CI compile only.
+- Not yet verified visually: the December 21 UI has not been captured in simulator screenshots or inspected on a device at compact, iPad, landscape, VoiceOver or Accessibility XXXL sizes. Existing CI captures predate this redesign.

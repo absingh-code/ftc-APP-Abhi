@@ -48,6 +48,11 @@ final class AuthenticationViewModel {
     var canDeleteAccount: Bool { backend != nil && Auth.auth().currentUser != nil }
 
     private var backend: Firestore?
+    private var onboarding: (any TeamOnboardingBackend)?
+    private(set) var pendingInviteCode: String? = PendingInvite.load()
+    /// The team that `open(_:)` last selected. Unit tests assert that onboarding
+    /// opens the team it created or joined instead of the last-used team.
+    private(set) var requestedTeamID: String?
     private var authListener: AuthStateDidChangeListenerHandle?
     private var membershipListener: ListenerRegistration?
     private var generation = UUID()
@@ -756,35 +761,32 @@ final class AuthenticationViewModel {
     }
 
     func refreshMemberships(autoSelect: Bool = true) async {
-        guard let db = backend, let user = currentUser, !checkingMembership else { return }
+        // Wait for an in-flight refresh instead of skipping it. Onboarding calls
+        // this right after a write and must see the new team.
+        var waits = 0
+        while checkingMembership && waits < 100 && !Task.isCancelled {
+            try? await Task.sleep(for: .milliseconds(50))
+            waits += 1
+        }
+        guard !checkingMembership, let user = currentUser, let provider = activeOnboarding() else { return }
         let request = generation
         checkingMembership = true
         membershipError = nil
         defer { if generation == request { checkingMembership = false } }
         do {
-            let refs = try await db.collection("workspaceUsers").document(user.id)
-                .collection("memberships").getDocuments(source: .server).documents
-            var result: [TeamAccess] = []
-            for ref in refs {
-                let tenant = db.collection("workspaces").document(ref.documentID)
-                let member = try await tenant.collection("members").document(user.id).getDocument(source: .server)
-                guard let data = member.data(), data["active"] as? Bool == true,
-                      let role = data["role"] as? String else { continue }
-                let info = try await tenant.getDocument(source: .server)
-                guard let name = info.get("name") as? String, let number = info.get("number") as? Int else { continue }
-                result.append(TeamAccess(id: ref.documentID, name: name, number: number, role: role))
-            }
+            let result = try await provider.loadMemberships(uid: user.id)
             guard request == generation else { return }
             teams = result.sorted { ($0.number, $0.id) < ($1.number, $1.id) }
             cachedMemberships = false
-            if let url = try? membershipURL(uid: user.id),
+            if backend != nil, let url = try? membershipURL(uid: user.id),
                let data = try? JSONEncoder().encode(MembershipSnapshot(checkedAt: .now, teams: teams)) {
                 try? data.write(to: url, options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])
             }
             if autoSelect { openPreferredTeam(uid: user.id) }
         } catch {
             guard request == generation else { return }
-            if restoringAccount, Self.isConnectivityFailure(error), let url = try? membershipURL(uid: user.id),
+            if restoringAccount, Self.isConnectivityFailure(error), backend != nil,
+               let url = try? membershipURL(uid: user.id),
                let data = try? Data(contentsOf: url),
                let cache = try? JSONDecoder().decode(MembershipSnapshot.self, from: data), cache.usable {
                 teams = cache.teams
@@ -813,10 +815,42 @@ final class AuthenticationViewModel {
         }
     }
 
-    static func workspaceCode(_ input: String) -> String? {
+    nonisolated static func workspaceCode(_ input: String) -> String? {
         let code = input.trimmed.lowercased()
         guard code.range(of: "^[a-z0-9-]{4,64}$", options: .regularExpression) != nil else { return nil }
         return code
+    }
+
+    private func activeOnboarding() -> (any TeamOnboardingBackend)? {
+        if let onboarding { return onboarding }
+        guard let backend else { return nil }
+        return FirestoreTeamOnboardingBackend(db: backend)
+    }
+
+    /// Parses `ftcteamhub://join?code=<workspace code>` and
+    /// `ftcteamhub://join/<workspace code>` invite links.
+    nonisolated static func inviteCode(from url: URL) -> String? {
+        guard url.scheme?.lowercased() == "ftcteamhub", url.host?.lowercased() == "join" else { return nil }
+        let query = URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems?
+            .first(where: { $0.name.lowercased() == "code" })?.value
+        let path = url.pathComponents.first(where: { $0 != "/" })
+        return workspaceCode(query ?? path ?? "")
+    }
+
+    /// Stores a valid invite code until a verified account accepts it, so the
+    /// code survives sign-in, sign-up and app relaunches.
+    @discardableResult
+    func handleInviteLink(_ url: URL) -> Bool {
+        guard let code = Self.inviteCode(from: url) else { return false }
+        pendingInviteCode = code
+        PendingInvite.save(code)
+        if case .signedIn = authState { switchTeam() }
+        return true
+    }
+
+    func clearPendingInvite() {
+        pendingInviteCode = nil
+        PendingInvite.clear()
     }
 
     private static func isConnectivityFailure(_ error: Error) -> Bool {
@@ -830,8 +864,8 @@ final class AuthenticationViewModel {
     /// in one batch; Firestore rules require all three and reject an existing
     /// workspace code.
     func createTeam(name: String, number: String, code: String) async throws {
-        guard let db = backend, let user = currentUser,
-              let account = Auth.auth().currentUser, account.uid == user.id, account.isEmailVerified else {
+        guard let service = activeOnboarding(), let user = currentUser,
+              service.signedInUserID == user.id, service.isEmailVerified else {
             throw WorkspaceError.message("Sign in with a verified email before creating a team.")
         }
         let teamName = name.trimmed
@@ -846,21 +880,9 @@ final class AuthenticationViewModel {
         guard let workspaceID = Self.workspaceCode(code) else {
             throw WorkspaceError.message("Use a workspace code of 4 to 64 lowercase letters, numbers or hyphens.")
         }
-        let tenant = db.collection("workspaces").document(workspaceID)
-        let batch = db.batch()
-        batch.setData([
-            "name": teamName, "number": teamNumber,
-            "createdBy": user.id, "createdAt": FieldValue.serverTimestamp()
-        ], forDocument: tenant)
-        batch.setData([
-            "name": String(user.name.prefix(120)), "role": "admin", "active": true,
-            "joinedAt": FieldValue.serverTimestamp()
-        ], forDocument: tenant.collection("members").document(user.id))
-        batch.setData(["joinedAt": FieldValue.serverTimestamp()],
-                      forDocument: db.collection("workspaceUsers").document(user.id)
-                        .collection("memberships").document(workspaceID))
         do {
-            try await batch.commit()
+            try await service.createWorkspace(code: workspaceID, name: teamName, number: teamNumber,
+                                              uid: user.id, memberName: String(user.name.prefix(120)))
         } catch {
             if Self.isConnectivityFailure(error) {
                 throw WorkspaceError.message("Couldn’t reach the team service. Check your connection and try again.")
@@ -871,6 +893,7 @@ final class AuthenticationViewModel {
             }
             throw WorkspaceError.message("Couldn’t create the team. Try again.")
         }
+        clearPendingInvite()
         await refreshMemberships(autoSelect: false)
         if let created = teams.first(where: { $0.id == workspaceID }) {
             open(created)
@@ -880,19 +903,15 @@ final class AuthenticationViewModel {
     }
 
     func acceptInvite(_ input: String) async throws {
-        guard let db = backend, let user = currentUser,
-              let account = Auth.auth().currentUser, account.uid == user.id, account.isEmailVerified,
+        guard let service = activeOnboarding(), let user = currentUser,
+              service.signedInUserID == user.id, service.isEmailVerified,
               !user.email.isEmpty, !user.email.contains("/"),
               let key = Self.workspaceCode(input) else {
             throw WorkspaceError.message("Enter the workspace code for your verified email.")
         }
-        let tenant = db.collection("workspaces").document(key)
-        let invitation = tenant.collection("invites").document(user.email)
-        let member = tenant.collection("members").document(user.id)
-        let index = db.collection("workspaceUsers").document(user.id).collection("memberships").document(key)
         do {
-            let invite = try await invitation.getDocument(source: .server)
-            guard invite.get("active") as? Bool == true, let role = invite.get("role") as? String else {
+            let invite = try await service.loadInvite(code: key, email: user.email)
+            guard let invite, invite.active, let role = invite.role else {
                 throw WorkspaceError.message("There’s no active invitation for this email and workspace code.")
             }
             guard ["member", "scout", "viewer"].contains(role) else {
@@ -900,8 +919,8 @@ final class AuthenticationViewModel {
             }
             // A teammate who already has access must not overwrite their role or
             // membership document. Refresh and open the team instead.
-            let existing = try await member.getDocument(source: .server)
-            if existing.get("active") as? Bool == true {
+            let existing = try await service.loadMember(code: key, uid: user.id)
+            if existing?.active == true {
                 await refreshMemberships(autoSelect: false)
                 if let current = teams.first(where: { $0.id == key }) {
                     open(current)
@@ -910,14 +929,8 @@ final class AuthenticationViewModel {
                 }
                 return
             }
-            let batch = db.batch()
-            batch.setData([
-                "name": user.name, "role": role, "active": true,
-                "joinedAt": FieldValue.serverTimestamp()
-            ], forDocument: member)
-            batch.setData(["joinedAt": FieldValue.serverTimestamp()], forDocument: index)
-            batch.updateData(["active": false, "acceptedBy": user.id], forDocument: invitation)
-            try await batch.commit()
+            try await service.joinWorkspace(code: key, email: user.email, uid: user.id,
+                                            name: user.name, role: role)
         } catch let error as WorkspaceError {
             throw error
         } catch {
@@ -930,6 +943,7 @@ final class AuthenticationViewModel {
             }
             throw WorkspaceError.message("Couldn’t accept the invitation. Try again.")
         }
+        clearPendingInvite()
         // Open the team that was just joined, not the last-used team.
         await refreshMemberships(autoSelect: false)
         if let accepted = teams.first(where: { $0.id == key }) {
@@ -940,7 +954,9 @@ final class AuthenticationViewModel {
     }
 
     func open(_ access: TeamAccess) {
-        guard let current = currentUser, let db = backend, teams.contains(access) else { return }
+        guard let current = currentUser, teams.contains(access) else { return }
+        requestedTeamID = access.id
+        guard let db = backend else { return }
         // Coordinator finance data is never reopened from the 12-hour offline
         // membership cache: an online role check is required first.
         if cachedMemberships, access.canCoordinate {
@@ -1043,7 +1059,19 @@ final class AuthenticationViewModel {
         membershipError = nil
         checkingMembership = false
         cachedMemberships = false
+        requestedTeamID = nil
     }
+
+    #if DEBUG
+    /// Test seam: signs the view model in as `user` and routes onboarding
+    /// reads and writes to `service` instead of Firestore.
+    func installOnboardingForTesting(user: AppUser, service: any TeamOnboardingBackend) {
+        reset()
+        currentUser = user
+        onboarding = service
+        authState = .membership
+    }
+    #endif
 
     private static func presentationController() -> UIViewController? {
         let scenes = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }
@@ -1053,4 +1081,12 @@ final class AuthenticationViewModel {
         while let presented = presenter.presentedViewController { presenter = presented }
         return presenter
     }
+}
+
+/// Keeps an invite link's workspace code across sign-in, sign-up and relaunches.
+enum PendingInvite {
+    static let key = "pending-invite-code"
+    static func save(_ code: String) { UserDefaults.standard.set(code, forKey: key) }
+    static func load() -> String? { UserDefaults.standard.string(forKey: key) }
+    static func clear() { UserDefaults.standard.removeObject(forKey: key) }
 }

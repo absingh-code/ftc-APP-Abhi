@@ -103,11 +103,11 @@ struct ConsoleStatus: View {
         Text(title)
             .font(.caption.weight(.semibold))
             .foregroundStyle(tone)
-            .padding(.horizontal, DS.Spacing.sm)
-            .padding(.vertical, 3)
+            .padding(.horizontal, DS.Spacing.sm + 2)
+            .padding(.vertical, 4)
             .overlay {
-                RoundedRectangle(cornerRadius: 4)
-                    .strokeBorder(tone.opacity(0.45), lineWidth: 0.5)
+                Capsule()
+                    .strokeBorder(tone.opacity(0.45), lineWidth: 1)
             }
     }
 }
@@ -118,6 +118,7 @@ struct MatchClock: View {
     let date: Date?
     var zone: TimeZone = .current
     var label: String?
+    @AppStorage("clock24Hour") private var clock24Hour = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: DS.Spacing.xs) {
@@ -132,6 +133,7 @@ struct MatchClock: View {
                     .lineLimit(1)
                     .minimumScaleFactor(0.55)
                     .environment(\.timeZone, zone)
+                    .environment(\.locale, Locale(identifier: clock24Hour ? "en_GB" : "en_US"))
                 Text(zone.abbreviation(for: date) ?? zone.identifier)
                     .font(.caption.weight(.medium))
                     .foregroundStyle(DS.Color.muted)

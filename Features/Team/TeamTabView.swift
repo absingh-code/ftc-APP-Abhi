@@ -12,59 +12,53 @@ struct TeamTabView: View {
         List {
             if let team = auth.team {
                 Section {
-                    VStack(alignment: .leading, spacing: DS.Spacing.sm) {
-                        ConsoleEyebrow(text: "FTC #\(team.number)")
-                        Text(team.name)
-                            .font(.system(.largeTitle, design: .default).weight(.bold))
-                            .fontWidth(.compressed)
-                            .lineLimit(2)
-                            .minimumScaleFactor(0.65)
-                            .accessibilityAddTraits(.isHeader)
-                        HStack(spacing: DS.Spacing.sm) {
-                            ConsoleStatus(title: team.roleLabel, tone: DS.Color.mint)
-                            if let workspace {
-                                ConsoleStatus(title: workspace.online ? "Synced" : "Offline",
-                                              tone: workspace.online ? DS.Color.muted : DS.Color.signal)
-                            }
-                            Spacer(minLength: 0)
+                    hubMasthead(team)
+                        .listRowInsets(EdgeInsets(top: 8, leading: DS.Spacing.xl, bottom: 8, trailing: DS.Spacing.xl))
+                        .listRowBackground(Color.clear)
+                        .listRowSeparator(.hidden)
+                }
+                if let workspace, workspace.team.canCoordinate {
+                    Section {
+                        Button { showingInvite = true } label: {
+                            Label("Invite a Teammate", systemImage: "person.badge.plus")
                         }
-                        Link("FIRST team profile", destination: URL(string: "https://ftc-events.firstinspires.org/team/\(team.number)")!)
-                            .font(.footnote)
+                        .buttonStyle(HubPrimaryAction())
+                        .listRowInsets(EdgeInsets(top: 4, leading: DS.Spacing.xl, bottom: 4, trailing: DS.Spacing.xl))
+                        .listRowBackground(Color.clear)
+                        .listRowSeparator(.hidden)
                     }
-                    .padding(.vertical, DS.Spacing.xs)
                 }
             }
-            Section("Operations") {
+            Section {
                 NavigationLink { OperationsHubView() } label: {
                     Label("Operations Overview", systemImage: "chart.bar.doc.horizontal")
                 }
                 if workspace?.team.canCoordinate == true {
-                    NavigationLink { FinanceOverviewView() } label: {
-                        Label("Finance & Budget", systemImage: "banknote")
-                    }
-                    NavigationLink { ProcurementView() } label: {
-                        Label("Procurement", systemImage: "shippingbox")
-                    }
+                    NavigationLink { FinanceOverviewView() } label: { Label("Finance & Budget", systemImage: "banknote") }
+                    NavigationLink { ProcurementView() } label: { Label("Procurement", systemImage: "shippingbox") }
                 }
-                NavigationLink { PartPlanView() } label: {
-                    Label("Part Plan", systemImage: "square.stack.3d.up")
-                }
-                NavigationLink { MeetingsView() } label: {
-                    Label("Meetings & Minutes", systemImage: "person.3")
-                }
+                NavigationLink { PartPlanView() } label: { Label("Part Plan", systemImage: "square.stack.3d.up") }
+                NavigationLink { MeetingsView() } label: { Label("Meetings & Minutes", systemImage: "person.3") }
+            } header: {
+                hubSectionHeader("Operations")
             }
-            Section("Competition & build") {
-                Button("Engineering Quick Log", systemImage: "square.and.pencil") { quickLog = true }.disabled(workspace?.team.canEdit == false)
+            Section {
+                Button { quickLog = true } label: {
+                    Label("Engineering Quick Log", systemImage: "square.and.pencil")
+                }
+                .disabled(workspace?.team.canEdit == false)
                 NavigationLink { RobotSystemsView() } label: { Label("Robot & CAD", systemImage: "cpu") }
                 NavigationLink { EngineeringSprintView() } label: { Label("Engineering Sprint", systemImage: "rectangle.3.group") }
                 NavigationLink { PitBatteryLogView() } label: { Label("Battery Log", systemImage: "battery.100percent") }
+            } header: {
+                hubSectionHeader("Competition & build")
             }
-            Section("Team Tools") {
+            Section {
                 NavigationLink { WorkspaceSearchView() } label: { Label("Workspace Search", systemImage: "magnifyingglass") }
                 NavigationLink { InventoryInsightsView() } label: { Label("Inventory Insights", systemImage: "chart.bar") }
                 NavigationLink { TeamCalendarView() } label: { Label("Team Calendar", systemImage: "calendar") }
-                NavigationLink(value: HubArea.work) { Label("Work", systemImage: "checklist") }
-                NavigationLink(value: HubArea.pit) { Label("Pit", systemImage: "wrench.and.screwdriver") }
+                NavigationLink { WorkTabView() } label: { Label("Work", systemImage: "checklist") }
+                NavigationLink { PitTabView() } label: { Label("Pit", systemImage: "wrench.and.screwdriver") }
                 NavigationLink { PracticeLabView() } label: { Label("Practice Lab", systemImage: "stopwatch") }
                 if let workspace {
                     NavigationLink { FilmLibraryView(library: workspace.film) } label: { Label("Match Film", systemImage: "film") }
@@ -73,9 +67,11 @@ struct TeamTabView: View {
                 if localAssistantEnabled {
                     NavigationLink { LocalAssistantView() } label: { Label("Local Assistant", systemImage: "text.bubble") }
                 }
+            } header: {
+                hubSectionHeader("Team tools")
             }
             if let workspace {
-                Section("Communication") {
+                Section {
                     NavigationLink { TeamChatView(workspace: workspace) } label: {
                         Label("Team Chat", systemImage: "bubble.left.and.bubble.right")
                     }
@@ -87,36 +83,114 @@ struct TeamTabView: View {
                             Label("Message Reports", systemImage: "flag")
                         }
                     }
+                } header: {
+                    hubSectionHeader("Communication")
                 }
-                Section("Membership") {
+                Section {
                     NavigationLink { RosterView(workspace: workspace) } label: {
                         Label("Roster", systemImage: "person.2")
                     }
                     if workspace.team.canCoordinate {
-                        Button("Invite a Teammate", systemImage: "person.badge.plus") { showingInvite = true }
-                        NavigationLink { TeamPortabilityView(workspace: workspace) } label: { Label("Team Handoff", systemImage: "calendar.badge.clock") }
+                        Button { showingInvite = true } label: {
+                            Label("Invite a Teammate", systemImage: "person.badge.plus")
+                        }
+                        NavigationLink { TeamPortabilityView(workspace: workspace) } label: {
+                            Label("Team Handoff", systemImage: "calendar.badge.clock")
+                        }
                     }
-                    Button("Switch or Join a Team", systemImage: "arrow.left.arrow.right", action: auth.switchTeam)
-                }
-                Section {
+                    Button { auth.switchTeam() } label: {
+                        Label("Switch or Join a Team", systemImage: "arrow.left.arrow.right")
+                    }
                     NavigationLink { SyncStatusView(workspace: workspace) } label: {
                         LabeledContent("Workspace Sync", value: workspace.online ? "Connected" : "Offline")
                     }
+                } header: {
+                    hubSectionHeader("Membership")
                 }
-                .sheet(isPresented: $showingInvite) { InviteView(workspace: workspace) }
             }
             Section {
                 NavigationLink { AccountSettingsView() } label: {
                     Label("Settings", systemImage: "gearshape")
                 }
+            } header: {
+                hubSectionHeader("Account")
             }
         }
+        .listStyle(.insetGrouped)
+        .listSectionSpacing(20)
         .scrollContentBackground(.hidden)
-        .floatingTabBarClearance()
+        .environment(\.defaultMinListRowHeight, 48)
         .background(DS.Color.background)
+        .floatingTabBarClearance()
+        .sheet(isPresented: $showingInvite) { InviteView(workspace: workspace) }
         .sheet(isPresented: $quickLog) { EngineeringQuickLogView() }
         .navigationTitle("Hub")
         .navigationBarTitleDisplayMode(.large)
+    }
+
+    private func hubSectionHeader(_ title: String) -> some View {
+        ConsoleEyebrow(text: title)
+            .padding(.top, DS.Spacing.sm)
+            .textCase(nil)
+    }
+
+    private func hubMasthead(_ team: TeamAccess) -> some View {
+        VStack(alignment: .leading, spacing: DS.Spacing.lg) {
+            HStack(alignment: .top, spacing: DS.Spacing.lg) {
+                VStack(alignment: .leading, spacing: DS.Spacing.sm) {
+                    HStack(spacing: DS.Spacing.sm) {
+                        HubMarkView(size: 20)
+                        ConsoleEyebrow(text: "FTC #\(team.number)")
+                    }
+                    Text(team.name)
+                        .font(.system(.largeTitle, design: .default).weight(.bold))
+                        .fontWidth(.compressed)
+                        .tracking(-0.8)
+                        .foregroundStyle(DS.Color.ink)
+                        .lineLimit(2)
+                        .minimumScaleFactor(0.65)
+                        .accessibilityAddTraits(.isHeader)
+                    HStack(spacing: DS.Spacing.sm) {
+                        ConsoleStatus(title: team.roleLabel, tone: DS.Color.mint)
+                        if let workspace {
+                            ConsoleStatus(title: workspace.online ? "Synced" : "Offline",
+                                          tone: workspace.online ? DS.Color.muted : DS.Color.signal)
+                        }
+                    }
+                }
+                Spacer(minLength: 0)
+                HubCopyPill(text: team.id, label: "Copy code")
+                    .accessibilityLabel("Copy workspace code")
+            }
+            HubHairline()
+            HStack(spacing: DS.Spacing.md) {
+                VStack(alignment: .leading, spacing: 2) {
+                    ConsoleEyebrow(text: "Workspace code")
+                    Text(team.id)
+                        .font(.subheadline.monospaced())
+                        .foregroundStyle(DS.Color.ink)
+                        .lineLimit(1)
+                        .truncationMode(.middle)
+                }
+                Spacer(minLength: DS.Spacing.sm)
+                Link(destination: URL(string: "https://ftc-events.firstinspires.org/team/\(team.number)")!) {
+                    HStack(spacing: 4) {
+                        Text("FIRST profile")
+                        Image(systemName: "arrow.up.right").font(.caption2.weight(.bold)).accessibilityHidden(true)
+                    }
+                    .font(.footnote.weight(.semibold))
+                    .foregroundStyle(DS.Color.accent)
+                    .frame(minHeight: 40)
+                }
+            }
+        }
+        .padding(DS.Spacing.xl)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(DS.Color.surface, in: RoundedRectangle(cornerRadius: DS.Radius.row, style: .continuous))
+        .overlay {
+            RoundedRectangle(cornerRadius: DS.Radius.row, style: .continuous)
+                .strokeBorder(DS.Color.hairline, lineWidth: 1)
+        }
     }
 }
 
@@ -195,10 +269,14 @@ struct InitialsBadge: View {
     var body: some View {
         let initials = name.split(separator: " ").prefix(2).compactMap(\.first)
         Text(String(initials).uppercased())
-            .font(.caption.weight(.semibold))
-            .frame(width: 36, height: 36)
-            .foregroundStyle(DS.Color.accent)
-            .background(DS.Color.accent.opacity(0.12), in: Circle())
+            .font(.caption.weight(.bold))
+            .frame(width: 38, height: 38)
+            .foregroundStyle(DS.Color.ink)
+            .background(DS.Color.raised, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+            .overlay {
+                RoundedRectangle(cornerRadius: 12, style: .continuous)
+                    .strokeBorder(DS.Color.hairline, lineWidth: 1)
+            }
             .accessibilityHidden(true)
     }
 }
@@ -211,50 +289,204 @@ private struct InviteView: View {
     @State private var saving = false
     @State private var invited = false
     @State private var failure: String?
+    @State private var toast: String?
+    @FocusState private var emailFocused: Bool
+
+    private var emailProblem: String? {
+        let value = email.trimmed
+        guard !value.isEmpty else { return nil }
+        let valid = value.count <= 254
+            && value.range(of: #"^[^@/\s]+@[^@/\s]+\.[^@/\s]+$"#, options: .regularExpression) != nil
+        return valid ? nil : "Enter a valid email address."
+    }
+
+    private var canInvite: Bool {
+        !email.trimmed.isEmpty && emailProblem == nil && !saving && workspace.online
+    }
 
     var body: some View {
         NavigationStack {
-            Form {
-                if invited {
-                    Section("Invitation ready") {
-                        Text("Invitation saved for \(email.trimmed). They must sign in with a verified account using this exact email, then enter the workspace code.")
-                        LabeledContent("Workspace code", value: workspace.team.id)
-                        ShareLink(item: "You are invited to \(workspace.team.name) Team Hub. Open the app, sign in with a verified account using \(email.trimmed), then enter workspace code \(workspace.team.id).") {
-                            Label("Share Invitation", systemImage: "square.and.arrow.up")
+            ZStack {
+                DS.Color.background.ignoresSafeArea()
+                ScrollView {
+                    VStack(alignment: .leading, spacing: DS.Spacing.xl) {
+                        if invited {
+                            successCard
+                        } else {
+                            inviteForm
                         }
                     }
-                } else {
-                    TextField("Teammate’s email address", text: $email)
-                        .keyboardType(.emailAddress).textInputAutocapitalization(.never).autocorrectionDisabled()
-                    Text("Invite their sign-in email. Only that verified account can accept.").font(.footnote).foregroundStyle(.secondary)
-                    Picker("Role", selection: $role) {
-                        ForEach(["member", "scout", "viewer"], id: \.self) { Text($0.capitalized).tag($0) }
-                    }
-                    FormSaveError(message: failure)
+                    .padding(DS.Spacing.xl)
+                    .frame(maxWidth: 520)
+                    .frame(maxWidth: .infinity)
                 }
+                .scrollDismissesKeyboard(.interactively)
             }
             .navigationTitle("Invite Teammate")
+            .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button(invited ? "Done" : "Cancel") { dismiss() }
                 }
-                ToolbarItem(placement: .confirmationAction) {
-                    if !invited {
-                        Button(saving ? "Saving" : "Create Invitation") {
-                            saving = true
-                            failure = nil
-                            Task {
-                                defer { saving = false }
-                                do {
-                                    try await workspace.invite(email: email, role: role)
-                                    invited = true
-                                } catch let error as WorkspaceError { failure = error.localizedDescription }
-                                catch { failure = "Couldn’t create the invitation. Check your connection." }
-                            }
-                        }
-                        .disabled(email.trimmed.isEmpty || saving || !workspace.online)
-                    }
+            }
+            .overlay(alignment: .top) {
+                if let toast {
+                    HubToast(message: toast)
+                        .padding(.top, DS.Spacing.sm)
+                        .transition(.move(edge: .top).combined(with: .opacity))
                 }
+            }
+            .animation(.easeOut(duration: 0.2), value: invited)
+            .animation(.easeOut(duration: 0.2), value: toast)
+            .onChange(of: email) { _, _ in failure = nil }
+        }
+    }
+
+    private var inviteForm: some View {
+        VStack(alignment: .leading, spacing: DS.Spacing.lg) {
+            VStack(alignment: .leading, spacing: 6) {
+                Text("Add a teammate")
+                    .font(.title2.weight(.bold))
+                    .tracking(-0.6)
+                    .foregroundStyle(DS.Color.ink)
+                Text("Invite the email they use to sign in. Only that verified account can accept.")
+                    .font(.footnote)
+                    .foregroundStyle(DS.Color.muted)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            VStack(alignment: .leading, spacing: DS.Spacing.sm) {
+                ConsoleEyebrow(text: "Email address")
+                HubInputField(focused: emailFocused, invalid: emailProblem != nil || failure != nil) {
+                    TextField("Teammate’s email address", text: $email)
+                        .keyboardType(.emailAddress)
+                        .textInputAutocapitalization(.never)
+                        .autocorrectionDisabled()
+                        .submitLabel(.done)
+                        .focused($emailFocused)
+                }
+                FormSaveError(message: emailProblem ?? failure)
+            }
+            VStack(alignment: .leading, spacing: DS.Spacing.sm) {
+                ConsoleEyebrow(text: "Role")
+                HubSegmentedPill(
+                    options: [
+                        HubSegment(value: "member", title: "Member"),
+                        HubSegment(value: "scout", title: "Scout"),
+                        HubSegment(value: "viewer", title: "Viewer"),
+                    ],
+                    selection: $role
+                )
+                Text(roleDetail)
+                    .font(.footnote)
+                    .foregroundStyle(DS.Color.muted)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            if !workspace.online {
+                Label("Connect to the internet to create an invitation.", systemImage: "wifi.slash")
+                    .font(.footnote.weight(.semibold))
+                    .foregroundStyle(DS.Color.signal)
+            }
+            Button {
+                send()
+            } label: {
+                HStack(spacing: DS.Spacing.sm) {
+                    if saving { ProgressView().tint(DS.Color.onAction) }
+                    Text(saving ? "Saving" : "Create Invitation")
+                }
+            }
+            .buttonStyle(HubPrimaryAction())
+            .disabled(!canInvite)
+            Label("Workspace code \(workspace.team.id)", systemImage: "number")
+                .font(.footnote.monospaced())
+                .foregroundStyle(DS.Color.muted)
+        }
+        .padding(DS.Spacing.xl)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(DS.Color.surface, in: RoundedRectangle(cornerRadius: DS.Radius.row, style: .continuous))
+        .overlay {
+            RoundedRectangle(cornerRadius: DS.Radius.row, style: .continuous)
+                .strokeBorder(DS.Color.hairline, lineWidth: 1)
+        }
+    }
+
+    private var roleDetail: String {
+        switch role {
+        case "scout": "Scouts record match and pit observations and can edit team records."
+        case "viewer": "Viewers can read the workspace and chat but cannot edit records."
+        default: "Members edit records, chat and run checklists. Coordinators manage finance and invites."
+        }
+    }
+
+    private var successCard: some View {
+        VStack(alignment: .leading, spacing: DS.Spacing.lg) {
+            HStack(spacing: DS.Spacing.md) {
+                HubMarkView(size: 26)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Invitation ready")
+                        .font(.title3.weight(.bold))
+                        .foregroundStyle(DS.Color.ink)
+                    Text("\(email.trimmed) · \(role.capitalized)")
+                        .font(.footnote)
+                        .foregroundStyle(DS.Color.muted)
+                }
+            }
+            Text("They must sign in with a verified account using this exact email, then enter the workspace code or open the invite link.")
+                .font(.footnote)
+                .foregroundStyle(DS.Color.muted)
+                .fixedSize(horizontal: false, vertical: true)
+            VStack(alignment: .leading, spacing: DS.Spacing.sm) {
+                ConsoleEyebrow(text: "Workspace code")
+                HStack(spacing: DS.Spacing.sm) {
+                    Text(workspace.team.id)
+                        .font(.headline.monospaced())
+                        .foregroundStyle(DS.Color.ink)
+                        .lineLimit(1)
+                        .truncationMode(.middle)
+                        .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+                        .padding(.horizontal, DS.Spacing.lg)
+                        .background(DS.Color.raised, in: RoundedRectangle(cornerRadius: DS.Radius.control, style: .continuous))
+                    HubCopyPill(text: workspace.team.id, label: "Copy")
+                }
+            }
+            ShareLink(item: shareText) {
+                Label("Share Invitation", systemImage: "square.and.arrow.up")
+                    .frame(maxWidth: .infinity, minHeight: 50)
+            }
+            .buttonStyle(HubSecondaryAction())
+            Button("Done") { dismiss() }
+                .buttonStyle(HubPrimaryAction())
+        }
+        .padding(DS.Spacing.xl)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(DS.Color.surface, in: RoundedRectangle(cornerRadius: DS.Radius.row, style: .continuous))
+        .overlay {
+            RoundedRectangle(cornerRadius: DS.Radius.row, style: .continuous)
+                .strokeBorder(DS.Color.hairline, lineWidth: 1)
+        }
+    }
+
+    private var shareText: String {
+        "You are invited to \(workspace.team.name) on Team Hub. Sign in with \(email.trimmed), then enter workspace code \(workspace.team.id) or open ftcteamhub://join?code=\(workspace.team.id)."
+    }
+
+    private func send() {
+        guard canInvite else { return }
+        saving = true
+        failure = nil
+        Task {
+            defer { saving = false }
+            do {
+                try await workspace.invite(email: email, role: role)
+                invited = true
+                toast = "Invitation saved for \(email.trimmed)."
+                Task { @MainActor in
+                    try? await Task.sleep(for: .seconds(2))
+                    toast = nil
+                }
+            } catch let error as WorkspaceError {
+                failure = error.localizedDescription
+            } catch {
+                failure = "Couldn’t create the invitation. Check your connection."
             }
         }
     }
@@ -263,6 +495,7 @@ private struct InviteView: View {
 struct AccountSettingsView: View {
     @Environment(AuthenticationViewModel.self) private var auth
     @AppStorage("appearance") private var appearance = Appearance.dark.rawValue
+    @AppStorage("accentChoice") private var accentChoice = AccentChoice.signal.rawValue
     @AppStorage("localAssistantEnabled") private var localAssistantEnabled = true
     @State private var signOut = false
     @State private var showingDeletion = false
@@ -270,10 +503,29 @@ struct AccountSettingsView: View {
     @State private var exporting = false
     @State private var archiveStatus: String?
 
+    private var styleSummary: String {
+        let mode = Appearance(rawValue: appearance)?.rawValue ?? "Dark"
+        let accent = (AccentChoice(rawValue: accentChoice) ?? .signal).title
+        return "\(mode) · \(accent)"
+    }
+
     var body: some View {
-        Form {
+        List {
+            Section {
+                NavigationLink { AppearanceStudioView() } label: {
+                    Label("Appearance", systemImage: "paintbrush")
+                }
+                LabeledContent("Current style", value: styleSummary)
+                Toggle("Local Assistant", isOn: $localAssistantEnabled)
+            } header: {
+                ConsoleEyebrow(text: "Personalization").textCase(nil)
+            } footer: {
+                Text("Surface mode, accent color and clock format are saved on this device and apply instantly.")
+                    .font(.footnote)
+                    .foregroundStyle(DS.Color.muted)
+            }
             if let user = auth.currentUser {
-                Section("Account") {
+                Section {
                     LabeledContent("Name", value: user.name)
                     if !user.email.isEmpty { LabeledContent("Email", value: user.email) }
                     if let team = auth.team { LabeledContent("Team role", value: team.roleLabel) }
@@ -284,23 +536,23 @@ struct AccountSettingsView: View {
                             LabeledContent("Phone verification", value: auth.phoneVerified ? "Verified" : "Optional")
                         }
                     }
+                } header: {
+                    ConsoleEyebrow(text: "Account").textCase(nil)
                 }
             }
-            Section("App") {
-                Picker("Appearance", selection: $appearance) {
-                    ForEach(Appearance.allCases) { Text($0.rawValue).tag($0.rawValue) }
-                }
-                Toggle("Local Assistant", isOn: $localAssistantEnabled)
+            Section {
                 let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "—"
                 let build = Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? "—"
                 LabeledContent("Version", value: "\(version) (\(build))")
                 Link("Privacy Policy", destination: URL(string: "https://github.com/absingh-code/ftc-APP-Abhi/blob/main/docs/app-store/privacy-policy.md")!)
                 Link("Support", destination: URL(string: "https://github.com/absingh-code/ftc-APP-Abhi/blob/main/docs/app-store/support.md")!)
                 Link("Report an App Issue", destination: URL(string: "https://github.com/absingh-code/ftc-APP-Abhi/issues")!)
+            } header: {
+                ConsoleEyebrow(text: "App").textCase(nil)
             }
             if let googleID = auth.previousGoogleID {
-                Section("Legacy records") {
-                    Button("Export Previous Workspace", systemImage: "square.and.arrow.up") {
+                Section {
+                    Button {
                         do {
                             archive = try LegacyArchive.export(googleID: googleID)
                             exporting = archive != nil
@@ -308,8 +560,20 @@ struct AccountSettingsView: View {
                         } catch {
                             archiveStatus = "Couldn’t open the previous workspace. Its records are still on this device."
                         }
+                    } label: {
+                        Label("Export Previous Workspace", systemImage: "square.and.arrow.up")
                     }
-                    if let archiveStatus { Text(archiveStatus).font(.footnote).foregroundStyle(.secondary) }
+                    if let archiveStatus {
+                        Text(archiveStatus).font(.footnote).foregroundStyle(DS.Color.muted)
+                    }
+                } header: {
+                    ConsoleEyebrow(text: "Legacy records").textCase(nil)
+                }
+            }
+            if let message = auth.membershipError {
+                Section {
+                    FormSaveError(message: message)
+                        .listRowBackground(Color.clear)
                 }
             }
             Section {
@@ -318,8 +582,11 @@ struct AccountSettingsView: View {
                 }
                 Button("Sign Out", role: .destructive) { signOut = true }
             }
-            FormSaveError(message: auth.membershipError)
         }
+        .listStyle(.insetGrouped)
+        .listSectionSpacing(20)
+        .scrollContentBackground(.hidden)
+        .background(DS.Color.background)
         .navigationTitle("Settings")
         .navigationBarTitleDisplayMode(.inline)
         .fileExporter(isPresented: $exporting, document: archive, contentType: .json,

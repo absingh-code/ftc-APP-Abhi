@@ -196,7 +196,8 @@ def main() -> int:
     required = [
         "App/FTCTeamHubApp.swift", "App/ContentView.swift", "App/WildCircuitsLaunchView.swift",
         "Core/Auth/AuthenticationViewModel.swift", "Core/Auth/AuthenticationView.swift",
-        "Core/Auth/AppleSignIn.swift", "Core/Auth/DeleteAccountView.swift",
+        "Core/Auth/TeamOnboardingBackend.swift", "Core/Auth/AppleSignIn.swift", "Core/Auth/DeleteAccountView.swift",
+        "Features/Team/AppearanceStudioView.swift", "scripts/make-app-icon.py", "Tests/TeamOnboardingTests.swift",
         "Core/DesignSystem/DS.swift", "Core/DesignSystem/Console.swift",
         "Core/Data/OperationsModels.swift", "Core/Data/OperationsMath.swift",
         "Core/Network/FTCScoutAPIClient.swift", "Core/Data/SharedWorkspace.swift",
@@ -397,12 +398,62 @@ def main() -> int:
     audit.check("App Store docs use the live repository name", not stale_docs and live_docs,
                 "; ".join(stale_docs[:5]))
 
-    app_unit = count_tests(root / "Tests/FTCTeamHubTests.swift")
+    onboarding_tests = root / "Tests/TeamOnboardingTests.swift"
+    onboarding_text = onboarding_tests.read_text(encoding="utf-8") if onboarding_tests.is_file() else ""
+    onboarding_count = count_tests(onboarding_tests)
+    app_unit = count_tests(root / "Tests/FTCTeamHubTests.swift") + onboarding_count
     native = count_tests(root / "Tests/NativeCollaborationTests.swift")
     ui_tests = count_tests(root / "UITests/WorkspaceSmokeTests.swift")
-    audit.check("app unit tests present", app_unit >= 20, f"{app_unit} test functions")
+    audit.check("app unit tests present", app_unit >= 35, f"{app_unit} test functions")
+    audit.check("direct onboarding tests call createTeam and acceptInvite",
+                onboarding_count >= 15
+                and "FakeOnboardingBackend" in onboarding_text
+                and ".createTeam(" in onboarding_text and ".acceptInvite(" in onboarding_text
+                and ".handleInviteLink(" in onboarding_text,
+                f"{onboarding_count} onboarding test functions")
     audit.check("native integration test present", native >= 2, f"{native} test functions")
     audit.check("UI smoke tests present", ui_tests >= 10, f"{ui_tests} test functions")
+
+    onboarding_backend = (root / "Core/Auth/TeamOnboardingBackend.swift").read_text(encoding="utf-8") \
+        if (root / "Core/Auth/TeamOnboardingBackend.swift").is_file() else ""
+    audit.check("onboarding uses the injectable backend seam",
+                "protocol TeamOnboardingBackend" in onboarding_backend
+                and "struct FirestoreTeamOnboardingBackend" in onboarding_backend
+                and "activeOnboarding()" in view_model
+                and "installOnboardingForTesting" in view_model
+                and "service.createWorkspace" in view_model
+                and "service.joinWorkspace" in view_model)
+    audit.check("invite links are preserved through sign-in",
+                "func handleInviteLink" in view_model and "static func inviteCode(from url: URL)" in view_model
+                and "enum PendingInvite" in view_model and "pendingInviteCode" in view_model
+                and "ftcteamhub" in view_model)
+
+    design = (root / "Core/DesignSystem/DS.swift").read_text(encoding="utf-8") \
+        if (root / "Core/DesignSystem/DS.swift").is_file() else ""
+    audit.check("custom vector brand mark replaces the old logo in app views",
+                "struct HubMark: Shape" in design and "struct HubMarkView" in design
+                and "HubMarkView" in (root / "App/WildCircuitsLaunchView.swift").read_text(encoding="utf-8")
+                and all("TeamHubMark" not in path.read_text(encoding="utf-8")
+                        for name in ["App", "Core", "Features", "Shared", "Previews"]
+                        for path in (root / name).rglob("*.swift")))
+    audit.check("editorial stone/obsidian tokens and curated accents exist",
+                all(token in design for token in ["0xF4F4F5", "0x0A0A0C", "0x141416", "0xF26419", "0x2563EB"])
+                and "case signal, cobalt, emerald, mono" in design
+                and "struct HubSegmentedPill" in design and "struct HubCopyPill" in design
+                and "struct HubToast" in design)
+    studio_path = root / "Features/Team/AppearanceStudioView.swift"
+    studio = studio_path.read_text(encoding="utf-8") if studio_path.is_file() else ""
+    audit.check("personalization studio persists surface, accent and clock",
+                "@AppStorage(\"appearance\")" in studio and "@AppStorage(\"accentChoice\")" in studio
+                and "@AppStorage(\"clock24Hour\")" in studio and "StudioPreview" in studio
+                and "AppearanceStudioView()" in (root / "Features/Team/TeamTabView.swift").read_text(encoding="utf-8"))
+    if info_path.is_file():
+        info_for_links = plistlib.loads(info_path.read_bytes())
+        schemes = [scheme for entry in info_for_links.get("CFBundleURLTypes", [])
+                   if isinstance(entry, dict) for scheme in entry.get("CFBundleURLSchemes", [])]
+        audit.check("ftcteamhub invite URL scheme registered", "ftcteamhub" in schemes, ", ".join(schemes))
+    else:
+        audit.check("ftcteamhub invite URL scheme registered", False, "Info.plist missing")
 
     for relative in [
         "docs/release-report.md", "docs/implementation-checklist.md", "docs/known-limitations.md",

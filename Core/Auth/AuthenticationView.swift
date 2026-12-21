@@ -5,7 +5,7 @@ import SwiftUI
 // Clamp before converting to Int so invalid or extreme dates cannot trap.
 enum VerificationCooldown {
     static func seconds(until date: Date, now: Date) -> Int {
-        let interval = date.timeIntervalSince(now)
+        let interval = date.timeIntervalSinceNow
         guard interval.isFinite, interval > 0 else { return 0 }
         return Int(ceil(min(interval, 60)))
     }
@@ -14,112 +14,173 @@ enum VerificationCooldown {
 struct AuthenticationView: View {
     @Environment(AuthenticationViewModel.self) private var auth
     @Environment(\.dynamicTypeSize) private var textSize
+    @Environment(\.colorScheme) private var colorScheme
     @State private var email = ""
     @State private var showingEmail = false
-    @ScaledMetric(relativeTo: .largeTitle) private var heroSize: CGFloat = 46
+    @ScaledMetric(relativeTo: .largeTitle) private var heroSize: CGFloat = 54
 
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: textSize.isAccessibilitySize ? DS.Spacing.lg : DS.Spacing.xxl) {
-                if !textSize.isAccessibilitySize {
-                    TeamIdentity(name: "FTC Team Hub", number: nil)
+        ZStack {
+            DS.Color.background.ignoresSafeArea()
+            ScrollView {
+                VStack(alignment: .leading, spacing: textSize.isAccessibilitySize ? DS.Spacing.lg : DS.Spacing.xxxl) {
+                    brand
+                    notices
+                    hero
+                    actions
                 }
-                if let notice = auth.accountDeletionNotice {
-                    VStack(alignment: .leading, spacing: DS.Spacing.xs) {
-                        Label("Account deleted", systemImage: "checkmark.circle.fill")
-                            .font(.subheadline.weight(.semibold))
-                        Text(notice).font(.footnote).foregroundStyle(DS.Color.detail)
-                        Button("Dismiss") { auth.dismissAccountDeletionNotice() }
-                            .font(.footnote.weight(.semibold))
-                    }
-                    .padding(DS.Spacing.md)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .background(DS.Color.surface, in: RoundedRectangle(cornerRadius: DS.Radius.row))
-                }
-                if let warning = auth.localCleanupWarning {
-                    VStack(alignment: .leading, spacing: DS.Spacing.xs) {
-                        Label("Device cleanup needs attention", systemImage: "exclamationmark.triangle.fill")
-                            .font(.subheadline.weight(.semibold)).foregroundStyle(.orange)
-                        Text(warning).font(.footnote).foregroundStyle(DS.Color.detail)
-                        Button("Dismiss") { auth.dismissLocalCleanupWarning() }
-                            .font(.footnote.weight(.semibold))
-                    }
-                    .padding(DS.Spacing.md)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .background(DS.Color.surface, in: RoundedRectangle(cornerRadius: DS.Radius.row))
-                }
-                VStack(alignment: .leading, spacing: DS.Spacing.sm) {
-                    Text("Team Hub")
-                        .font(.system(size: textSize.isAccessibilitySize ? min(heroSize, 64) : heroSize, weight: .bold))
-                        .tracking(textSize.isAccessibilitySize ? -0.8 : -1.8)
-                        .accessibilityAddTraits(.isHeader)
-                    Text("Your team, from practice to competition.")
-                        .font(.body).foregroundStyle(DS.Color.detail)
-                    if !textSize.isAccessibilitySize {
-                        Label("Competition · Engineering", systemImage: "flag.checkered")
-                            .font(.caption.weight(.medium))
-                            .foregroundStyle(.secondary)
-                            .fixedSize(horizontal: false, vertical: true)
-                            .accessibilityHidden(true)
-                    }
-                }
-                if auth.isEmailConfigured || auth.isGoogleConfigured || auth.isAppleConfigured {
-                    VStack(alignment: .leading, spacing: DS.Spacing.lg) {
-                        if auth.isEmailConfigured {
-                            Button { showingEmail = true } label: {
-                                if textSize.isAccessibilitySize {
-                                    Text("Email Sign-In").fixedSize(horizontal: false, vertical: true)
-                                } else {
-                                    Label("Continue with Email", systemImage: "envelope")
-                                }
-                            }
-                            .buttonStyle(HubPrimaryAction())
-                            .accessibilityLabel("Continue with Email")
-                            .disabled(auth.isSigningIn)
-                        }
-                        if auth.isAppleConfigured {
-                            SignInWithAppleButton(.signIn) { request in
-                                auth.prepareAppleRequest(request)
-                            } onCompletion: { result in
-                                Task { await auth.signInWithApple(result) }
-                            }
-                            .signInWithAppleButtonStyle(.white)
-                            .frame(maxWidth: .infinity, minHeight: DS.Control.minimum)
-                            .accessibilityIdentifier("apple-sign-in")
-                            .disabled(auth.isSigningIn)
-                        }
-                        if auth.isGoogleConfigured {
-                            GoogleSignInButton(scheme: .light, style: .wide, state: auth.isSigningIn ? .disabled : .normal) {
-                                Task { await auth.signIn() }
-                            }
-                            .frame(minHeight: DS.Control.minimum)
-                            .dynamicTypeSize(...DynamicTypeSize.xLarge)
-                            .accessibilityIdentifier("google-sign-in")
-                        }
-                        if auth.isSigningIn { ProgressView("Signing in") }
-                        if case .error(let message) = auth.authState { FormSaveError(message: message) }
-                    }
-                    Label("Private team workspaces · Create or join with a code", systemImage: "lock.shield")
-                        .font(.footnote).foregroundStyle(.secondary)
-                } else {
-                    DataNotice(title: "Sign-in unavailable",
-                               detail: "Contact your team administrator for a build connected to the team workspace.",
-                               icon: "person.crop.circle.badge.exclamationmark", retry: nil)
-                }
+                .frame(maxWidth: 460, alignment: .leading)
+                .padding(.horizontal, textSize.isAccessibilitySize ? DS.Spacing.lg : DS.Spacing.xxl)
+                .padding(.top, textSize.isAccessibilitySize ? DS.Spacing.lg : 56)
+                .padding(.bottom, DS.Spacing.xxxl)
+                .frame(maxWidth: .infinity, alignment: .center)
             }
-            .frame(maxWidth: 400, alignment: .leading)
-            .padding(textSize.isAccessibilitySize ? DS.Spacing.lg : DS.Spacing.xxl)
-            .padding(.top, textSize.isAccessibilitySize ? DS.Spacing.xs : DS.Spacing.xxxl)
-            .frame(maxWidth: .infinity)
+            .scrollDismissesKeyboard(.interactively)
         }
-        .background(DS.Color.background)
-        .scrollDismissesKeyboard(.interactively)
         .sheet(isPresented: $showingEmail) { EmailAccountView(email: $email) }
+    }
+
+    private var brand: some View {
+        HStack(spacing: DS.Spacing.md) {
+            HubMarkView(size: 26)
+            Text("FTC · TEAM WORKSPACE")
+                .font(.caption2.weight(.semibold))
+                .tracking(1.3)
+                .foregroundStyle(DS.Color.muted)
+            Spacer(minLength: 0)
+        }
+        .accessibilityElement(children: .combine)
+        .accessibilityLabel("Team Hub, FTC team workspace")
+    }
+
+    @ViewBuilder private var notices: some View {
+        if let notice = auth.accountDeletionNotice {
+            noticeCard(title: "Account deleted", icon: "checkmark.circle", detail: notice) {
+                auth.dismissAccountDeletionNotice()
+            }
+        }
+        if let warning = auth.localCleanupWarning {
+            noticeCard(title: "Device cleanup needs attention", icon: "exclamationmark.triangle", detail: warning,
+                       tone: DS.Color.signal) {
+                auth.dismissLocalCleanupWarning()
+            }
+        }
+    }
+
+    private func noticeCard(title: String, icon: String, detail: String, tone: Color = DS.Color.ink,
+                            dismiss: @escaping () -> Void) -> some View {
+        VStack(alignment: .leading, spacing: DS.Spacing.sm) {
+            Label(title, systemImage: icon)
+                .font(.subheadline.weight(.semibold))
+                .foregroundStyle(tone)
+            Text(detail).font(.footnote).foregroundStyle(DS.Color.muted)
+                .fixedSize(horizontal: false, vertical: true)
+            Button("Dismiss", action: dismiss)
+                .font(.footnote.weight(.semibold))
+        }
+        .padding(DS.Spacing.lg)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(DS.Color.surface, in: RoundedRectangle(cornerRadius: DS.Radius.row, style: .continuous))
+        .overlay {
+            RoundedRectangle(cornerRadius: DS.Radius.row, style: .continuous)
+                .strokeBorder(DS.Color.hairline, lineWidth: 1)
+        }
+    }
+
+    private var hero: some View {
+        VStack(alignment: .leading, spacing: DS.Spacing.md) {
+            if auth.pendingInviteCode != nil {
+                Label("Invite link ready. Sign in to join your team.", systemImage: "link")
+                    .font(.footnote.weight(.semibold))
+                    .foregroundStyle(DS.Color.accent)
+                    .padding(.horizontal, DS.Spacing.md)
+                    .padding(.vertical, DS.Spacing.sm)
+                    .overlay { Capsule().strokeBorder(DS.Color.hairline, lineWidth: 1) }
+            }
+            Text("Team Hub")
+                .font(.system(size: textSize.isAccessibilitySize ? min(heroSize, 64) : heroSize, weight: .bold))
+                .tracking(textSize.isAccessibilitySize ? -0.8 : -2.0)
+                .foregroundStyle(DS.Color.ink)
+                .accessibilityAddTraits(.isHeader)
+            Text("One calm workspace for your FTC team. Plan the build, run the match and keep every record in one place.")
+                .font(.body)
+                .foregroundStyle(DS.Color.muted)
+                .fixedSize(horizontal: false, vertical: true)
+            HubHairline().padding(.top, DS.Spacing.xs)
+        }
+    }
+
+    @ViewBuilder private var actions: some View {
+        if auth.isEmailConfigured || auth.isGoogleConfigured || auth.isAppleConfigured {
+            VStack(alignment: .leading, spacing: DS.Spacing.lg) {
+                if auth.isEmailConfigured {
+                    Button { showingEmail = true } label: {
+                        if textSize.isAccessibilitySize {
+                            Text("Continue with Email").fixedSize(horizontal: false, vertical: true)
+                        } else {
+                            Label("Continue with Email", systemImage: "envelope")
+                        }
+                    }
+                    .buttonStyle(HubPrimaryAction())
+                    .accessibilityLabel("Continue with Email")
+                    .disabled(auth.isSigningIn)
+                }
+                if auth.isGoogleConfigured || auth.isAppleConfigured {
+                    HStack(spacing: DS.Spacing.sm) {
+                        HubHairline()
+                        Text("OR")
+                            .font(.caption2.weight(.semibold))
+                            .tracking(1.2)
+                            .foregroundStyle(DS.Color.muted)
+                        HubHairline()
+                    }
+                    .accessibilityHidden(true)
+                }
+                if auth.isAppleConfigured {
+                    SignInWithAppleButton(.signIn) { request in
+                        auth.prepareAppleRequest(request)
+                    } onCompletion: { result in
+                        Task { await auth.signInWithApple(result) }
+                    }
+                    .signInWithAppleButtonStyle(colorScheme == .dark ? .white : .black)
+                    .frame(maxWidth: .infinity, minHeight: DS.Control.editorial)
+                    .clipShape(RoundedRectangle(cornerRadius: DS.Radius.control, style: .continuous))
+                    .accessibilityIdentifier("apple-sign-in")
+                    .disabled(auth.isSigningIn)
+                }
+                if auth.isGoogleConfigured {
+                    GoogleSignInButton(scheme: colorScheme == .dark ? .dark : .light, style: .wide,
+                                       state: auth.isSigningIn ? .disabled : .normal) {
+                        Task { await auth.signIn() }
+                    }
+                    .frame(minHeight: DS.Control.editorial)
+                    .clipShape(RoundedRectangle(cornerRadius: DS.Radius.control, style: .continuous))
+                    .dynamicTypeSize(...DynamicTypeSize.xLarge)
+                    .accessibilityIdentifier("google-sign-in")
+                }
+                if auth.isSigningIn {
+                    HStack(spacing: DS.Spacing.sm) {
+                        ProgressView()
+                        Text("Signing in").font(.footnote).foregroundStyle(DS.Color.muted)
+                    }
+                }
+                if case .error(let message) = auth.authState { FormSaveError(message: message) }
+                Label("Private team workspaces · Create or join with a workspace code", systemImage: "lock")
+                    .font(.footnote)
+                    .foregroundStyle(DS.Color.muted)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        } else {
+            DataNotice(title: "Sign-in unavailable",
+                       detail: "Contact your team administrator for a build connected to the team workspace.",
+                       icon: "person.crop.circle.badge.exclamationmark", retry: nil)
+        }
     }
 }
 
 private struct EmailAccountView: View {
     enum Step { case signIn, create, reset }
+    enum Field { case email, password }
 
     @Environment(AuthenticationViewModel.self) private var auth
     @Environment(\.dismiss) private var dismiss
@@ -129,38 +190,78 @@ private struct EmailAccountView: View {
     @State private var working = false
     @State private var message: String?
     @State private var resetSent = false
+    @FocusState private var focus: Field?
 
     var body: some View {
         NavigationStack {
-            Form {
-                Section {
-                    TextField("Email address", text: $email)
-                        .textContentType(.emailAddress).keyboardType(.emailAddress)
-                        .textInputAutocapitalization(.never).autocorrectionDisabled()
-                    if step != .reset {
-                        SecureField("Password", text: $password)
-                            .textContentType(step == .create ? .newPassword : .password)
-                            .submitLabel(.go).onSubmit(submit)
+            ScrollView {
+                VStack(alignment: .leading, spacing: DS.Spacing.lg) {
+                    VStack(alignment: .leading, spacing: 6) {
+                        Text(title)
+                            .font(.title2.weight(.bold))
+                            .tracking(-0.6)
+                            .foregroundStyle(DS.Color.ink)
+                            .accessibilityAddTraits(.isHeader)
+                        Text(subtitle)
+                            .font(.footnote)
+                            .foregroundStyle(DS.Color.muted)
+                            .fixedSize(horizontal: false, vertical: true)
                     }
-                    Button(title, action: submit).disabled(working || resetSent)
-                    if working { ProgressView() }
+                    HubInputField(focused: focus == .email, invalid: message != nil) {
+                        TextField("Email address", text: $email)
+                            .textContentType(.emailAddress)
+                            .keyboardType(.emailAddress)
+                            .textInputAutocapitalization(.never)
+                            .autocorrectionDisabled()
+                            .submitLabel(.next)
+                            .focused($focus, equals: .email)
+                            .onSubmit { if step != .reset { focus = .password } }
+                    }
+                    if step != .reset {
+                        HubInputField(focused: focus == .password, invalid: message != nil) {
+                            SecureField("Password", text: $password)
+                                .textContentType(step == .create ? .newPassword : .password)
+                                .submitLabel(.go)
+                                .focused($focus, equals: .password)
+                                .onSubmit(submit)
+                        }
+                    }
                     FormSaveError(message: message)
                     if resetSent {
-                        Text("If this address can receive a reset link, it will arrive by email.")
-                            .foregroundStyle(.secondary)
+                        Label("If this address can receive a reset link, it will arrive by email.", systemImage: "checkmark.circle")
+                            .font(.footnote)
+                            .foregroundStyle(DS.Color.muted)
+                            .fixedSize(horizontal: false, vertical: true)
                     }
-                }
-                Section {
-                    if step == .signIn {
-                        Button("Create an Account") { move(to: .create) }
-                        Button("Forgot Password?") { move(to: .reset) }
-                    } else {
-                        Button("Back to Sign In") { move(to: .signIn) }
+                    Button(action: submit) {
+                        HStack(spacing: DS.Spacing.sm) {
+                            if working { ProgressView().tint(DS.Color.onAction) }
+                            Text(working ? "Working…" : title)
+                        }
                     }
+                    .buttonStyle(HubPrimaryAction())
+                    .disabled(working || resetSent)
+                    VStack(spacing: 0) {
+                        if step == .signIn {
+                            secondaryRow("Create an Account") { move(to: .create) }
+                            HubHairline()
+                            secondaryRow("Forgot Password?") { move(to: .reset) }
+                        } else {
+                            secondaryRow("Back to Sign In") { move(to: .signIn) }
+                        }
+                    }
+                    .padding(.horizontal, DS.Spacing.lg)
+                    .background(DS.Color.surface, in: RoundedRectangle(cornerRadius: DS.Radius.row, style: .continuous))
+                    .overlay {
+                        RoundedRectangle(cornerRadius: DS.Radius.row, style: .continuous)
+                            .strokeBorder(DS.Color.hairline, lineWidth: 1)
+                    }
+                    .disabled(working)
                 }
-                .disabled(working)
+                .padding(DS.Spacing.xxl)
+                .frame(maxWidth: 480)
+                .frame(maxWidth: .infinity)
             }
-            .scrollContentBackground(.hidden)
             .background(DS.Color.background)
             .scrollDismissesKeyboard(.interactively)
             .navigationTitle(title)
@@ -170,11 +271,35 @@ private struct EmailAccountView: View {
         }
     }
 
+    private func secondaryRow(_ label: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            HStack {
+                Text(label).font(.subheadline.weight(.semibold)).foregroundStyle(DS.Color.ink)
+                Spacer(minLength: 0)
+                Image(systemName: "chevron.right")
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(DS.Color.muted)
+                    .accessibilityHidden(true)
+            }
+            .frame(minHeight: 48)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+    }
+
     private var title: String {
         switch step {
         case .signIn: "Sign In with Email"
         case .create: "Create Account"
         case .reset: "Send Reset Link"
+        }
+    }
+
+    private var subtitle: String {
+        switch step {
+        case .signIn: "Use the verified email that your team invited."
+        case .create: "Create an account with your email, then verify it to join or create a team."
+        case .reset: "Enter your email and we’ll send a link to choose a new password."
         }
     }
 
@@ -218,43 +343,109 @@ struct VerifyEmailView: View {
     @State private var showingDeletion = false
 
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: DS.Spacing.lg) {
-                TeamIdentity(name: "FTC Team Hub", number: nil)
-                Text("Verify your email").font(DS.Font.display).accessibilityAddTraits(.isHeader)
-                Image(systemName: "envelope.badge.shield.half.filled").font(.system(size: 44)).foregroundStyle(DS.Color.accent).accessibilityHidden(true)
-                Text("Open the verification link for \(address), then return here. If the link has expired, request a new one.")
-                    .foregroundStyle(DS.Color.detail)
-                Button("I’ve Verified My Email") { check(showResult: true) }
-                    .buttonStyle(HubPrimaryAction()).disabled(working)
-                TimelineView(.periodic(from: .now, by: 1)) { context in
-                    let wait = VerificationCooldown.seconds(until: auth.verificationResendAt, now: context.date)
-                    Button(wait > 0 ? "Resend in \(wait)s" : "Send Verification Link") { resend() }
-                        .disabled(working || wait > 0)
-                }
-                Button("Use a Different Email", action: auth.signOut).disabled(working)
-                if auth.canDeleteAccount {
-                    Button("Delete Account", role: .destructive) { showingDeletion = true }
-                        .disabled(working)
-                }
-                if let warning = auth.localCleanupWarning {
-                    VStack(alignment: .leading, spacing: DS.Spacing.xs) {
-                        Label("Device cleanup needs attention", systemImage: "exclamationmark.triangle.fill")
-                            .font(.subheadline.weight(.semibold)).foregroundStyle(.orange)
-                        Text(warning).font(.footnote).foregroundStyle(DS.Color.detail)
-                        Button("Dismiss") { auth.dismissLocalCleanupWarning() }
-                            .font(.footnote.weight(.semibold))
+        ZStack {
+            DS.Color.background.ignoresSafeArea()
+            ScrollView {
+                VStack(alignment: .leading, spacing: DS.Spacing.lg) {
+                    HStack(spacing: DS.Spacing.md) {
+                        HubMarkView(size: 26)
+                        Text("FTC · TEAM WORKSPACE")
+                            .font(.caption2.weight(.semibold))
+                            .tracking(1.3)
+                            .foregroundStyle(DS.Color.muted)
                     }
+                    .accessibilityElement(children: .combine)
+                    .accessibilityLabel("Team Hub, FTC team workspace")
+                    Text("Verify your email")
+                        .font(.system(.largeTitle, design: .default).weight(.bold))
+                        .tracking(-1.4)
+                        .foregroundStyle(DS.Color.ink)
+                        .accessibilityAddTraits(.isHeader)
+                    VStack(alignment: .leading, spacing: DS.Spacing.sm) {
+                        Text("We sent a verification link to \(address).")
+                            .font(.body.weight(.semibold))
+                            .foregroundStyle(DS.Color.ink)
+                        Text("Open the link, then return here. If it has expired, request a new one.")
+                            .font(.subheadline)
+                            .foregroundStyle(DS.Color.muted)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    .padding(DS.Spacing.xl)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .background(DS.Color.surface, in: RoundedRectangle(cornerRadius: DS.Radius.row, style: .continuous))
+                    .overlay {
+                        RoundedRectangle(cornerRadius: DS.Radius.row, style: .continuous)
+                            .strokeBorder(DS.Color.hairline, lineWidth: 1)
+                    }
+                    Button("I’ve Verified My Email") { check(showResult: true) }
+                        .buttonStyle(HubPrimaryAction())
+                        .disabled(working)
+                    TimelineView(.periodic(from: .now, by: 1)) { context in
+                        let wait = VerificationCooldown.seconds(until: auth.verificationResendAt, now: context.date)
+                        Button(wait > 0 ? "Resend in \(wait)s" : "Send Verification Link") { resend() }
+                            .buttonStyle(HubSecondaryAction())
+                            .disabled(working || wait > 0)
+                    }
+                    VStack(spacing: 0) {
+                        Button {
+                            auth.signOut()
+                        } label: {
+                            Text("Use a Different Email")
+                                .font(.subheadline.weight(.semibold))
+                                .foregroundStyle(DS.Color.ink)
+                                .frame(maxWidth: .infinity, minHeight: 48)
+                                .contentShape(Rectangle())
+                        }
+                        .buttonStyle(.plain)
+                        .disabled(working)
+                        if auth.canDeleteAccount {
+                            HubHairline()
+                            Button(role: .destructive) {
+                                showingDeletion = true
+                            } label: {
+                                Text("Delete Account")
+                                    .font(.subheadline.weight(.semibold))
+                                    .frame(maxWidth: .infinity, minHeight: 48)
+                                    .contentShape(Rectangle())
+                            }
+                            .buttonStyle(.plain)
+                            .disabled(working)
+                        }
+                    }
+                    .padding(.horizontal, DS.Spacing.lg)
+                    .background(DS.Color.surface, in: RoundedRectangle(cornerRadius: DS.Radius.row, style: .continuous))
+                    .overlay {
+                        RoundedRectangle(cornerRadius: DS.Radius.row, style: .continuous)
+                            .strokeBorder(DS.Color.hairline, lineWidth: 1)
+                    }
+                    if let warning = auth.localCleanupWarning {
+                        VStack(alignment: .leading, spacing: DS.Spacing.xs) {
+                            Label("Device cleanup needs attention", systemImage: "exclamationmark.triangle")
+                                .font(.subheadline.weight(.semibold))
+                                .foregroundStyle(DS.Color.signal)
+                            Text(warning).font(.footnote).foregroundStyle(DS.Color.muted)
+                            Button("Dismiss") { auth.dismissLocalCleanupWarning() }
+                                .font(.footnote.weight(.semibold))
+                        }
+                    }
+                    if working {
+                        HStack(spacing: DS.Spacing.sm) {
+                            ProgressView()
+                            Text("Checking").font(.footnote).foregroundStyle(DS.Color.muted)
+                        }
+                    }
+                    if sent {
+                        Label("Verification link sent.", systemImage: "checkmark.circle")
+                            .font(.footnote.weight(.semibold))
+                            .foregroundStyle(DS.Color.ready)
+                    }
+                    FormSaveError(message: error)
                 }
-                if working { ProgressView() }
-                if sent { Text("Verification link sent.").foregroundStyle(.secondary) }
-                FormSaveError(message: error)
+                .frame(maxWidth: 460, alignment: .leading)
+                .padding(DS.Spacing.xxl)
+                .frame(maxWidth: .infinity)
             }
-            .frame(maxWidth: 400, alignment: .leading)
-            .padding(DS.Spacing.xxl)
-            .frame(maxWidth: .infinity)
         }
-        .background(DS.Color.background)
         .task { check(showResult: false) }
         .onChange(of: scenePhase) { _, phase in if phase == .active { check(showResult: false) } }
         .sheet(isPresented: $showingDeletion) { NavigationStack { DeleteAccountView() } }
@@ -287,155 +478,434 @@ struct VerifyEmailView: View {
             do {
                 try await auth.sendVerification()
                 sent = true
-            }
-            catch { self.error = error.localizedDescription }
+            } catch { self.error = error.localizedDescription }
         }
     }
 }
 
+/// Focused dual-mode onboarding: join with an invitation code or create a new
+/// team, without leaving the screen. Inline validation replaces error alerts.
 struct MembershipView: View {
+    enum Mode: Hashable { case join, create }
+    enum Field { case joinCode, teamName, teamNumber, workspaceCode }
+
     @Environment(AuthenticationViewModel.self) private var auth
+    @Environment(\.dynamicTypeSize) private var textSize
+    @State private var mode: Mode = .join
     @State private var code = ""
+    @State private var name = ""
+    @State private var number = ""
+    @State private var newCode = makeWorkspaceCode()
     @State private var joining = false
+    @State private var creating = false
     @State private var joinError: String?
+    @State private var createError: String?
     @State private var showingDeletion = false
-    @State private var showingCreate = false
+    @FocusState private var focus: Field?
+
+    private var busy: Bool { joining || creating || auth.checkingMembership }
 
     var body: some View {
         NavigationStack {
-            Form {
-                if let user = auth.currentUser {
-                    Section("Signed in") {
-                        Text(user.name).font(.headline)
-                        Text(user.email).foregroundStyle(.secondary)
-                        if auth.canDeleteAccount {
-                            Button("Delete Account", role: .destructive) { showingDeletion = true }
+            ZStack {
+                DS.Color.background.ignoresSafeArea()
+                ScrollView {
+                    VStack(alignment: .leading, spacing: DS.Spacing.xxl) {
+                        header
+                        if !auth.teams.isEmpty { teamsSection }
+                        HubSegmentedPill(
+                            options: [
+                                HubSegment(value: Mode.join, title: "Join a Team"),
+                                HubSegment(value: Mode.create, title: "Create a Team"),
+                            ],
+                            selection: $mode
+                        )
+                        .disabled(busy)
+                        .accessibilityLabel("Team access mode")
+                        Group {
+                            if mode == .join { joinCard } else { createCard }
                         }
+                        accountFooter
                     }
+                    .padding(.horizontal, DS.Spacing.xl)
+                    .padding(.top, DS.Spacing.md)
+                    .padding(.bottom, DS.Spacing.xxxl)
+                    .frame(maxWidth: 520, alignment: .leading)
+                    .frame(maxWidth: .infinity)
                 }
-                if auth.checkingMembership { ProgressView("Checking team access") }
-                if let warning = auth.localCleanupWarning {
-                    Section("Device cleanup") {
-                        Text(warning).font(.footnote)
-                        Button("Dismiss") { auth.dismissLocalCleanupWarning() }
-                    }
-                }
-                FormSaveError(message: auth.membershipError)
-                if !auth.teams.isEmpty {
-                    Section("Your teams") {
-                        ForEach(auth.teams) { team in
-                            Button {
-                                auth.open(team)
-                            } label: {
-                                TeamIdentity(name: team.name, number: team.number)
-                            }
-                        }
-                    }
-                }
-                Section {
-                    if auth.teams.isEmpty {
-                        Text("Have a workspace code from your administrator? Enter it below after signing in with the verified email they invited.")
-                            .font(.footnote).foregroundStyle(.secondary)
-                    }
-                    TextField("Workspace code", text: $code)
-                        .textInputAutocapitalization(.never).autocorrectionDisabled()
-                    Button(joining ? "Accepting invitation" : "Accept Invitation") { join(code) }
-                    .disabled(code.trimmed.isEmpty || joining || auth.checkingMembership)
-                    FormSaveError(message: joinError)
-                } header: {
-                    Text("Join a team")
-                } footer: {
-                    Text("Your administrator must invite your verified email first, then share the workspace code.")
-                }
-                Section {
-                    Button("Create a Team Workspace", systemImage: "plus.square.on.square") { showingCreate = true }
-                        .disabled(joining || auth.checkingMembership)
-                    Text("Anyone signed in with a verified email can create a new team. You become its first administrator and invite your teammates.")
-                        .font(.footnote).foregroundStyle(.secondary)
-                } header: {
-                    Text("New team")
-                }
-                Button("Check Team Access Again") { Task { await auth.refreshMemberships() } }
-                    .disabled(auth.checkingMembership || joining)
+                .scrollDismissesKeyboard(.interactively)
             }
             .navigationTitle("Team Access")
-            .toolbar { Button("Sign Out", action: auth.signOut).disabled(joining) }
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button("Sign Out", action: auth.signOut).disabled(busy)
+                }
+            }
             .sheet(isPresented: $showingDeletion) { NavigationStack { DeleteAccountView() } }
-            .sheet(isPresented: $showingCreate) { NavigationStack { CreateTeamView() } }
+            .task(id: auth.pendingInviteCode) { await autoJoinPendingInvite() }
         }
     }
 
-    private func join(_ workspaceCode: String) {
-        guard !joining, !auth.checkingMembership else { return }
+    // MARK: Header
+
+    private var header: some View {
+        VStack(alignment: .leading, spacing: DS.Spacing.sm) {
+            HStack(spacing: DS.Spacing.sm) {
+                HubMarkView(size: 22)
+                ConsoleEyebrow(text: "Team access")
+            }
+            Text(auth.teams.isEmpty ? "Start with your team." : "Pick up where you left off.")
+                .font(.system(.largeTitle, design: .default).weight(.bold))
+                .tracking(-1.4)
+                .foregroundStyle(DS.Color.ink)
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityAddTraits(.isHeader)
+            if let user = auth.currentUser {
+                Text("Signed in as \(user.name) · \(user.email)")
+                    .font(.footnote)
+                    .foregroundStyle(DS.Color.muted)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            if let pending = auth.pendingInviteCode {
+                Label("Invite link ready: \(pending)", systemImage: "link")
+                    .font(.footnote.weight(.semibold))
+                    .foregroundStyle(DS.Color.accent)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            if auth.checkingMembership {
+                HStack(spacing: DS.Spacing.sm) {
+                    ProgressView()
+                    Text("Checking team access").font(.footnote).foregroundStyle(DS.Color.muted)
+                }
+            }
+            FormSaveError(message: auth.membershipError)
+            if let warning = auth.localCleanupWarning {
+                VStack(alignment: .leading, spacing: DS.Spacing.xs) {
+                    Label("Device cleanup needs attention", systemImage: "exclamationmark.triangle")
+                        .font(.subheadline.weight(.semibold))
+                    Text(warning).font(.footnote).foregroundStyle(DS.Color.muted)
+                    Button("Dismiss") { auth.dismissLocalCleanupWarning() }
+                        .font(.footnote.weight(.semibold))
+                }
+            }
+        }
+    }
+
+    private var teamsSection: some View {
+        VStack(alignment: .leading, spacing: DS.Spacing.sm) {
+            ConsoleEyebrow(text: "Your teams")
+            VStack(spacing: 0) {
+                ForEach(Array(auth.teams.enumerated()), id: \.element.id) { index, team in
+                    Button {
+                        auth.open(team)
+                    } label: {
+                        HStack(spacing: DS.Spacing.md) {
+                            TeamIdentity(name: team.name, number: team.number)
+                            Spacer(minLength: DS.Spacing.sm)
+                            Image(systemName: "arrow.up.right")
+                                .font(.caption.weight(.semibold))
+                                .foregroundStyle(DS.Color.muted)
+                                .accessibilityHidden(true)
+                        }
+                        .padding(.vertical, DS.Spacing.md)
+                        .contentShape(Rectangle())
+                    }
+                    .buttonStyle(HubPressStyle())
+                    .disabled(busy)
+                    .accessibilityHint("Open this team")
+                    if index < auth.teams.count - 1 { HubHairline() }
+                }
+            }
+            .padding(.horizontal, DS.Spacing.lg)
+            .background(DS.Color.surface, in: RoundedRectangle(cornerRadius: DS.Radius.row, style: .continuous))
+            .overlay {
+                RoundedRectangle(cornerRadius: DS.Radius.row, style: .continuous)
+                    .strokeBorder(DS.Color.hairline, lineWidth: 1)
+            }
+        }
+    }
+
+    // MARK: Join
+
+    private var codeProblem: String? {
+        let value = code.trimmed
+        guard !value.isEmpty else { return nil }
+        return AuthenticationViewModel.workspaceCode(value) == nil
+            ? "Use 4–64 letters, numbers or hyphens, with no spaces." : nil
+    }
+
+    private var canJoin: Bool {
+        AuthenticationViewModel.workspaceCode(code) != nil && !busy
+    }
+
+    private var joinCard: some View {
+        VStack(alignment: .leading, spacing: DS.Spacing.lg) {
+            VStack(alignment: .leading, spacing: 6) {
+                Text("Join your team")
+                    .font(.title3.weight(.semibold))
+                    .foregroundStyle(DS.Color.ink)
+                Text("Enter the workspace code from your administrator. Use the verified email they invited.")
+                    .font(.footnote)
+                    .foregroundStyle(DS.Color.muted)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            VStack(alignment: .leading, spacing: DS.Spacing.sm) {
+                ConsoleEyebrow(text: "Workspace code")
+                HubInputField(focused: focus == .joinCode, invalid: codeProblem != nil || joinError != nil) {
+                    TextField("Workspace code", text: $code)
+                        .textInputAutocapitalization(.never)
+                        .autocorrectionDisabled()
+                        .submitLabel(.go)
+                        .focused($focus, equals: .joinCode)
+                        .onSubmit { Task { await join() } }
+                        .onChange(of: code) { _, _ in joinError = nil }
+                }
+                FormSaveError(message: joinError ?? codeProblem)
+            }
+            Button {
+                Task { await join() }
+            } label: {
+                HStack(spacing: DS.Spacing.sm) {
+                    if joining { ProgressView().tint(DS.Color.onAction) }
+                    Text(joining ? "Accepting invitation" : "Accept Invitation")
+                }
+            }
+            .buttonStyle(HubPrimaryAction())
+            .disabled(!canJoin)
+            Text("Your administrator must invite your verified email first, then share the workspace code.")
+                .font(.footnote)
+                .foregroundStyle(DS.Color.muted)
+                .fixedSize(horizontal: false, vertical: true)
+            Button("Check Team Access Again") {
+                Task { await auth.refreshMemberships() }
+            }
+            .font(.footnote.weight(.semibold))
+            .foregroundStyle(DS.Color.accent)
+            .frame(minHeight: 44)
+            .disabled(busy)
+        }
+        .padding(DS.Spacing.xl)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(DS.Color.surface, in: RoundedRectangle(cornerRadius: DS.Radius.row, style: .continuous))
+        .overlay {
+            RoundedRectangle(cornerRadius: DS.Radius.row, style: .continuous)
+                .strokeBorder(DS.Color.hairline, lineWidth: 1)
+        }
+    }
+
+    // MARK: Create
+
+    private var nameProblem: String? {
+        let value = name.trimmed
+        guard !value.isEmpty else { return nil }
+        return value.unicodeScalars.count > 80 ? "Keep the team name to 80 characters or fewer." : nil
+    }
+
+    private var numberProblem: String? {
+        let value = number.trimmed
+        guard !value.isEmpty else { return nil }
+        guard value.allSatisfy(\.isNumber), let teamNumber = Int(value), (1...999_999).contains(teamNumber) else {
+            return "Use an FTC team number from 1 to 999999."
+        }
+        return nil
+    }
+
+    private var newCodeProblem: String? {
+        AuthenticationViewModel.workspaceCode(newCode) == nil
+            ? "Use 4–64 letters, numbers or hyphens." : nil
+    }
+
+    private var canCreate: Bool {
+        !name.trimmed.isEmpty && nameProblem == nil
+            && !number.trimmed.isEmpty && numberProblem == nil
+            && newCodeProblem == nil && !busy
+    }
+
+    private var createCard: some View {
+        VStack(alignment: .leading, spacing: DS.Spacing.lg) {
+            VStack(alignment: .leading, spacing: 6) {
+                Text("Create a team")
+                    .font(.title3.weight(.semibold))
+                    .foregroundStyle(DS.Color.ink)
+                Text("You become the first administrator. Invite teammates after your workspace opens.")
+                    .font(.footnote)
+                    .foregroundStyle(DS.Color.muted)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            VStack(alignment: .leading, spacing: DS.Spacing.sm) {
+                ConsoleEyebrow(text: "Team name")
+                HubInputField(focused: focus == .teamName, invalid: nameProblem != nil) {
+                    TextField("Team name", text: $name)
+                        .textInputAutocapitalization(.words)
+                        .submitLabel(.next)
+                        .focused($focus, equals: .teamName)
+                        .onSubmit { focus = .teamNumber }
+                        .onChange(of: name) { _, _ in createError = nil }
+                }
+                FormSaveError(message: nameProblem)
+            }
+            VStack(alignment: .leading, spacing: DS.Spacing.sm) {
+                ConsoleEyebrow(text: "FTC team number")
+                HubInputField(focused: focus == .teamNumber, invalid: numberProblem != nil) {
+                    TextField("FTC team number", text: $number)
+                        .keyboardType(.numberPad)
+                        .focused($focus, equals: .teamNumber)
+                        .onChange(of: number) { _, _ in createError = nil }
+                }
+                FormSaveError(message: numberProblem)
+            }
+            VStack(alignment: .leading, spacing: DS.Spacing.sm) {
+                ConsoleEyebrow(text: "Workspace code")
+                HubInputField(focused: focus == .workspaceCode, invalid: newCodeProblem != nil) {
+                    TextField("Workspace code", text: $newCode)
+                        .textInputAutocapitalization(.never)
+                        .autocorrectionDisabled()
+                        .focused($focus, equals: .workspaceCode)
+                        .onChange(of: newCode) { _, _ in createError = nil }
+                }
+                FormSaveError(message: newCodeProblem)
+                HStack(spacing: DS.Spacing.sm) {
+                    HubCopyPill(text: AuthenticationViewModel.workspaceCode(newCode) ?? newCode, label: "Copy code")
+                    Button {
+                        newCode = makeWorkspaceCode()
+                        createError = nil
+                    } label: {
+                        Label("New code", systemImage: "arrow.triangle.2.circlepath")
+                            .font(.footnote.weight(.semibold))
+                            .foregroundStyle(DS.Color.ink)
+                            .padding(.horizontal, 14)
+                            .frame(minHeight: 40)
+                            .background(DS.Color.raised, in: Capsule())
+                            .overlay { Capsule().strokeBorder(DS.Color.hairline, lineWidth: 1) }
+                    }
+                    .buttonStyle(HubPressStyle())
+                    .disabled(busy)
+                }
+                Text("Share this code only with teammates you invite. They sign in with the exact email you invite, then enter this code.")
+                    .font(.footnote)
+                    .foregroundStyle(DS.Color.muted)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            FormSaveError(message: createError)
+            Button {
+                Task { await create() }
+            } label: {
+                HStack(spacing: DS.Spacing.sm) {
+                    if creating { ProgressView().tint(DS.Color.onAction) }
+                    Text(creating ? "Creating team" : "Create Team")
+                }
+            }
+            .buttonStyle(HubPrimaryAction())
+            .disabled(!canCreate)
+        }
+        .padding(DS.Spacing.xl)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(DS.Color.surface, in: RoundedRectangle(cornerRadius: DS.Radius.row, style: .continuous))
+        .overlay {
+            RoundedRectangle(cornerRadius: DS.Radius.row, style: .continuous)
+                .strokeBorder(DS.Color.hairline, lineWidth: 1)
+        }
+    }
+
+    private var accountFooter: some View {
+        VStack(alignment: .leading, spacing: DS.Spacing.md) {
+            HubHairline()
+            HStack(alignment: .center, spacing: DS.Spacing.md) {
+                if let user = auth.currentUser {
+                    Text("Signed in as \(user.email.isEmpty ? user.name : user.email)")
+                        .font(.footnote)
+                        .foregroundStyle(DS.Color.muted)
+                        .lineLimit(1)
+                        .truncationMode(.middle)
+                }
+                Spacer(minLength: DS.Spacing.sm)
+                if auth.canDeleteAccount {
+                    Button("Delete Account", role: .destructive) { showingDeletion = true }
+                        .font(.footnote.weight(.semibold))
+                        .disabled(busy)
+                }
+            }
+        }
+    }
+
+    // MARK: Actions
+
+    @MainActor
+    private func join(_ override: String? = nil) async {
+        guard !busy else { return }
+        let input = override ?? code
+        guard AuthenticationViewModel.workspaceCode(input) != nil else { return }
         joining = true
         joinError = nil
-        Task {
-            defer { joining = false }
-            do { try await auth.acceptInvite(workspaceCode) }
-            catch let error as WorkspaceError { joinError = error.localizedDescription }
-            catch { joinError = "Couldn’t accept the invitation. Confirm your invited email and try again." }
+        defer { joining = false }
+        do {
+            try await auth.acceptInvite(input)
+        } catch let error as WorkspaceError {
+            joinError = error.localizedDescription
+        } catch {
+            joinError = "Couldn’t accept the invitation. Confirm your invited email and try again."
         }
     }
 
+    @MainActor
+    private func create() async {
+        guard canCreate else { return }
+        creating = true
+        createError = nil
+        defer { creating = false }
+        do {
+            try await auth.createTeam(name: name, number: number, code: newCode)
+        } catch {
+            createError = error.localizedDescription
+        }
+    }
+
+    @MainActor
+    private func autoJoinPendingInvite() async {
+        guard let pending = auth.pendingInviteCode else { return }
+        var waits = 0
+        while busy && waits < 100 && !Task.isCancelled {
+            try? await Task.sleep(for: .milliseconds(50))
+            waits += 1
+        }
+        guard !busy, auth.pendingInviteCode == pending else { return }
+        mode = .join
+        code = pending
+        await join(pending)
+    }
 }
 
-private struct CreateTeamView: View {
-    @Environment(AuthenticationViewModel.self) private var auth
-    @Environment(\.dismiss) private var dismiss
-    @State private var name = ""
-    @State private var number = ""
-    @State private var code = "ftc-team-\(UUID().uuidString.prefix(6).lowercased())"
-    @State private var working = false
-    @State private var error: String?
+/// Hairline input container with an accent focus ring and error state.
+struct HubInputField<Content: View>: View {
+    let focused: Bool
+    let invalid: Bool
+    let content: Content
+
+    init(focused: Bool, invalid: Bool, @ViewBuilder content: () -> Content) {
+        self.focused = focused
+        self.invalid = invalid
+        self.content = content()
+    }
 
     var body: some View {
-        Form {
-            Section("Team") {
-                TextField("Team name", text: $name)
-                TextField("FTC team number", text: $number)
-                    .keyboardType(.numberPad)
+        content
+            .textFieldStyle(.plain)
+            .font(.body)
+            .foregroundStyle(DS.Color.ink)
+            .padding(.horizontal, DS.Spacing.lg)
+            .frame(minHeight: DS.Control.field)
+            .background(DS.Color.surface, in: RoundedRectangle(cornerRadius: DS.Radius.control, style: .continuous))
+            .overlay {
+                RoundedRectangle(cornerRadius: DS.Radius.control, style: .continuous)
+                    .strokeBorder(invalid ? DS.Color.allianceRed : (focused ? DS.Color.accent : DS.Color.hairline),
+                                  lineWidth: focused || invalid ? 1.5 : 1)
             }
-            Section("Workspace code") {
-                TextField("Workspace code", text: $code)
-                    .textInputAutocapitalization(.never).autocorrectionDisabled()
-                Button("Generate a new code", systemImage: "arrow.triangle.2.circlepath") {
-                    code = "ftc-team-\(UUID().uuidString.prefix(6).lowercased())"
-                }
-                Text("Share this code only with teammates you invite. Each teammate signs in with a verified account using the exact email you invite, then enters this code.")
-                    .font(.footnote).foregroundStyle(.secondary)
-            }
-            FormSaveError(message: error)
-            Section {
-                Text("You become the first administrator. Create the team, then invite members, scouts and viewers from Hub → Membership.")
-                    .font(.footnote).foregroundStyle(.secondary)
-            }
-        }
-        .navigationTitle("Create a Team")
-        .navigationBarTitleDisplayMode(.inline)
-        .toolbar {
-            ToolbarItem(placement: .cancellationAction) {
-                Button("Cancel") { dismiss() }.disabled(working)
-            }
-            ToolbarItem(placement: .confirmationAction) {
-                Button(working ? "Creating" : "Create") { create() }
-                    .disabled(working || name.trimmed.isEmpty || number.trimmed.isEmpty || code.trimmed.isEmpty)
-            }
-        }
-        .disabled(working)
+            .animation(.easeOut(duration: 0.2), value: focused)
+            .animation(.easeOut(duration: 0.2), value: invalid)
     }
+}
 
-    private func create() {
-        guard !working else { return }
-        working = true
-        error = nil
-        Task {
-            defer { working = false }
-            do {
-                try await auth.createTeam(name: name, number: number, code: code)
-                dismiss()
-            } catch {
-                self.error = error.localizedDescription
-            }
-        }
-    }
+private func makeWorkspaceCode() -> String {
+    "ftc-team-\(UUID().uuidString.prefix(6).lowercased())"
 }

@@ -90,6 +90,14 @@ Three repositories are merged into one structured repository with preserved Git 
 - **Screenshots:** the 17 captures in `docs/screenshots/` remain from run `50231836590`; the only UI text change after that run is the Settings link URL.
 - **Verdict:** still **not ready to submit**. Paid Apple Developer membership/signing, the Sign in with Apple capability and Firebase Apple provider, live device/account tests, submission screenshots and App Store Connect remain open.
 
+## Era 13 — Direct onboarding tests, bespoke UI overhaul and full-stack sweep (Dec 21)
+
+- **Direct Swift onboarding tests:** new `Core/Auth/TeamOnboardingBackend.swift` puts a narrow protocol and the live Firestore implementation behind `AuthenticationViewModel.createTeam`, `acceptInvite` and `refreshMemberships`. New `Tests/TeamOnboardingTests.swift` adds **15 tests** (35 unit tests total) that call those methods directly with a fake backend: validation, verified-session checks, admin member write, invite role validation and privilege rejection, active-member role preservation with no write, inactive-member rejoin, invite consumption, joined-team selection, error mapping and invite-link persistence. `refreshMemberships` now waits for an in-flight refresh instead of skipping, closing an onboarding race.
+- **Invite links:** `ftcteamhub://join?code=…` and `ftcteamhub://join/<code>` links are parsed, saved as a pending invite across sign-in, sign-up and relaunches, and auto-joined from Team Access. The scheme is registered in `Resources/Info.plist`.
+- **Bespoke UI overhaul:** `DS.swift` now defines Editorial Stone & Alabaster (light) and Tactile Obsidian (dark) palettes with 1px hairlines, computed accent tokens (Signal Orange `#F26419`, Cobalt `#2563EB`, Emerald, Obsidian mono), the `HubMark` vector brand mark, segmented pills, copy pill, toast, input fields and restyled buttons. `scripts/make-app-icon.py` renders the same mark into the opaque app icon and launch image. New `AppearanceStudioView` adds surface, accent and 12h/24h clock controls with a live preview. Sign-in, verify-email, Team Access (Join/Create in place), the invite sheet, Home (next-match hero, quick actions, today, operations, collapsed "More") and Hub (masthead card, grouped sections) were rebuilt for one primary action per screen. Settings adds the Appearance entry.
+- **Sweep:** no `TODO`/`FIXME` markers remain in shipping sources; no rules, indexes or schema changes, so the emulator suites stay at **176/176**. `static-audit.py` adds checks for the seam, direct tests, URL scheme, brand mark, tokens, studio and icon generator; source manifest regenerated for 81 files. Swift structural check: 68 files, 253 types, 24 models, 51 views.
+- **Status:** compiled and tested in CI (run and counts recorded in the README); IPAs unsigned; the 17 captures in `docs/screenshots/` predate this overhaul. App Store verdict stays **not ready to submit**.
+
 ## Screenshot snapshot at this point
 
 | Era | Upstream repository | Captured screenshots available |
@@ -97,6 +105,6 @@ Three repositories are merged into one structured repository with preserved Git 
 | Sep 5–Oct 5 prototype + HIG/desktop branches | `FTC-wildcircuits/FTC-2026-2027` | None committed. Only the app icon and launch storyboard exist. |
 | Oct 10 classic app | `absingh-code/app` | None committed. |
 | Oct 9–Dec 4 native app through 1.5 (10) | `absingh-code/FTCTeamHub` | CI run `47477616515` built the verified unsigned 1.5 IPAs; its 17 captures were superseded in `docs/screenshots/` by the 2.0 run. |
-| Dec 15–17 Team Hub 2.0 | this repository | **17 real CI simulator captures** (iPhone 17 Pro, iOS 26.2, commit `d814a6d`, run `50231836590`) in `docs/screenshots/`. No iPad, compact iPhone, VoiceOver or physical-device captures yet. |
+| Dec 15–17 Team Hub 2.0 | this repository | **17 real CI simulator captures** (iPhone 17 Pro, iOS 26.2, commit `d814a6d`, run `50231836590`) in `docs/screenshots/`. They show the earlier 2.0 "Console" UI and predate the Dec 21 redesign. No iPad, compact iPhone, VoiceOver or physical-device captures yet. |
 
 See [screenshots.md](screenshots.md) for all 17 images and their notes.

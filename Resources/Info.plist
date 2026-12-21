@@ -60,6 +60,14 @@
 				<string>com.googleusercontent.apps.879622790480-egq1f5mt9s8d0j6fke64v2lccv9ikjjg</string>
 			</array>
 		</dict>
+		<dict>
+			<key>CFBundleURLName</key>
+			<string>Team Hub Invite</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>ftcteamhub</string>
+			</array>
+		</dict>
 	</array>
 	<key>LSApplicationQueriesSchemes</key>
 	<array>

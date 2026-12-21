@@ -1,6 +1,9 @@
 import SwiftUI
 import SwiftData
 
+/// Home leads with one unmistakable focal point: the next match and its single
+/// primary action. Quick actions sit next, then today's work, operations and a
+/// collapsed "More for today" section keeps secondary tools out of the way.
 struct TodayTabView: View {
     let openTab: (MainTabView.Tab) -> Void
 
@@ -19,6 +22,7 @@ struct TodayTabView: View {
     @Environment(\.dynamicTypeSize) private var textSize
     @State private var addingIssue = false
     @State private var addingTask = false
+    @State private var showingMore = false
 
     private var critical: [RobotIssue] {
         issues.filter { $0.isOpen && $0.severity == IssueSeverity.critical.rawValue }
@@ -48,113 +52,51 @@ struct TodayTabView: View {
     private var partShortages: [PartPlanLine] {
         partPlans.filter { $0.shortage > 0 }
     }
+    private var lowStock: [InventoryItem] {
+        inventory.filter { $0.quantity <= $0.lowStockThreshold }
+    }
+    private var upcomingLocalEvents: [TeamEventRecord] {
+        localEvents.filter { $0.date >= Calendar.current.startOfDay(for: .now) }
+    }
+
+    private var upcomingEvents: [FTCEvent] {
+        (competition.events?.value ?? []).filter {
+            ($0.lastDay ?? $0.firstDay ?? "") >= Date.now.formatted(.iso8601.year().month().day())
+        }.sorted { ($0.firstDay ?? "9999") < ($1.firstDay ?? "9999") }
+    }
+
+    private var announcement: WorkspaceMessage? {
+        guard let shared else { return nil }
+        return shared.announcements.first(where: { $0.eventID != nil && $0.eventID == competition.selected?.id })
+            ?? shared.announcements.first(where: { $0.eventID == nil })
+    }
 
     var body: some View {
         NavigationStack {
-            List {
-                Section {
-                    homeHeader
-                    nextMatch
-                    shortcuts
-                    operationsSnapshot
-                    operationsOverview
-                }
-                .listRowInsets(EdgeInsets(top: 5, leading: DS.Spacing.xl, bottom: 5, trailing: DS.Spacing.xl))
-                .listRowSeparator(.hidden)
-                .listRowBackground(Color.clear)
-                if let shared, let announcement = shared.announcements.first(where: { $0.eventID != nil && $0.eventID == competition.selected?.id })
-                    ?? shared.announcements.first(where: { $0.eventID == nil }) {
-                    Section("Team Announcement") { AnnouncementRow(announcement: announcement, workspace: shared) }
-                }
-                if !critical.isEmpty {
-                    Section("Critical Robot Issues") {
-                        ForEach(critical.prefix(3)) { issue in
-                            NavigationLink {
-                                RobotIssueEditor(issue: issue)
-                            } label: {
-                                Label(issue.title, systemImage: "exclamationmark.octagon")
-                                    .symbolRenderingMode(.hierarchical)
-                            }
+            ZStack {
+                DS.Color.background.ignoresSafeArea()
+                ScrollView {
+                    VStack(alignment: .leading, spacing: DS.Spacing.xxl) {
+                        homeHeader
+                        nextMatch
+                        if shared?.team.canEdit != false {
+                            quickActions
                         }
-                    }
-                }
-                Section("Due Tasks") {
-                    if dueTasks.isEmpty {
-                        Text("No open tasks assigned to you or left unassigned.").foregroundStyle(.secondary)
-                    }
-                    ForEach(dueTasks.prefix(4)) { task in
-                        NavigationLink {
-                            TaskEditor(task: task)
-                        } label: { TaskRow(task: task) }
-                    }
-                    Button("See Team Tasks", systemImage: "arrow.right") { openTab(.work) }
-                }
-                Section("Upcoming Competitions") {
-                    let upcoming = (competition.events?.value ?? []).filter {
-                        ($0.lastDay ?? $0.firstDay ?? "") >= Date.now.formatted(.iso8601.year().month().day())
-                    }.sorted { ($0.firstDay ?? "9999") < ($1.firstDay ?? "9999") }
-                    if upcoming.isEmpty { Text("No upcoming competitions in the loaded season.").foregroundStyle(.secondary) }
-                    ForEach(upcoming.prefix(4)) { event in
-                        Button {
-                            competition.choose(event)
-                            openTab(.competition)
-                        } label: {
-                            VStack(alignment: .leading, spacing: 4) {
-                                Text(event.name).foregroundStyle(.primary)
-                                Text(event.dateLabel ?? "Dates pending").font(.caption).foregroundStyle(.secondary)
-                            }
+                        if let shared, let announcement {
+                            announcementCard(announcement, workspace: shared)
                         }
+                        todaySection
+                        operationsSnapshot
+                        moreSection
                     }
-                    NavigationLink { TeamCalendarView() } label: { Label("Full Team Calendar", systemImage: "calendar") }
+                    .padding(.horizontal, DS.Spacing.xl)
+                    .padding(.top, DS.Spacing.sm)
+                    .padding(.bottom, DS.Spacing.xxxl)
+                    .frame(maxWidth: 640, alignment: .leading)
+                    .frame(maxWidth: .infinity)
                 }
-                Section("Quick Actions") {
-                    NavigationLink { WorkspaceSearchView() } label: { Label("Search Workspace", systemImage: "magnifyingglass") }
-                    NavigationLink { InventoryInsightsView() } label: { Label("Inventory Insights", systemImage: "chart.bar") }
-                    if shared?.team.canEdit != false {
-                        Button("Scout a Match", systemImage: "binoculars") { openTab(.scout) }
-                        Button("Report a Robot Issue", systemImage: "wrench.and.screwdriver") { addingIssue = true }
-                        Button("Add a Task", systemImage: "plus") { addingTask = true }
-                    }
-                    NavigationLink {
-                        ChecklistHub(match: competition.upcomingMatch, event: competition.selected)
-                    } label: {
-                        Label("Run a Readiness Check", systemImage: "checklist")
-                    }
-                }
-                let upcoming = localEvents.filter { $0.date >= Calendar.current.startOfDay(for: .now) }
-                if !upcoming.isEmpty {
-                    Section("Team Events") {
-                        ForEach(upcoming.prefix(4)) { event in
-                            NavigationLink {
-                                List {
-                                    LabeledContent("Date", value: event.date.formatted(date: .abbreviated, time: .omitted))
-                                    if !event.location.trimmed.isEmpty { LabeledContent("Location", value: event.location) }
-                                    if !event.notes.trimmed.isEmpty { Text(event.notes) }
-                                    ForEach(event.readinessChecklist.indices, id: \.self) { Text(event.readinessChecklist[$0]) }
-                                }
-                                .navigationTitle(event.name)
-                            } label: {
-                                LabeledContent(event.name, value: event.date.formatted(date: .abbreviated, time: .omitted))
-                            }
-                        }
-                    }
-                }
-                let low = inventory.filter { $0.quantity <= $0.lowStockThreshold }
-                if !low.isEmpty {
-                    Section("Inventory Alerts") {
-                        ForEach(low.prefix(4)) { item in
-                            NavigationLink {
-                                InventoryEditor(item: item)
-                            } label: {
-                                LabeledContent(item.name, value: "\(item.quantity) left")
-                            }
-                        }
-                    }
-                }
+                .floatingTabBarClearance()
             }
-            .scrollContentBackground(.hidden)
-            .floatingTabBarClearance()
-            .background(DS.Color.background)
             .navigationTitle("Home")
             .navigationBarTitleDisplayMode(.large)
             .toolbar {
@@ -171,11 +113,251 @@ struct TodayTabView: View {
         }
     }
 
+    // MARK: Header
+
+    private var homeHeader: some View {
+        VStack(alignment: .leading, spacing: DS.Spacing.sm) {
+            if let team = auth.team {
+                Button { openTab(.hub) } label: {
+                    HStack(spacing: DS.Spacing.md) {
+                        TeamIdentity(name: team.name, number: team.number)
+                        Spacer(minLength: DS.Spacing.sm)
+                        Image(systemName: "arrow.up.right")
+                            .font(.caption.weight(.semibold))
+                            .foregroundStyle(DS.Color.muted)
+                            .accessibilityHidden(true)
+                    }
+                    .frame(maxWidth: .infinity, minHeight: DS.Control.minimum, alignment: .leading)
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(HubPressStyle())
+                .accessibilityHint("Open Team Hub")
+            }
+            if let shared, !shared.online || !shared.pending.isEmpty {
+                NavigationLink {
+                    SyncStatusView(workspace: shared)
+                } label: {
+                    Label(shared.online ? "\(shared.pending.count) waiting to sync" : "Working offline",
+                          systemImage: shared.online ? "arrow.clockwise" : "wifi.slash")
+                        .font(.footnote.weight(.semibold))
+                        .foregroundStyle(DS.Color.muted)
+                        .frame(minHeight: 32)
+                }
+            }
+        }
+    }
+
+    // MARK: Focal point
+
+    private var nextMatch: some View {
+        VStack(alignment: .leading, spacing: DS.Spacing.lg) {
+            ConsoleEyebrow(text: "Next match")
+            if let event = competition.selected, let match = competition.upcomingMatch, let detail = competition.detail {
+                HStack(alignment: .top, spacing: DS.Spacing.lg) {
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text(match.label)
+                            .font(.system(.largeTitle, design: .default).weight(.bold))
+                            .fontWidth(.compressed)
+                            .monospacedDigit()
+                            .foregroundStyle(DS.Color.ink)
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.55)
+                            .accessibilityAddTraits(.isHeader)
+                        Text(event.name)
+                            .font(.subheadline)
+                            .foregroundStyle(DS.Color.muted)
+                            .lineLimit(2)
+                    }
+                    Spacer(minLength: 0)
+                    MatchClock(date: match.scheduledDate, zone: event.zone)
+                }
+                if let entry = match.competitors.first(where: { $0.teamNumber == competition.teamNumber }) {
+                    Label([entry.alliance.capitalized + " alliance", entry.station].compactMap { $0 }.joined(separator: " · "),
+                          systemImage: "location")
+                        .font(.footnote)
+                        .foregroundStyle(DS.Color.muted)
+                }
+                if detail.hasCachedData || competition.connection == .offline {
+                    Label("Cached schedule", systemImage: "clock.arrow.circlepath")
+                        .font(.footnote)
+                        .foregroundStyle(DS.Color.muted)
+                }
+                NavigationLink {
+                    MatchDayBrief(event: event, match: match, directory: detail.directory)
+                } label: {
+                    Label("Open Match", systemImage: "arrow.right")
+                }
+                .buttonStyle(HubPrimaryAction())
+            } else {
+                Text(competition.loadingEvents || competition.loadingDetail ? "Loading schedule" : "No upcoming match")
+                    .font(.title2.weight(.semibold))
+                    .foregroundStyle(DS.Color.ink)
+                if let event = competition.selected {
+                    Text(event.name).foregroundStyle(DS.Color.muted)
+                }
+                Button { openTab(.competition) } label: {
+                    Label("Open Event Schedule", systemImage: "calendar")
+                }
+                .buttonStyle(HubPrimaryAction())
+            }
+        }
+        .modifier(HubSurface())
+    }
+
+    // MARK: Quick actions
+
+    private var quickActions: some View {
+        let columns = Array(repeating: GridItem(.flexible(), spacing: DS.Spacing.sm),
+                            count: textSize.isAccessibilitySize ? 1 : 3)
+        return VStack(alignment: .leading, spacing: DS.Spacing.md) {
+            ConsoleEyebrow(text: "Quick actions")
+            LazyVGrid(columns: columns, spacing: DS.Spacing.sm) {
+                quickAction("Scout a Match", icon: "binoculars") { openTab(.scout) }
+                quickAction("Report a Robot Issue", icon: "wrench.and.screwdriver") { addingIssue = true }
+                quickAction("Add a Task", icon: "plus") { addingTask = true }
+            }
+        }
+    }
+
+    private func quickAction(_ title: String, icon: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            VStack(alignment: .leading, spacing: DS.Spacing.sm) {
+                Image(systemName: icon)
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(DS.Color.ink)
+                    .accessibilityHidden(true)
+                Text(title)
+                    .font(.footnote.weight(.semibold))
+                    .foregroundStyle(DS.Color.ink)
+                    .multilineTextAlignment(.leading)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            .padding(DS.Spacing.md)
+            .frame(maxWidth: .infinity, minHeight: 86, alignment: .leading)
+            .background(DS.Color.surface, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+            .overlay {
+                RoundedRectangle(cornerRadius: 18, style: .continuous)
+                    .strokeBorder(DS.Color.hairline, lineWidth: 1)
+            }
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(HubPressStyle())
+        .accessibilityLabel(title)
+    }
+
+    // MARK: Announcement
+
+    private func announcementCard(_ announcement: WorkspaceMessage, workspace: SharedWorkspace) -> some View {
+        VStack(alignment: .leading, spacing: DS.Spacing.md) {
+            ConsoleEyebrow(text: "Team announcement")
+            AnnouncementRow(announcement: announcement, workspace: workspace)
+        }
+        .modifier(HubSurface())
+    }
+
+    // MARK: Today
+
+    private var todaySection: some View {
+        VStack(alignment: .leading, spacing: DS.Spacing.md) {
+            ConsoleEyebrow(text: "Today")
+            VStack(alignment: .leading, spacing: 0) {
+                if critical.isEmpty && dueTasks.isEmpty {
+                    Text("Nothing urgent. Critical robot issues and tasks assigned to you will show here.")
+                        .font(.footnote)
+                        .foregroundStyle(DS.Color.muted)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding(.vertical, DS.Spacing.md)
+                }
+                ForEach(Array(critical.prefix(3).enumerated()), id: \.element.id) { index, issue in
+                    todayLink(issue.title, detail: "Critical robot issue", icon: "exclamationmark.octagon",
+                              tone: DS.Color.allianceRed) { RobotIssueEditor(issue: issue) }
+                    if index < min(critical.count, 3) - 1 || !dueTasks.isEmpty { HubHairline() }
+                }
+                ForEach(Array(dueTasks.prefix(4).enumerated()), id: \.element.id) { index, task in
+                    NavigationLink {
+                        TaskEditor(task: task)
+                    } label: {
+                        HStack(spacing: DS.Spacing.md) {
+                            Image(systemName: "circle")
+                                .font(.footnote.weight(.semibold))
+                                .foregroundStyle(DS.Color.muted)
+                                .frame(width: 24)
+                                .accessibilityHidden(true)
+                            TaskRow(task: task)
+                            Spacer(minLength: 0)
+                            Image(systemName: "chevron.right")
+                                .font(.caption2.weight(.semibold))
+                                .foregroundStyle(DS.Color.muted)
+                                .accessibilityHidden(true)
+                        }
+                        .padding(.vertical, DS.Spacing.sm)
+                        .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    if index < min(dueTasks.count, 4) - 1 { HubHairline() }
+                }
+                if dueTasks.count > 4 {
+                    HubHairline()
+                    Text("\(dueTasks.count - 4) more open task\(dueTasks.count - 4 == 1 ? "" : "s")")
+                        .font(.footnote)
+                        .foregroundStyle(DS.Color.muted)
+                        .padding(.vertical, DS.Spacing.sm)
+                }
+                HubHairline()
+                Button { openTab(.work) } label: {
+                    HStack(spacing: DS.Spacing.sm) {
+                        Text("See Team Tasks").font(.footnote.weight(.semibold)).foregroundStyle(DS.Color.accent)
+                        Image(systemName: "arrow.right").font(.caption.weight(.bold)).foregroundStyle(DS.Color.accent).accessibilityHidden(true)
+                        Spacer(minLength: 0)
+                    }
+                    .frame(minHeight: 44)
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+            }
+            .padding(.horizontal, DS.Spacing.xl)
+            .background(DS.Color.surface, in: RoundedRectangle(cornerRadius: DS.Radius.row, style: .continuous))
+            .overlay {
+                RoundedRectangle(cornerRadius: DS.Radius.row, style: .continuous)
+                    .strokeBorder(DS.Color.hairline, lineWidth: 1)
+            }
+        }
+    }
+
+    private func todayLink<Destination: View>(_ title: String, detail: String, icon: String, tone: Color,
+                                              @ViewBuilder destination: @escaping () -> Destination) -> some View {
+        NavigationLink {
+            destination()
+        } label: {
+            HStack(spacing: DS.Spacing.md) {
+                Image(systemName: icon)
+                    .font(.footnote.weight(.semibold))
+                    .foregroundStyle(tone)
+                    .frame(width: 24)
+                    .accessibilityHidden(true)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(title).font(.subheadline.weight(.semibold)).foregroundStyle(DS.Color.ink).lineLimit(2)
+                    Text(detail).font(.caption).foregroundStyle(DS.Color.muted).lineLimit(1)
+                }
+                Spacer(minLength: 0)
+                Image(systemName: "chevron.right")
+                    .font(.caption2.weight(.semibold))
+                    .foregroundStyle(DS.Color.muted)
+                    .accessibilityHidden(true)
+            }
+            .padding(.vertical, DS.Spacing.md)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+    }
+
+    // MARK: Operations
+
     private var operationsSnapshot: some View {
         NavigationLink {
             OperationsHubView()
         } label: {
-            VStack(alignment: .leading, spacing: DS.Spacing.md) {
+            VStack(alignment: .leading, spacing: DS.Spacing.lg) {
                 HStack {
                     ConsoleEyebrow(text: "Operations · Season \(operationsSeason)")
                     Spacer()
@@ -193,16 +375,18 @@ struct TodayTabView: View {
                         .font(.caption)
                         .foregroundStyle(DS.Color.signal)
                 }
+                HubHairline()
+                HStack {
+                    Text("Open Operations")
+                        .font(.footnote.weight(.semibold))
+                        .foregroundStyle(DS.Color.accent)
+                    Spacer(minLength: 0)
+                }
             }
-            .padding(DS.Spacing.lg)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .background(DS.Color.surface)
-            .overlay(alignment: .leading) {
-                Rectangle().fill(DS.Color.mint).frame(width: 2)
-            }
+            .modifier(HubSurface())
             .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(HubPressStyle())
         .accessibilityHint("Open team operations")
     }
 
@@ -226,27 +410,152 @@ struct TodayTabView: View {
                       detail: nextMeeting?.title ?? "None scheduled")
     }
 
-    private var operationsOverview: some View {
-        VStack(alignment: .leading, spacing: DS.Spacing.md) {
-            Text("Team readiness").font(.headline).accessibilityAddTraits(.isHeader)
-            ViewThatFits(in: .horizontal) {
-                HStack(spacing: DS.Spacing.lg) { readinessMetrics }
-                VStack(alignment: .leading, spacing: DS.Spacing.sm) { readinessMetrics }
+    // MARK: Progressively disclosed secondary content
+
+    private var moreSection: some View {
+        DisclosureGroup(isExpanded: $showingMore) {
+            VStack(alignment: .leading, spacing: DS.Spacing.xl) {
+                if !upcomingEvents.isEmpty {
+                    moreGroup("Upcoming competitions") {
+                        ForEach(Array(upcomingEvents.prefix(4).enumerated()), id: \.element.id) { _, event in
+                            Button {
+                                competition.choose(event)
+                                openTab(.competition)
+                            } label: {
+                                moreLink(event.name, detail: event.dateLabel ?? "Dates pending", icon: "flag.checkered")
+                            }
+                            .buttonStyle(.plain)
+                        }
+                    }
+                }
+                moreGroup("Calendar") {
+                    NavigationLink {
+                        TeamCalendarView()
+                    } label: {
+                        moreLink("Full Team Calendar", detail: nil, icon: "calendar")
+                    }
+                    .buttonStyle(.plain)
+                    ForEach(Array(upcomingLocalEvents.prefix(4).enumerated()), id: \.element.id) { _, event in
+                        NavigationLink {
+                            localEventDetail(event)
+                        } label: {
+                            moreLink(event.name, detail: event.date.formatted(date: .abbreviated, time: .omitted), icon: "calendar.badge.clock")
+                        }
+                        .buttonStyle(.plain)
+                    }
+                }
+                if !lowStock.isEmpty {
+                    moreGroup("Inventory alerts") {
+                        ForEach(Array(lowStock.prefix(4).enumerated()), id: \.element.id) { _, item in
+                            NavigationLink {
+                                InventoryEditor(item: item)
+                            } label: {
+                                moreLink(item.name, detail: "\(item.quantity) left", icon: "shippingbox")
+                            }
+                            .buttonStyle(.plain)
+                        }
+                    }
+                }
+                moreGroup("Tools") {
+                    NavigationLink {
+                        WorkspaceSearchView()
+                    } label: {
+                        moreLink("Search Workspace", detail: nil, icon: "magnifyingglass")
+                    }
+                    .buttonStyle(.plain)
+                    NavigationLink {
+                        InventoryInsightsView()
+                    } label: {
+                        moreLink("Inventory Insights", detail: nil, icon: "chart.bar")
+                    }
+                    .buttonStyle(.plain)
+                    NavigationLink {
+                        ChecklistHub(match: competition.upcomingMatch, event: competition.selected)
+                    } label: {
+                        moreLink("Run a Readiness Check", detail: nil, icon: "checklist")
+                    }
+                    .buttonStyle(.plain)
+                    NavigationLink {
+                        RobotSystemsView()
+                    } label: {
+                        moreLink("Robot & CAD", detail: nil, icon: "cpu")
+                    }
+                    .buttonStyle(.plain)
+                    NavigationLink {
+                        EngineeringSprintView()
+                    } label: {
+                        moreLink("Engineering Sprint", detail: nil, icon: "rectangle.3.group")
+                    }
+                    .buttonStyle(.plain)
+                }
+                moreGroup("Team readiness") {
+                    ViewThatFits(in: .horizontal) {
+                        HStack(spacing: DS.Spacing.lg) { readinessMetrics }
+                        VStack(alignment: .leading, spacing: DS.Spacing.sm) { readinessMetrics }
+                    }
+                }
             }
-            NavigationLink { RobotSystemsView() } label: {
-                Label("Robot & CAD", systemImage: "cpu")
-                    .frame(maxWidth: .infinity, alignment: .leading)
-            }.buttonStyle(.borderless)
-            NavigationLink { EngineeringSprintView() } label: {
-                Label("Engineering Sprint", systemImage: "rectangle.3.group")
-                    .frame(maxWidth: .infinity, alignment: .leading)
-            }.buttonStyle(.borderless)
-        }.modifier(HubSurface())
+            .padding(.top, DS.Spacing.md)
+        } label: {
+            HStack {
+                ConsoleEyebrow(text: "More for today")
+                Spacer(minLength: 0)
+                Text(showingMore ? "Hide" : "Show")
+                    .font(.footnote.weight(.semibold))
+                    .foregroundStyle(DS.Color.muted)
+            }
+        }
+        .tint(DS.Color.muted)
+        .modifier(HubSurface())
+    }
+
+    private func moreGroup<Content: View>(_ title: String, @ViewBuilder content: () -> Content) -> some View {
+        VStack(alignment: .leading, spacing: DS.Spacing.xs) {
+            Text(title)
+                .font(.subheadline.weight(.semibold))
+                .foregroundStyle(DS.Color.ink)
+            content()
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private func moreLink(_ title: String, detail: String?, icon: String) -> some View {
+        HStack(spacing: DS.Spacing.sm) {
+            Image(systemName: icon)
+                .font(.footnote.weight(.semibold))
+                .foregroundStyle(DS.Color.muted)
+                .frame(width: 22)
+                .accessibilityHidden(true)
+            Text(title)
+                .font(.footnote.weight(.medium))
+                .foregroundStyle(DS.Color.ink)
+                .lineLimit(2)
+            if let detail {
+                Text(detail).font(.caption).foregroundStyle(DS.Color.muted).lineLimit(1)
+            }
+            Spacer(minLength: 0)
+            Image(systemName: "chevron.right")
+                .font(.caption2.weight(.semibold))
+                .foregroundStyle(DS.Color.muted)
+                .accessibilityHidden(true)
+        }
+        .frame(minHeight: 40)
+        .contentShape(Rectangle())
+    }
+
+    private func localEventDetail(_ event: TeamEventRecord) -> some View {
+        List {
+            LabeledContent("Date", value: event.date.formatted(date: .abbreviated, time: .omitted))
+            if !event.location.trimmed.isEmpty { LabeledContent("Location", value: event.location) }
+            if !event.notes.trimmed.isEmpty { Text(event.notes) }
+            ForEach(event.readinessChecklist.indices, id: \.self) { Text(event.readinessChecklist[$0]) }
+        }
+        .navigationTitle(event.name)
     }
 
     @ViewBuilder private var readinessMetrics: some View {
         metric("Critical issues", value: critical.count, icon: "exclamationmark.triangle")
-        metric("Low stock", value: inventory.filter { $0.quantity <= $0.lowStockThreshold }.count, icon: "shippingbox")
+        metric("Low stock", value: lowStock.count, icon: "shippingbox")
         metric("Open tasks", value: tasks.filter { $0.status != "done" }.count, icon: "checklist")
     }
 
@@ -258,96 +567,6 @@ struct TodayTabView: View {
         }.frame(maxWidth: .infinity, alignment: .leading)
             .accessibilityElement(children: .combine)
     }
-
-    private var homeHeader: some View {
-        VStack(alignment: .leading, spacing: DS.Spacing.sm) {
-            if let team = auth.team {
-                Button { openTab(.hub) } label: {
-                    TeamIdentity(name: team.name, number: team.number)
-                        .frame(maxWidth: .infinity, minHeight: DS.Control.minimum, alignment: .leading)
-                }
-                .buttonStyle(.plain)
-                .accessibilityHint("Open Team Hub")
-            }
-            if let shared, !shared.online || !shared.pending.isEmpty {
-                NavigationLink {
-                    SyncStatusView(workspace: shared)
-                } label: {
-                    Label(shared.online ? "\(shared.pending.count) waiting to sync" : "Working offline",
-                          systemImage: shared.online ? "arrow.clockwise" : "wifi.slash")
-                        .font(.footnote).foregroundStyle(DS.Color.detail)
-                }
-            }
-        }
-        .padding(.vertical, DS.Spacing.xs)
-    }
-
-    private var nextMatch: some View {
-        VStack(alignment: .leading, spacing: DS.Spacing.md) {
-            Label("Next Match", systemImage: "flag.checkered")
-                .font(.subheadline.weight(.semibold))
-                .foregroundStyle(DS.Color.accent)
-                .accessibilityAddTraits(.isHeader)
-            if let event = competition.selected, let match = competition.upcomingMatch, let detail = competition.detail {
-                HStack(alignment: .top, spacing: DS.Spacing.lg) {
-                    VStack(alignment: .leading, spacing: 2) {
-                        ConsoleEyebrow(text: "Match")
-                        Text(match.label)
-                            .font(.system(.largeTitle, design: .default).weight(.bold))
-                            .fontWidth(.compressed)
-                            .monospacedDigit()
-                            .lineLimit(1)
-                            .minimumScaleFactor(0.55)
-                    }
-                    Spacer(minLength: 0)
-                    MatchClock(date: match.scheduledDate, zone: event.zone)
-                }
-                Text(event.name).font(.subheadline).foregroundStyle(DS.Color.detail)
-                if let entry = match.competitors.first(where: { $0.teamNumber == competition.teamNumber }) {
-                    Label([entry.alliance.capitalized + " alliance", entry.station].compactMap { $0 }.joined(separator: " · "),
-                          systemImage: "location")
-                        .font(.footnote).foregroundStyle(DS.Color.detail)
-                }
-                if detail.hasCachedData || competition.connection == .offline {
-                    Label("Cached schedule", systemImage: "clock.arrow.circlepath").font(.footnote)
-                }
-                NavigationLink {
-                    MatchDayBrief(event: event, match: match, directory: detail.directory)
-                } label: { Label("Open Match", systemImage: "arrow.right") }
-                    .buttonStyle(HubPrimaryAction())
-            } else {
-                Text(competition.loadingEvents || competition.loadingDetail ? "Loading schedule" : "No upcoming match")
-                    .font(DS.Font.title)
-                if let event = competition.selected { Text(event.name).foregroundStyle(DS.Color.detail) }
-                Button("Open Event Schedule", systemImage: "calendar") { openTab(.competition) }
-                    .buttonStyle(HubPrimaryAction())
-            }
-        }
-        .modifier(HubSurface(raised: true))
-    }
-
-    private var shortcuts: some View {
-        let columns = Array(repeating: GridItem(.flexible(), spacing: DS.Spacing.md), count: textSize.isAccessibilitySize ? 1 : 2)
-        return LazyVGrid(columns: columns, spacing: DS.Spacing.md) {
-            shortcut("Start Scouting", icon: "binoculars", tab: .scout)
-            shortcut("Saved Teams", icon: "bookmark", tab: .savedTeams)
-            shortcut("Assignments", icon: "person.crop.rectangle", tab: .assignments)
-            shortcut("Event Schedule", icon: "calendar", tab: .competition)
-        }
-    }
-
-    private func shortcut(_ title: String, icon: String, tab: MainTabView.Tab) -> some View {
-        Button { openTab(tab) } label: {
-            VStack(alignment: .leading, spacing: DS.Spacing.sm) {
-                Image(systemName: icon).foregroundStyle(DS.Color.accent)
-                Text(title).font(.subheadline.weight(.semibold)).foregroundStyle(.primary)
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .modifier(HubSurface())
-        }
-        .buttonStyle(.plain)
-    }
-
 }
 
 struct TaskRow: View {

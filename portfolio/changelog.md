@@ -215,3 +215,43 @@ This document explains what changed, why it mattered, and where to find it. For 
 - `scripts/static-audit.py`: checks that Settings and App Store docs use the live repository URL; thresholds raised to 20 unit, 2 native and 10 UI tests. Source manifest regenerated: 79 files.
 - CI run `50586177643` on commit `bac18cc`: all four jobs pass; 20 unit + 2 native integration + 10 UI smoke tests and 176/176 emulator tests pass; both unsigned 2.0 (11) IPAs verified against `sha256.txt`, embedded plist, Google URL scheme, privacy manifest and export-compliance key.
 - Verdict: still **not ready to submit** until paid Apple Developer signing, the Apple capability/provider, live device/account tests, submission screenshots and App Store Connect are complete.
+
+---
+
+## L. Direct onboarding tests, bespoke UI overhaul and full-stack sweep — Dec 21
+
+### L1. Direct Swift tests for `createTeam` and `acceptInvite`
+- New `Core/Auth/TeamOnboardingBackend.swift`: a narrow `TeamOnboardingBackend` protocol (signed-in user, verification state, create workspace, load invite, load member, join workspace, load memberships) plus `FirestoreTeamOnboardingBackend`, which keeps the exact atomic batch and server-read shape required by `createsWorkspace` and `acceptsInvite` in `firebase/firestore.rules`.
+- `Core/Auth/AuthenticationViewModel.swift`: `createTeam`, `acceptInvite` and `refreshMemberships` now run through the seam. The app always uses the live Firestore implementation; `#if DEBUG installOnboardingForTesting(user:service:)` lets unit tests inject a fake. `requestedTeamID` records which team `open(_:)` selected so tests can prove onboarding opens the team it created or joined.
+- New `Tests/TeamOnboardingTests.swift` (**15 tests**, 35 unit tests total): validation before any write; verified-session requirement; input normalization; admin member write; 80-scalar name; offline/duplicate/invalid-role/privilege-escalation/missing/expired invite paths; role-preserving re-accept for an active member with no write; rejoin of an inactive member with the new invite role; invite consumption and joined-team selection; refresh failure after a committed join; invite link parsing and persistence; pending invite clearing on create. A fake backend mirrors the invite consumption and member writes so no network is needed.
+- `refreshMemberships` now waits briefly for an in-flight refresh instead of returning early, so a create or join that finishes during another membership check still loads the new team. The offline 12-hour membership cache is only read or written when a live Firestore backend exists.
+
+### L2. Invite links preserved through sign-in
+- `Resources/Info.plist` registers the `ftcteamhub` URL scheme (alongside the Google callback). `AuthenticationViewModel.inviteCode(from:)` accepts `ftcteamhub://join?code=<workspace code>` and `ftcteamhub://join/<workspace code>`, normalizes the code and rejects anything invalid.
+- `handleInviteLink(_:)` stores a valid code in `pendingInviteCode` and a `PendingInvite` defaults record, so it survives sign-in, sign-up and app relaunches. `FTCTeamHubApp.onOpenURL` routes non-Google links to it. When a signed-in user opens a link, the workspace closes and Team Access opens. `MembershipView` waits for any membership check, fills the Join field and accepts automatically. A successful create or accept clears the pending code. Sign-in and Team Access show a small invite-ready note while a code is waiting.
+
+### L3. Design system and brand mark
+- `Core/DesignSystem/DS.swift` rebuilt: light "Editorial Stone & Alabaster" (`#F4F4F5` canvas, `#FFFFFF` cards, `#09090B` ink, `#71717A` muted, `#E4E4E7` hairlines) and dark "Tactile Obsidian" (`#0A0A0C` canvas, `#141416` cards, `#F4F4F5` ink, `#A1A1AA` muted, `#27272A` hairlines). `action`, `onAction` and `accent` are computed from the stored accent so a change re-themes the whole app.
+- Curated accents: Signal Orange `#F26419` (default), Electric Cobalt `#2563EB`, Emerald and Obsidian/chalk monochrome, each with contrast-checked button text per appearance.
+- New vector brand mark `HubMark: Shape` (two chamfered monoliths joined by a rising diagonal beam; reads as an architectural H and an upward step). `HubMarkView` draws it in ink at any size. `TeamIdentity`, the launch view and the sign-in/verify/onboarding headers use it; the old image asset is no longer referenced by any Swift view.
+- `scripts/make-app-icon.py` rasterizes the same polygon geometry into an opaque 1024×1024 RGB PNG with no alpha or `tRNS` chunk and writes both the app icon and the `TeamHubMark` launch image, so the static launch screen, icon and in-app mark match. No third-party imaging library is needed.
+- New components: `HubPressStyle`, `HubSecondaryAction`, `HubSegmentedPill` (sliding selected segment, hairline track), `HubCopyPill` (one-tap copy that morphs to "Copied ✓" with success haptics), `HubToast`, `HubInputField` (hairline field with accent focus ring and red error ring). `HubSurface` moved to 20-point padding, 22-point corners and a 1px hairline border. `ConsoleStatus` is now a pill; `MatchClock` honors the 12h/24h clock preference.
+
+### L4. Personalization studio and rebuilt screens
+- New `Features/Team/AppearanceStudioView.swift` (Settings → Appearance): live preview card, segmented Surface (System/Light/Dark), four accent swatches, segmented Clock (12-hour/24-hour). Choices persist in `UserDefaults` via `@AppStorage` (`appearance`, `accentChoice`, `clock24Hour`) and apply immediately. They are device-local; see limitations.
+- `Core/Auth/AuthenticationView.swift` rebuilt: one primary "Continue with Email" action, Apple and Google below a hairline divider, custom email sheet with focus/error rings, restyled verify-email screen, and a new `MembershipView` with a Join/Create segmented pill that swaps the form in place. Inline validation replaces error alerts. Create shows name, number and workspace code with copy/new-code pills; Join shows one code field and one primary Accept button; submit buttons disable with a spinner to block double submission; existing teams list first; auto-join handles pending invite links.
+- `Features/Team/TeamTabView.swift`: Hub masthead card with the mark, compressed team name, role/sync pills, workspace code with copy pill and FIRST profile link; one primary "Invite a Teammate" button for coordinators; grouped sections restyled with hairline rows. The invite sheet was rebuilt with an inline-validated email field, role pill, success card, copy pill, share text carrying the invite link, and a toast. Settings adds the Appearance entry and keeps the live Privacy, Support and issue links.
+- `Features/Today/TodayTabView.swift` rebuilt for focus: next-match hero with the single "Open Match" action, three quick action tiles (Scout, Report a Robot Issue, Add a Task), today's critical issues and due tasks, Operations summary, and a collapsed "More for today" disclosure holding competitions, calendar, team events, inventory alerts, tools and readiness metrics. All existing destinations stay reachable; `TaskRow` is kept.
+- `App/FTCTeamHubApp.swift` and `App/WildCircuitsLaunchView.swift` use the computed accent, route invite links and draw the new mark.
+
+### L5. Full-stack sweep
+- Searched the shipping source for `TODO`, `FIXME`, `HACK` and `XXX`: no unfinished markers in the app target, tests, scripts or rules.
+- No Firestore rules, indexes, schemas or data paths changed; the emulator suites remain at **176/176**.
+- Fixed the membership-refresh race noted above, and moved onboarding onto the testable seam without changing production reads or writes.
+- `scripts/static-audit.py` now requires the onboarding backend seam, the direct onboarding tests (15 tests, 35 unit total), the `ftcteamhub` URL scheme, the `HubMark` vector and absence of the old logo asset in views, the stone/obsidian and accent tokens, the personalized studio and the icon generator. The source manifest was regenerated for 81 files.
+- Swift structural check: 68 Swift files, 253 top-level types, 24 SwiftData models, 51 views.
+
+### L6. Status
+- The December 21 source compiles and passes tests in GitHub Actions CI; see the README and timeline for the exact run, commit and test counts. Both CI IPAs remain unsigned.
+- The 17 screenshots in `docs/screenshots/` predate this overhaul and do not show the new logo, palettes or rebuilt screens. No new simulator captures were made in this pass.
+- App Store verdict is unchanged: **not ready to submit** until paid Apple Developer signing, the Apple capability/provider, live device/account tests, submission screenshots and App Store Connect are complete.

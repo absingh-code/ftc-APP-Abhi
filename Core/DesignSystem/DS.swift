@@ -1,40 +1,63 @@
 import SwiftUI
 import UIKit
 
+/// The design system for Team Hub 2.0.
+///
+/// Light mode is "Editorial Stone & Alabaster": a soft matte stone canvas,
+/// crisp white modular cards, obsidian ink, muted slate labels and 1px
+/// hairlines. Dark mode is "Tactile Obsidian": deep matte charcoal, raised
+/// graphite surfaces and crisp monochrome contrast. Accent colors theme
+/// primary actions, links and selection without breaking text contrast.
 enum DS {
     enum Color {
-        static let background = adaptive(0xF5F6F8, 0x000000)
-        static let surface = adaptive(0xFFFFFF, 0x1C1C1E)
-        static let raised = adaptive(0xE9EBEF, 0x2C2C2E)
-        static let stroke = adaptive(0xDCE0E5, 0x202022)
-        static let detail = adaptive(0x515862, 0x8E8E93)
-        static let action = adaptive(0x1C58AF, 0x0A84FF)
-        static let onAction = adaptive(0xFFFFFF, 0x000000)
+        // Core surfaces
+        static let background = adaptive(0xF4F4F5, 0x0A0A0C)
+        static let canvas = adaptive(0xF4F4F5, 0x0A0A0C)
+        static let surface = adaptive(0xFFFFFF, 0x141416)
+        static let raised = adaptive(0xECECEF, 0x1D1D20)
+        static let stroke = adaptive(0xE4E4E7, 0x27272A)
+        static let hairline = adaptive(0xE4E4E7, 0x27272A)
+        static let detail = adaptive(0x71717A, 0xA1A1AA)
+        static let muted = adaptive(0x71717A, 0xA1A1AA)
+        static let ink = adaptive(0x09090B, 0xF4F4F5)
         static let labelPrimary = SwiftUI.Color.primary
         static let labelSecondary = SwiftUI.Color.secondary
         static let labelTertiary = SwiftUI.Color.secondary
-        static let ready = adaptive(0x248A3D, 0x30D158)
-        static let accent = SwiftUI.Color("AccentColor")
 
-        // Editorial operations layer. Canvas, ink and hairlines come from the
-        // monochrome reference compositions; signal is the single warm accent
-        // reserved for a live match or something that truly needs attention.
-        static let canvas = adaptive(0xF4F3EE, 0x0B0D10)
-        static let ink = adaptive(0x17181A, 0xF3F4F5)
-        static let muted = adaptive(0x6C6E70, 0xA4A9AF)
-        static let hairline = adaptive(0xDCDAD2, 0x2A2E34)
-        static let signal = adaptive(0xA65312, 0xFFB067)
-        static let mint = adaptive(0x0E7C66, 0x63E0BC)
-        static let allianceRed = adaptive(0xB3261E, 0xFF6B63)
-        static let allianceBlue = adaptive(0x1C58AF, 0x7CB4FF)
+        // Accent-driven tokens. These are computed so a change in the stored
+        // accent choice re-themes every screen on the next render.
+        static var action: SwiftUI.Color {
+            adaptive(AccentChoice.selected.actionLight, AccentChoice.selected.actionDark)
+        }
+        static var onAction: SwiftUI.Color {
+            adaptive(AccentChoice.selected.onActionLight, AccentChoice.selected.onActionDark)
+        }
+        static var accent: SwiftUI.Color {
+            adaptive(AccentChoice.selected.accentLight, AccentChoice.selected.accentDark)
+        }
 
-        private static func adaptive(_ light: UInt32, _ dark: UInt32) -> SwiftUI.Color {
+        // Semantic status tones
+        static let ready = adaptive(0x047857, 0x34D399)
+        static let signal = adaptive(0xC2410C, 0xFB923C)
+        static let mint = adaptive(0x047857, 0x34D399)
+        static let allianceRed = adaptive(0xB91C1C, 0xFF6B63)
+        static let allianceBlue = adaptive(0x1D4ED8, 0x7CB4FF)
+
+        static func adaptive(_ light: UInt32, _ dark: UInt32) -> SwiftUI.Color {
             SwiftUI.Color(uiColor: UIColor { traits in
                 let value = traits.userInterfaceStyle == .dark ? dark : light
                 return UIColor(red: CGFloat((value >> 16) & 255) / 255,
                                green: CGFloat((value >> 8) & 255) / 255,
                                blue: CGFloat(value & 255) / 255, alpha: 1)
             })
+        }
+
+        /// A fixed color that does not change with the color scheme. Used by the
+        /// appearance preview and swatches.
+        static func opaque(_ value: UInt32) -> SwiftUI.Color {
+            SwiftUI.Color(red: CGFloat((value >> 16) & 255) / 255,
+                          green: CGFloat((value >> 8) & 255) / 255,
+                          blue: CGFloat(value & 255) / 255)
         }
     }
 
@@ -59,71 +82,398 @@ enum DS {
     }
 
     enum Radius {
-        static let control: CGFloat = 12
-        static let row: CGFloat = 14
+        static let control: CGFloat = 14
+        static let row: CGFloat = 22
     }
 
     enum Control {
         static let minimum: CGFloat = 44
         static let teamMark: CGFloat = 48
         static let editorial: CGFloat = 52
+        static let field: CGFloat = 52
     }
 }
+
+// MARK: - Accent choices
+
+/// Curated, high-contrast accent colors. Each case defines a button fill, the
+/// text color on that fill, and a readable tint for links and icons.
+enum AccentChoice: String, CaseIterable, Identifiable {
+    case signal, cobalt, emerald, mono
+
+    static let storageKey = "accentChoice"
+
+    var id: Self { self }
+
+    var title: String {
+        switch self {
+        case .signal: "Signal"
+        case .cobalt: "Cobalt"
+        case .emerald: "Emerald"
+        case .mono: "Obsidian"
+        }
+    }
+
+    var detail: String {
+        switch self {
+        case .signal: "Signal Orange #F26419"
+        case .cobalt: "Electric Cobalt #2563EB"
+        case .emerald: "Emerald"
+        case .mono: "Obsidian / Chalk"
+        }
+    }
+
+    /// Button fill and text color per appearance.
+    var actionLight: UInt32 {
+        switch self {
+        case .signal: 0xF26419
+        case .cobalt: 0x2563EB
+        case .emerald: 0x047857
+        case .mono: 0x09090B
+        }
+    }
+    var actionDark: UInt32 {
+        switch self {
+        case .signal: 0xF26419
+        case .cobalt: 0x2563EB
+        case .emerald: 0x34D399
+        case .mono: 0xF4F4F5
+        }
+    }
+    var onActionLight: UInt32 {
+        switch self {
+        case .signal: 0x09090B
+        case .cobalt, .emerald: 0xFFFFFF
+        case .mono: 0xFFFFFF
+        }
+    }
+    var onActionDark: UInt32 {
+        switch self {
+        case .signal, .emerald, .mono: 0x09090B
+        case .cobalt: 0xFFFFFF
+        }
+    }
+
+    /// Tint for links, icon accents and focus rings per appearance.
+    var accentLight: UInt32 {
+        switch self {
+        case .signal: 0xC2410C
+        case .cobalt: 0x1D4ED8
+        case .emerald: 0x047857
+        case .mono: 0x09090B
+        }
+    }
+    var accentDark: UInt32 {
+        switch self {
+        case .signal: 0xFB7C3C
+        case .cobalt: 0x60A5FA
+        case .emerald: 0x34D399
+        case .mono: 0xF4F4F5
+        }
+    }
+
+    var swatchFill: SwiftUI.Color { DS.Color.opaque(actionLight) }
+    var swatchInk: SwiftUI.Color { DS.Color.opaque(onActionLight) }
+
+    static var selected: AccentChoice {
+        guard let raw = UserDefaults.standard.string(forKey: storageKey),
+              let choice = AccentChoice(rawValue: raw) else { return .signal }
+        return choice
+    }
+}
+
+// MARK: - Brand mark
+
+/// The Team Hub mark: two chamfered obsidian pillars joined by a rising beam.
+/// It reads as an architectural "H" for Hub and as a step upward for progress.
+/// Pure geometry so it scales cleanly from a 16-point icon to a hero mark.
+struct HubMark: Shape {
+    func path(in rect: CGRect) -> Path {
+        let side = min(rect.width, rect.height)
+        let originX = rect.midX - side / 2
+        let originY = rect.midY - side / 2
+        func point(_ x: CGFloat, _ y: CGFloat) -> CGPoint {
+            CGPoint(x: originX + x * side / 64, y: originY + y * side / 64)
+        }
+        func polygon(_ points: [(CGFloat, CGFloat)]) -> Path {
+            var path = Path()
+            guard let first = points.first else { return path }
+            path.move(to: point(first.0, first.1))
+            for item in points.dropFirst() { path.addLine(to: point(item.0, item.1)) }
+            path.closeSubpath()
+            return path
+        }
+        var mark = Path()
+        // Left pillar with a chamfered top-left corner.
+        mark.addPath(polygon([(8, 17), (16, 9), (22, 9), (22, 55), (8, 55)]))
+        // Right pillar with a chamfered bottom-right corner.
+        mark.addPath(polygon([(42, 9), (56, 9), (56, 47), (48, 55), (42, 55)]))
+        // Rising bridge: the crossbar of the H climbs left to right.
+        mark.addPath(polygon([(22, 31), (42, 17), (42, 33), (22, 47)]))
+        return mark
+    }
+}
+
+/// Adaptive monochrome brand mark drawn with `currentColor`-style ink.
+struct HubMarkView: View {
+    var size: CGFloat = 28
+    var color: Color = DS.Color.ink
+
+    var body: some View {
+        HubMark()
+            .fill(color)
+            .frame(width: size, height: size)
+            .accessibilityHidden(true)
+    }
+}
+
+// MARK: - Surfaces and buttons
 
 struct HubSurface: ViewModifier {
     var raised = false
 
     func body(content: Content) -> some View {
-        content.padding(DS.Spacing.lg)
+        content.padding(DS.Spacing.xl)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(raised ? DS.Color.raised : DS.Color.surface, in: RoundedRectangle(cornerRadius: DS.Radius.row))
+            .background(raised ? DS.Color.raised : DS.Color.surface,
+                        in: RoundedRectangle(cornerRadius: DS.Radius.row, style: .continuous))
             .overlay {
-                RoundedRectangle(cornerRadius: DS.Radius.row).strokeBorder(DS.Color.stroke.opacity(0.65), lineWidth: 0.5)
+                RoundedRectangle(cornerRadius: DS.Radius.row, style: .continuous)
+                    .strokeBorder(DS.Color.hairline, lineWidth: 1)
                     .allowsHitTesting(false)
             }
     }
 }
 
+struct HubHairline: View {
+    var body: some View {
+        Rectangle()
+            .fill(DS.Color.hairline)
+            .frame(height: 1)
+            .accessibilityHidden(true)
+    }
+}
+
+/// Tactile press feedback used by custom tappable surfaces.
+struct HubPressStyle: ButtonStyle {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .scaleEffect(reduceMotion || !configuration.isPressed ? 1 : 0.97)
+            .opacity(configuration.isPressed ? 0.86 : 1)
+            .animation(reduceMotion ? nil : .easeOut(duration: 0.2), value: configuration.isPressed)
+    }
+}
+
 struct HubPrimaryAction: ButtonStyle {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .font(.headline)
-            .frame(maxWidth: .infinity, minHeight: DS.Control.minimum)
-            .padding(.horizontal, DS.Spacing.md)
+            .frame(maxWidth: .infinity, minHeight: DS.Control.editorial)
+            .padding(.horizontal, DS.Spacing.lg)
             .foregroundStyle(DS.Color.onAction)
-            .background(DS.Color.action.opacity(configuration.isPressed ? 0.82 : 1),
-                        in: RoundedRectangle(cornerRadius: DS.Radius.control))
+            .background(DS.Color.action.opacity(configuration.isPressed ? 0.86 : 1),
+                        in: RoundedRectangle(cornerRadius: DS.Radius.control, style: .continuous))
             .scaleEffect(reduceMotion || !configuration.isPressed ? 1 : 0.97)
-            .animation(reduceMotion ? nil : .spring(response: 0.28, dampingFraction: 0.8), value: configuration.isPressed)
+            .animation(reduceMotion ? nil : .easeOut(duration: 0.2), value: configuration.isPressed)
     }
 }
+
+struct HubSecondaryAction: ButtonStyle {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .font(.subheadline.weight(.semibold))
+            .frame(maxWidth: .infinity, minHeight: DS.Control.minimum)
+            .padding(.horizontal, DS.Spacing.lg)
+            .foregroundStyle(DS.Color.ink)
+            .background(configuration.isPressed ? DS.Color.raised : DS.Color.surface,
+                        in: RoundedRectangle(cornerRadius: DS.Radius.control, style: .continuous))
+            .overlay {
+                RoundedRectangle(cornerRadius: DS.Radius.control, style: .continuous)
+                    .strokeBorder(DS.Color.hairline, lineWidth: 1)
+                    .allowsHitTesting(false)
+            }
+            .scaleEffect(reduceMotion || !configuration.isPressed ? 1 : 0.97)
+            .animation(reduceMotion ? nil : .easeOut(duration: 0.2), value: configuration.isPressed)
+    }
+}
+
+// MARK: - Segmented pill
+
+struct HubSegment<Value: Hashable>: Identifiable {
+    let value: Value
+    let title: String
+    var id: Value { value }
+}
+
+/// Hardware-inspired segmented pill. The selected segment slides on a matte
+/// track with a crisp hairline; selection is expressed with weight, not color.
+struct HubSegmentedPill<Value: Hashable>: View {
+    let options: [HubSegment<Value>]
+    @Binding var selection: Value
+    @Namespace private var namespace
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    var body: some View {
+        HStack(spacing: 4) {
+            ForEach(options) { option in
+                let selected = option.value == selection
+                Button {
+                    guard !selected else { return }
+                    withAnimation(reduceMotion ? nil : .easeOut(duration: 0.2)) { selection = option.value }
+                } label: {
+                    Text(option.title)
+                        .font(.subheadline.weight(selected ? .semibold : .medium))
+                        .foregroundStyle(selected ? DS.Color.ink : DS.Color.muted)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.75)
+                        .padding(.horizontal, 10)
+                        .frame(maxWidth: .infinity, minHeight: 40)
+                        .background {
+                            if selected {
+                                RoundedRectangle(cornerRadius: 11, style: .continuous)
+                                    .fill(DS.Color.surface)
+                                    .matchedGeometryEffect(id: "hub-segment", in: namespace)
+                                    .overlay {
+                                        RoundedRectangle(cornerRadius: 11, style: .continuous)
+                                            .strokeBorder(DS.Color.hairline, lineWidth: 1)
+                                    }
+                            }
+                        }
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityAddTraits(selected ? [.isSelected] : [])
+            }
+        }
+        .padding(4)
+        .background(DS.Color.raised, in: RoundedRectangle(cornerRadius: 15, style: .continuous))
+        .overlay {
+            RoundedRectangle(cornerRadius: 15, style: .continuous)
+                .strokeBorder(DS.Color.hairline, lineWidth: 1)
+        }
+    }
+}
+
+// MARK: - Copy pill and toast
+
+/// One-tap copy pill that morphs into a "Copied ✓" confirmation.
+struct HubCopyPill: View {
+    let text: String
+    var label: String = "Copy code"
+    @State private var copied = false
+    @State private var resetTask: Task<Void, Never>?
+
+    var body: some View {
+        Button {
+            UIPasteboard.general.string = text
+            withAnimation(.easeOut(duration: 0.2)) { copied = true }
+            resetTask?.cancel()
+            resetTask = Task { @MainActor in
+                try? await Task.sleep(for: .seconds(2))
+                guard !Task.isCancelled else { return }
+                withAnimation(.easeOut(duration: 0.2)) { copied = false }
+            }
+        } label: {
+            HStack(spacing: 6) {
+                Image(systemName: copied ? "checkmark" : "doc.on.doc")
+                    .font(.caption.weight(.bold))
+                    .accessibilityHidden(true)
+                Text(copied ? "Copied ✓" : label)
+                    .font(.footnote.weight(.semibold))
+                    .lineLimit(1)
+            }
+            .foregroundStyle(copied ? DS.Color.action : DS.Color.ink)
+            .padding(.horizontal, 14)
+            .frame(minHeight: 40)
+            .background(copied ? DS.Color.action.opacity(0.12) : DS.Color.raised, in: Capsule())
+            .overlay { Capsule().strokeBorder(DS.Color.hairline, lineWidth: 1) }
+            .contentShape(Capsule())
+        }
+        .buttonStyle(HubPressStyle())
+        .sensoryFeedback(.success, trigger: copied) { _, newValue in newValue }
+        .accessibilityLabel(copied ? "Copied" : label)
+        .onDisappear { resetTask?.cancel() }
+    }
+}
+
+/// Non-intrusive confirmation banner that appears at the top of a screen.
+struct HubToast: View {
+    let message: String
+    var icon: String = "checkmark.circle.fill"
+
+    var body: some View {
+        HStack(spacing: 10) {
+            Image(systemName: icon)
+                .font(.subheadline.weight(.semibold))
+                .foregroundStyle(DS.Color.action)
+                .accessibilityHidden(true)
+            Text(message)
+                .font(.footnote.weight(.semibold))
+                .foregroundStyle(DS.Color.ink)
+                .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .padding(.horizontal, DS.Spacing.lg)
+        .padding(.vertical, DS.Spacing.md)
+        .background(DS.Color.surface, in: RoundedRectangle(cornerRadius: DS.Radius.control, style: .continuous))
+        .overlay {
+            RoundedRectangle(cornerRadius: DS.Radius.control, style: .continuous)
+                .strokeBorder(DS.Color.hairline, lineWidth: 1)
+        }
+        .padding(.horizontal, DS.Spacing.xl)
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(.isStaticText)
+    }
+}
+
+// MARK: - Existing shared components
 
 struct TeamIdentity: View {
     let name: String
     let number: Int?
 
+    private var monogram: String {
+        let letters = name.split(separator: " ").prefix(2).compactMap(\.first)
+        return String(letters).uppercased()
+    }
+
     var body: some View {
         HStack(spacing: DS.Spacing.md) {
             Group {
-                if number == 36611 {
-                    Image("TeamHubMark").resizable().scaledToFit()
+                if number == 36611 || number == nil {
+                    HubMarkView(size: 28)
                 } else {
-                    Image(systemName: "person.3.fill")
-                        .font(.title3)
-                        .foregroundStyle(DS.Color.accent)
+                    Text(monogram.isEmpty ? "#" : monogram)
+                        .font(.subheadline.weight(.bold))
+                        .foregroundStyle(DS.Color.ink)
+                        .monospacedDigit()
                 }
             }
             .frame(width: DS.Control.teamMark, height: DS.Control.teamMark)
-            .background(DS.Color.raised)
-            .clipShape(.rect(cornerRadius: DS.Radius.control))
+            .background(DS.Color.raised, in: RoundedRectangle(cornerRadius: DS.Radius.control, style: .continuous))
+            .overlay {
+                RoundedRectangle(cornerRadius: DS.Radius.control, style: .continuous)
+                    .strokeBorder(DS.Color.hairline, lineWidth: 1)
+            }
             .accessibilityHidden(true)
-            VStack(alignment: .leading, spacing: DS.Spacing.xs) {
-                Text(name).font(.headline)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(name)
+                    .font(.headline.weight(.semibold))
+                    .foregroundStyle(DS.Color.ink)
+                    .lineLimit(2)
                 if let number {
-                    Text("FTC #\(String(number))").font(.subheadline.monospacedDigit()).foregroundStyle(.secondary)
+                    Text("FTC #\(String(number))")
+                        .font(.subheadline.monospacedDigit())
+                        .foregroundStyle(DS.Color.muted)
                 } else {
-                    Text("Private team workspace").font(.subheadline).foregroundStyle(.secondary)
+                    Text("Private team workspace")
+                        .font(.subheadline)
+                        .foregroundStyle(DS.Color.muted)
                 }
             }
         }
@@ -142,7 +492,7 @@ struct StatusLabel: View {
             .foregroundStyle(color)
             .padding(.horizontal, DS.Spacing.sm)
             .padding(.vertical, DS.Spacing.xs)
-            .background(color.opacity(0.12), in: Capsule())
+            .overlay { Capsule().strokeBorder(color.opacity(0.4), lineWidth: 1) }
     }
 }
 
@@ -154,8 +504,8 @@ struct DataNotice: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: DS.Spacing.sm) {
-            Label(title, systemImage: icon).font(.headline)
-            Text(detail).font(.footnote).foregroundStyle(.secondary)
+            Label(title, systemImage: icon).font(.headline).foregroundStyle(DS.Color.ink)
+            Text(detail).font(.footnote).foregroundStyle(DS.Color.muted)
             if let retry {
                 Button("Retry", action: retry).buttonStyle(.bordered)
             }
@@ -166,12 +516,21 @@ struct DataNotice: View {
 
 struct FormSaveError: View {
     let message: String?
+
     var body: some View {
         if let message {
-            Label(message, systemImage: "exclamationmark.circle")
-                .font(.footnote)
-                .foregroundStyle(.red)
-                .accessibilityAddTraits(.updatesFrequently)
+            HStack(alignment: .firstTextBaseline, spacing: 6) {
+                Image(systemName: "exclamationmark.circle")
+                    .font(.footnote.weight(.semibold))
+                    .accessibilityHidden(true)
+                Text(message)
+                    .font(.footnote.weight(.medium))
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            .foregroundStyle(DS.Color.allianceRed)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .accessibilityElement(children: .combine)
+            .accessibilityAddTraits(.updatesFrequently)
         }
     }
 }

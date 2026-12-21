@@ -6,6 +6,7 @@ struct FTCTeamHubApp: App {
     @UIApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
     @State private var auth = AuthenticationViewModel()
     @AppStorage("appearance") private var appearance = Appearance.dark.rawValue
+    @AppStorage("accentChoice") private var accentChoice = AccentChoice.signal.rawValue
 
     var body: some Scene {
         WindowGroup {
@@ -14,7 +15,11 @@ struct FTCTeamHubApp: App {
                 .preferredColorScheme(Appearance(rawValue: appearance)?.scheme)
                 .tint(DS.Color.accent)
                 .task { auth.restore() }
-                .onOpenURL { _ = AppDelegate.handleAuthenticationURL($0) }
+                .onOpenURL { url in
+                    if !AppDelegate.handleAuthenticationURL(url) {
+                        auth.handleInviteLink(url)
+                    }
+                }
         }
     }
 }

@@ -1,5 +1,7 @@
 # Screenshots
 
+> **Historical UI note (2026-12-21):** these 17 captures are real simulator output from run `50231836590` (commit `d814a6d`) and show the earlier 2.0 "Console" UI. The December 21 overhaul (new HubMark logo and app icon, stone/obsidian palettes, accent tokens, rebuilt sign-in, Team Access dual-mode flow, Home, Hub, invite sheet and Appearance studio) was made after these captures. It is compiled and tested in CI, but these images do not show it. Regenerate them on a Mac with `bash scripts/test-ios.sh` and a fresh capture pass before using them as visual evidence.
+
 These are real captures from the CI simulator UI-test run on the 2.0 (11) build commit, not mockups or generated images.
 
 | Property | Value |
