@@ -2,7 +2,7 @@
 
 Team Hub 2.0 uses a small, bespoke SwiftUI design system. Version 2.0's December 21 overhaul replaces the earlier blue-accent Console look with two flagship surface modes, curated accent colors, a custom vector brand mark and a focus-first layout. Tokens live in `Core/DesignSystem/DS.swift`; screen code consumes them instead of scattering color and radius literals.
 
-> **Evidence note:** the 17 simulator captures in `docs/screenshots/` were refreshed from CI run `50719521411` (commit `94138ae`) and show the December 21 design system on iPhone 17 Pro (iOS 26.2): Home light/dark, sign-in, verify-email, Settings, tasks, scouting, profile, chat, practice, readiness, Robot Issue, sprint and watchlist. Hub, Team Access, the invite sheet, the Appearance studio, the other accents, iPad and device views still need a visual pass. Regenerate captures with `bash scripts/test-ios.sh` on a Mac.
+> **Evidence note:** the 17 simulator captures in `docs/screenshots/` were refreshed from CI run `50727267493` (commit `1f13ce7`) and show the December 21 design system on iPhone 17 Pro (iOS 26.2): Home light/dark, sign-in (light, with the vector Google button; Accessibility XXXL dark), verify-email, Settings, tasks, scouting, profile, chat, practice, readiness, Robot Issue, sprint and watchlist. Hub, Team Access, the invite sheet, the Appearance studio, the other accents, iPad and device views still need a visual pass. Regenerate captures with `bash scripts/test-ios.sh` on a Mac.
 
 ## 1. Surface modes
 
@@ -74,7 +74,7 @@ Display headlines on rebuilt screens use tight tracking (`-1.2` to `-2.0`). Edit
 - Spacing scale: 4, 8, 12, 16, 20, 24, 32 (`xs`–`xxxl`).
 - Screen inset: 20 points (`xl`); rebuilt onboarding, home and studio screens cap content at 520–640 points and center it on iPad.
 - Card padding: 20 points; card radius: 22 (`row`); control radius: 14 (`control`); fields and primary buttons are 52 points tall; minimum tap target 44 points.
-- Structure comes from 1px hairlines (`DS.Color.hairline`) and flat layered surfaces. No heavy drop-shadow stacks; only the toast uses a light shadow.
+- Structure comes from 1px hairlines (`DS.Color.hairline`) and flat layered surfaces. No drop shadows.
 - Native inputs are replaced on rebuilt screens by `HubInputField`: a hairline container with an accent focus ring and red error ring. Native system controls keep their accessibility behavior elsewhere.
 
 ## 6. Components
@@ -83,13 +83,14 @@ Display headlines on rebuilt screens use tight tracking (`-1.2` to `-2.0`). Edit
 |---|---|
 | `HubSurface` | Card with 20-point padding, 22-point radius and 1px hairline border. |
 | `HubPrimaryAction` | Full-width 52-point accent-filled button; uses `onAction` contrast text; press scale 0.97 and opacity feedback; respects Reduce Motion. |
-| `HubSecondaryAction` | 44-point outlined surface button for the one secondary action beside a primary one. |
+| `HubSecondaryAction` | Outlined surface button for a secondary action; 44 points by default, with optional height and font for the 52-point editorial sign-in and verify actions. |
 | `HubPressStyle` | Tactile press feedback for custom tappable cards and tiles. |
 | `HubSegmentedPill` | Hardware-inspired segmented control with a sliding selected segment, hairline track and text-weight selection. Used for Join/Create, surface mode, invite role and 12h/24h clock. |
-| `HubCopyPill` | One-tap copy pill that morphs to "Copied ✓" for two seconds with success haptics. |
+| `HubCopyPill` | 44-point one-tap copy pill that morphs to "Copied ✓" for two seconds with success haptics; its accessibility label follows the state. |
 | `HubToast` | Non-intrusive top confirmation banner used instead of success alerts. |
 | `HubInputField` | Hairline text-field container with focus ring, error ring and 52-point height. |
 | `HubMarkView` / `HubMark` | Adaptive monochrome vector brand mark. |
+| `GoogleGlyph` | Four-color vector Google "G" drawn in `Path`; used inside the design-system Google sign-in buttons so Google matches the Email and Apple actions in both appearances. |
 | `TeamIdentity` | 48-point mark or monogram tile, team name and `FTC #number`; combined accessibility element. |
 | `StatusLabel`, `ConsoleEyebrow`, `ConsoleRule`, `ConsoleMetric`, `ConsoleStatus`, `MatchClock`, `OperationsBar` | Editorial status and figure components used by Home, Hub and Operations. `MatchClock` honors the 12h/24h clock preference. |
 | `DataNotice`, `FormSaveError` | Unavailable/stale data with optional retry; inline error with the `updatesFrequently` trait. |

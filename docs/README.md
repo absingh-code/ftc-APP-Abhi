@@ -1,6 +1,6 @@
 # Wild Circuits Team Hub — Documentation
 
-Source tree: 2.0 (11) on `main`. CI run `50586177643` (commit `bac18cc`) builds two verified unsigned 2.0 (11) IPAs and passes all four jobs (20 unit + 2 native integration + 10 UI smoke tests; 176/176 emulator tests). The files in `release/` remain the 1.5 (10) archives from `bc05ca7`. Portfolio narrative: [`../portfolio/README.md`](../portfolio/README.md).
+Source tree: 2.0 (11) on `main`. CI run `50727267493` (commit `1f13ce7`, December 21 overhaul) builds two unsigned 2.0 (11) IPAs and passes all four jobs (37 tests in the unit bundle: 20 general + 2 native integration + 15 direct onboarding tests; 10 UI smoke tests; 176/176 emulator tests). The files in `release/` remain the 1.5 (10) archives from `bc05ca7`. Portfolio narrative: [`../portfolio/README.md`](../portfolio/README.md).
 
 Start with the release report, then use the requirement checklist to see exactly what is and is not implemented.
 
@@ -41,7 +41,7 @@ python3 scripts/static-audit.py
 All checks should exit 0.
 
 - `verify-ipa.py` proves the archives are real unsigned arm64 iOS device builds with the declared bundle/version/min-OS and embedded Firebase/Google configuration.
-- `static-audit.py` re-hashes the 79-file 2.0 app-target manifest (`release/app-source-manifest.2.0.txt`) and checks the release settings, privacy manifest, export key, icon, rules markers, docs and secret scan. `--self-test` proves the forbidden-file scan actually catches a `.p8`/`.env` fixture.
+- `static-audit.py` re-hashes the 81-file 2.0 app-target manifest (`release/app-source-manifest.2.0.txt`) and checks the release settings, privacy manifest, export key, opaque icon, rules markers, onboarding seam, direct onboarding tests, invite URL scheme, `HubMark` mark, design tokens, Appearance studio, Hub navigation guard, docs and secret scan. `--self-test` proves the forbidden-file scan actually catches a `.p8`/`.env` fixture.
 
 ## Release artifacts
 
@@ -50,7 +50,7 @@ All checks should exit 0.
 | `release/FTCTeamHub-1.5-10-xcode27-unsigned.ipa` | `c85ad3edc903404036c5d729f0e0ba09ab9aba915e6382345fa98aa39f7ee6f5` |
 | `release/FTCTeamHub-1.5-10-xcode26-unsigned.ipa` | `98d351fc892459e55734e1f2c2b7ee2288bb3910b6eb22cc3805d29cd31e2aa0` |
 
-Both are unsigned. Installing requires a signing identity and a provisioning profile; see [release.md](release.md). CI run `50586177643` (commit `bac18cc`) built two unsigned 2.0 (11) IPAs as GitHub Actions artifacts (not committed to `release/`); both were verified with the embedded `wild-circuits-team-hub` plist, Google URL scheme, privacy manifest and export-compliance key.
+Both are unsigned. Installing requires a signing identity and a provisioning profile; see [release.md](release.md). CI run `50727267493` (commit `1f13ce7`) built two unsigned 2.0 (11) IPAs as GitHub Actions artifacts (not committed to `release/`) with 37 unit-bundle tests, 10 UI smoke tests and 176/176 emulator tests passing; each artifact has a `sha256.txt`. Earlier run `50586177643` (commit `bac18cc`) built two unsigned 2.0 (11) IPAs that were downloaded and verified with the embedded `wild-circuits-team-hub` plist, Google URL scheme, privacy manifest and export-compliance key.
 
 ## Status in one paragraph
 

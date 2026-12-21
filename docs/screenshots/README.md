@@ -1,15 +1,15 @@
 # Screenshots
 
-> **UI note (2026-12-21):** these 17 captures were refreshed from CI run `50719521411` on commit `94138ae`. They show the December 21 redesign — the `HubMark` logo, stone and obsidian surfaces, Signal Orange accent, rebuilt sign-in and focus-first Home — together with the refreshed Settings, verify-email, readiness, Robot Issue, scouting, chat, sprint, practice and watchlist screens. Hub, Team Access (Join/Create), the invite sheet and the Appearance studio are not among these 17 captures yet.
+> **UI note (2026-12-21):** these 17 captures were refreshed from CI run `50727267493` on commit `1f13ce7`, the final audit-hardening commit of the December 21 overhaul. They show the redesign — the `HubMark` logo, stone and obsidian surfaces, Signal Orange accent, rebuilt sign-in with the vector Google button, and focus-first Home — together with the refreshed Settings, verify-email, readiness, Robot Issue, scouting, chat, sprint, practice and watchlist screens. Hub, Team Access (Join/Create), the invite sheet and the Appearance studio are not among these 17 captures yet.
 
 These are real captures from the CI simulator UI-test run on the 2.0 (11) build commit, not mockups or generated images.
 
 | Property | Value |
 |---|---|
-| Source | `FTCTeamHub-simulator-results` artifact, run `50719521411` |
+| Source | `FTCTeamHub-simulator-results` artifact, run `50727267493` |
 | Device | iPhone 17 Pro simulator |
 | OS | iOS 26.2 |
-| Commit | `94138ae` |
+| Commit | `1f13ce7` |
 | Version | 2.0 (11) unsigned CI build |
 | Data | Seeded fixture workspace (`--ui-testing-workspace`) |
 | Format | PNG, exported from `.xcresult` attachments (1206 × 2622) |

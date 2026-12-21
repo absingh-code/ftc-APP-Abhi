@@ -357,7 +357,7 @@
           <h3>Team Hub 2.0 source</h3>
           <p>Operations (budget, ledger, procurement, part plan, meetings), coordinator-only <code>financeRecords</code> privacy with fail-closed client purge, any-team workspace creation and invite codes, admin promotion, Console UI, 160 edge-case tests (174 total) and App Store readiness files.</p>
           <div class="chips"><span class="tag">174/174 tests</span><span class="tag">financeRecords</span><span class="tag">Any-team onboarding</span><span class="tag">PrivacyInfo.xcprivacy</span></div>
-          <img class="shot" src="docs/screenshots/engineering-sprint-dark.png" alt="Team Hub 2.0 Engineering Sprint screen from CI run 50719521411" loading="lazy">
+          <img class="shot" src="docs/screenshots/engineering-sprint-dark.png" alt="Team Hub 2.0 Engineering Sprint screen from CI run 50727267493" loading="lazy">
         </div>
       </article>
       <article class="era">
@@ -388,8 +388,8 @@
         <div class="when">DEC 21<br>2026</div>
         <div class="body">
           <h3>Direct onboarding tests, bespoke UI overhaul and full-stack sweep</h3>
-          <p>Commit <code>b8b7781</code> adds a <code>TeamOnboardingBackend</code> seam and 15 direct Swift tests for <code>createTeam</code> and <code>acceptInvite</code> (35 unit tests total), plus invite links that survive sign-in and auto-join. The UI is rebuilt: two flagship surface modes (Editorial Stone &amp; Alabaster and Tactile Obsidian) with 1px hairlines, curated accent tokens (Signal Orange #F26419, Cobalt #2563EB, Emerald, Obsidian), the bespoke <code>HubMark</code> vector logo and matching app icon, an Appearance studio with live preview, a dual-mode Join/Create Team Access flow with inline validation and copy pills, and focus-first Home and Hub layouts. The membership refresh race is fixed; no Firestore rules or schemas changed. <span id="dec21-ci">Run <code>50719521411</code> on commit <code>94138ae</code> passes all four jobs: 37 unit-bundle tests (20 general + 2 native integration + 15 direct onboarding) and 10 UI smoke tests pass, 176/176 emulator tests pass, both unsigned 2.0 (11) IPAs are built, and the 17 simulator captures were refreshed from that run. The first CI run on <code>b8b7781</code> caught a compile error in the Hub invite sheet (fixed in <code>f40fc85</code>); the second caught a Hub navigation regression that caused a SwiftData update loop on Pit screens plus an invite-role message mismatch, both fixed in <code>94138ae</code>.</span></p>
-          <div class="chips"><span class="tag">37 tests in unit bundle</span><span class="tag">15 direct onboarding tests</span><span class="tag">HubMark vector</span><span class="tag">Appearance studio</span><span class="tag">94138ae</span><span class="tag">17 fresh captures</span></div>
+          <p>Commit <code>b8b7781</code> adds a <code>TeamOnboardingBackend</code> seam and 15 direct Swift tests for <code>createTeam</code> and <code>acceptInvite</code> (35 unit tests total), plus invite links that survive sign-in and auto-join. The UI is rebuilt: two flagship surface modes (Editorial Stone &amp; Alabaster and Tactile Obsidian) with 1px hairlines, curated accent tokens (Signal Orange #F26419, Cobalt #2563EB, Emerald, Obsidian), the bespoke <code>HubMark</code> vector logo and matching app icon, an Appearance studio with live preview, a dual-mode Join/Create Team Access flow with inline validation and copy pills, and focus-first Home and Hub layouts. The membership refresh race is fixed; no Firestore rules or schemas changed. <span id="dec21-ci">Run <code>50727267493</code> on commit <code>1f13ce7</code> passes all four jobs: 37 unit-bundle tests (20 general + 2 native integration + 15 direct onboarding) and 10 UI smoke tests pass, 176/176 emulator tests pass, both unsigned 2.0 (11) IPAs are built, and the 17 simulator captures were refreshed from that run. The first CI run on <code>b8b7781</code> caught a compile error in the Hub invite sheet (fixed in <code>f40fc85</code>); the second caught a Hub navigation regression that caused a SwiftData update loop on Pit screens plus an invite-role message mismatch, both fixed in <code>94138ae</code>.</span></p>
+          <div class="chips"><span class="tag">37 tests in unit bundle</span><span class="tag">15 direct onboarding tests</span><span class="tag">HubMark vector</span><span class="tag">vector Google button</span><span class="tag">Appearance studio</span><span class="tag">1f13ce7</span><span class="tag">17 fresh captures</span></div>
         </div>
       </article>
     </div>
@@ -400,7 +400,7 @@
       <div>
         <p class="eyebrow">Screenshot gallery</p>
         <h2>Real 2.0 CI captures</h2>
-        <p>17 real simulator captures from commit <code>94138ae</code> (CI run <code>50719521411</code>), iPhone 17 Pro, iOS 26.2, exported from the CI simulator-results artifact. They show the December 21 redesign: the <code>HubMark</code> logo, stone and obsidian surfaces, Signal Orange accent, rebuilt sign-in and focus-first Home, plus the refreshed Settings, verify-email, scouting, chat, practice, readiness, Robot Issue, sprint and watchlist screens. Click any capture to enlarge it.</p>
+        <p>17 real simulator captures from commit <code>1f13ce7</code> (CI run <code>50727267493</code>), iPhone 17 Pro, iOS 26.2, exported from the CI simulator-results artifact. They show the December 21 redesign: the <code>HubMark</code> logo, stone and obsidian surfaces, Signal Orange accent, rebuilt sign-in and focus-first Home, plus the refreshed Settings, verify-email, scouting, chat, practice, readiness, Robot Issue, sprint and watchlist screens. Click any capture to enlarge it.</p>
       </div>
     </div>
     <div class="filters" role="group" aria-label="Filter screenshots">
@@ -483,7 +483,7 @@
           <li>Opaque 1024×1024 RGB app icon (no alpha); privacy policy, support page, listing draft and reviewer notes in <code>docs/app-store/</code>; Settings links to Privacy, Support and issues.</li>
           <li>Repository live at <a href="https://github.com/absingh-code/ftc-APP-Abhi">absingh-code/ftc-APP-Abhi</a> (renamed from <code>ftc-engineering-portfolio</code>); Privacy Policy, Support and issue links verified HTTP 200 on 2026-12-20.</li>
           <li>Team create/join edge cases fixed in commit <code>bac18cc</code>: clear errors, role validation, no active-role downgrade and opening the newly joined team; real email/password setup, join and rejoin flows pass in the emulator. Commits <code>b8b7781</code>, <code>f40fc85</code> and <code>94138ae</code> add 15 direct Swift tests for <code>createTeam</code>/<code>acceptInvite</code> (35 unit tests total), invite links preserved through sign-in, the bespoke <code>HubMark</code> logo and app icon, stone/obsidian design tokens, curated accents, the Appearance studio and rebuilt sign-in, Team Access, Home and Hub screens.</li>
-          <li>Dec 21 overhaul CI: <span id="dec21-ci-verified">run <code>50719521411</code> on commit <code>94138ae</code> passes all four jobs: 37 unit-bundle tests (20 general + 2 native integration + 15 direct onboarding) and 10 UI smoke tests pass, 176/176 emulator tests pass, both unsigned 2.0 (11) IPAs are built, and the 17 simulator captures were refreshed from that run.</span></li>
+          <li>Dec 21 overhaul CI: <span id="dec21-ci-verified">run <code>50727267493</code> on commit <code>1f13ce7</code> passes all four jobs: 37 unit-bundle tests (20 general + 2 native integration + 15 direct onboarding) and 10 UI smoke tests pass, 176/176 emulator tests pass, both unsigned 2.0 (11) IPAs are built, and the 17 simulator captures were refreshed from that run.</span></li>
           <li>SwiftData <code>updated</code> timestamp bug fixed across nine models with a regression test; Accessibility XXXL sign-in layout fixed; artificial launch overlay removed.</li>
           <li>Sign in with Apple and account deletion compiled in 2.0 CI IPAs.</li>
           <li>Static audit checks all of the above plus 176/176 emulator tests passing.</li>
@@ -540,7 +540,7 @@ open FTCTeamHub.xcodeproj
         <p style="margin-top:10px">No Firebase file download is needed. The live public client config is tracked in <code>Resources/GoogleService-Info.plist</code>.</p>
         <p style="margin-top:12px">Full signed-export steps: <code>docs/signed-build.md</code>. Build and emulator verification: <code>docs/release.md</code>.</p>
         <div class="kicker" style="margin-top:18px">Current evidence</div>
-        <p>176/176 Firestore/Auth emulator tests pass · Dec 21 overhaul commit <code>b8b7781</code> adds 15 direct onboarding tests (35 unit tests total with 2 native integration and 10 UI tests) · Swift sanity passes (68 files, 253 types, 24 models, 51 views) · static audit 0 failures (81-file 2.0 manifest, incl. brand mark, tokens, studio, onboarding seam and URL scheme) · app icon regenerated with <code>scripts/make-app-icon.py</code> · two unsigned 2.0 (11) IPAs verified on the Dec 20 run with live <code>wild-circuits-team-hub</code> plist · live backend REST smoke test passed.</p>
+        <p>176/176 Firestore/Auth emulator tests pass · CI run <code>50727267493</code> on commit <code>1f13ce7</code> passes all four jobs: 37 unit-bundle tests (20 general + 2 native integration + 15 direct onboarding) and 10 UI tests pass, two unsigned 2.0 (11) IPAs are built, and the 17 screenshots are refreshed from that run · Swift sanity passes (68 files, 253 types, 24 models, 51 views) · static audit 0 failures (81-file 2.0 manifest, incl. brand mark, tokens, studio, onboarding seam, URL scheme, vector <code>GoogleGlyph</code> sign-in button and Hub <code>HubArea</code> navigation guard) · app icon regenerated with <code>scripts/make-app-icon.py</code> · live backend REST smoke test passed.</p>
       </div>
     </div>
   </section>
@@ -566,7 +566,7 @@ open FTCTeamHub.xcodeproj
 
 <dialog class="lightbox" id="lightbox" aria-labelledby="lightbox-title">
   <div class="lightbox-top">
-    <span class="pill">Real 2.0 CI capture · 94138ae</span>
+    <span class="pill">Real 2.0 CI capture · 1f13ce7</span>
     <button class="btn sm close-x" id="lightbox-close" type="button" aria-label="Close screenshot">Close ✕</button>
   </div>
   <div class="lightbox-inner">
