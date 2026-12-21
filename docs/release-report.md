@@ -110,9 +110,9 @@ This confirms the live endpoint paths and field names, not a signed-in app sessi
 
 ### 3.4 Visual evidence
 
-Seventeen captures from the CI simulator UI-test run on **iPhone 17 Pro, iOS 26.2**, using the labeled fixture workspace, are in `docs/screenshots/`. They are real app captures from the same commit, not mockups. They include light and dark appearances, an accessibility text size, and the main competition, scouting, watchlist, brief, practice, issue, chat, and settings screens.
+Seventeen 1.5 (10) captures from the CI simulator UI-test run on **iPhone 17 Pro, iOS 26.2**, using the labeled fixture workspace, were the visual evidence in this report; `docs/screenshots/` now holds 23 captures from the 2.0 redesign (run `50837144500`). The 1.5 captures were real app captures from the same commit, not mockups. They included light and dark appearances, an accessibility text size, and the main competition, scouting, watchlist, brief, practice, issue, chat, and settings screens.
 
-The captures show a coherent dark/light native system, a consistent 20-point content column, tabular match numbers, a wide next-match surface, compact supporting tiles, and one blue accent. They also show limits in those 1.5 captures:
+Those 1.5 captures showed a coherent dark/light native system, a consistent 20-point content column, tabular match numbers, a wide next-match surface, compact supporting tiles, and one blue accent. They also showed limits in those 1.5 captures:
 
 - In the 1.5 captures, the floating iOS 26 tab bar covered a full row (for example Robot & CAD on Home) and the row beneath in some lists at rest. Team Hub 2.0 adds bottom clearance on Home, Hub and Robot Issue; the Robot Issue UI test and fresh capture verify History above the bar, while Home and Hub still need a device check.
 - The 1.5 build kept an in-app launch overlay for about 1.85 seconds; 2.0 removes it.

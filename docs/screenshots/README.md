@@ -1,6 +1,6 @@
 # Screenshots
 
-> **UI note (2026-12-21):** these 23 captures were refreshed from CI run `50837144500` on commit `5bf4193`. They show the redesign — the `HubMark` logo, stone and obsidian surfaces, Signal Orange accent, rebuilt sign-in with the four-color vector Google button, focus-first Home, Hub with the invite action, the invite sheet before and after an invitation is created, Team Access Join and Create in light mode, and the Appearance studio with the Cobalt accent and 24-hour clock — together with the refreshed Settings, verify-email, readiness, Robot Issue, scouting, chat, sprint, practice and watchlist screens.
+> **UI note (2026-12-21):** these 23 captures were refreshed from CI run `50837144500` on commit `5bf4193`. They show the redesign — the `HubMark` logo, stone and obsidian surfaces, Signal Orange accent, rebuilt sign-in with the four-color vector Google button, focus-first Home, Hub with the invite action, the invite sheet before and after Create Invitation is tapped, Team Access Join and Create in light mode, and the Appearance studio with the Cobalt accent and 24-hour clock — together with the refreshed Settings, verify-email, readiness, Robot Issue, scouting, chat, sprint, practice and watchlist screens.
 
 These are real captures from the CI simulator UI-test run on the 2.0 (11) build commit, not mockups or generated images.
 
@@ -25,7 +25,7 @@ The captures are curated from `WorkspaceSmokeTests`. They show the 2.0 UI at one
 | [settings-light.png](settings-light.png) | Settings, light: Appearance entry, current style, Privacy, Support, issue link | `testWorkspaceAndSettings` |
 | [hub-dark.png](hub-dark.png) | Hub, dark: administrator masthead, one Invite a Teammate action, Operations and Competition & build rows (fixture workspace) | `testHubAndInviteSheet` |
 | [invite-teammate-dark.png](invite-teammate-dark.png) | Invite Teammate sheet, dark: email field, role pill, Create Invitation disabled until the email is valid | `testHubAndInviteSheet` |
-| [invite-ready-dark.png](invite-ready-dark.png) | Invite Teammate sheet after creating an invitation, dark: Invitation ready card, workspace code, Copy, Share Invitation, Done | `testHubAndInviteSheet` |
+| [invite-ready-dark.png](invite-ready-dark.png) | Invite Teammate sheet after tapping Create Invitation, dark: Invitation ready card, workspace code, Copy, Share Invitation, Done | `testHubAndInviteSheet` |
 | [appearance-cobalt-light.png](appearance-cobalt-light.png) | Appearance studio, light: live preview, Cobalt accent selected; the preview clock reads 14:30 on the 24-hour setting | `testTeamAccessAndAppearanceStudio` |
 | [tasks-light.png](tasks-light.png) | Hub → Work → Tasks, light | `testWorkspaceAndSettings` |
 | [home-dark.png](home-dark.png) | Home with next-match hero, dark | `testOpenBriefAndUndoWatchlistRemoval` |
@@ -52,9 +52,9 @@ The captures are curated from `WorkspaceSmokeTests`. They show the 2.0 UI at one
 - Home leads with the next-match hero and a single "Open Match" action, then three quick actions, Today items, and the rest below. Settings shows the Appearance entry and current style. Hub keeps its `HubArea` destinations for Work and Pit, so Home deep links still land on them.
 - **Hub, invite sheet and Team Access render as designed:** the administrator fixture shows the Hub masthead and one Invite a Teammate action; the sheet shows the email field, role pill and a Create Invitation button in the matte disabled style until the email is valid, then the Invitation ready card with the workspace code, Copy, Share Invitation and Done and no overlapping banner. Team Access shows Join a Team and Create a Team as distinct segments; its disabled Accept Invitation button uses the matte raised style, not the accent fill.
 - **Appearance studio re-themes live:** with Cobalt selected, the live preview and selected swatch switch to Cobalt blue, and the preview clock reads 14:30 on the 24-hour setting. The Clock control sits below the fold behind the floating tab bar in this top-of-scroll capture, as on the Home and Hub captures.
-- **Fixture limits in these captures:** the Hub capture runs on the fixture workspace without a live `SharedWorkspace`, so the Communication, Membership, Finance and Procurement rows and the sync pill are absent, and the workspace code reads `fixture`.
+- **Fixture limits in these captures:** the Hub capture runs on the fixture workspace without a live `SharedWorkspace`, so the Communication, Membership, Finance and Procurement rows and the sync pill are absent, and the workspace code reads `fixture`. The invite sheet's send closure is a fixture no-op, so the Invitation ready card proves the success layout and state, not a Firestore write; unit and emulator tests cover the real invite write.
 - **Accessibility XXXL sign-in holds:** the mark, eyebrow, "Team Hub" hero, description and primary button stack without clipping; the page scrolls to the remaining providers.
-- **SwiftData timestamps are fixed:** Robot Issue History shows `Reported` and `Last updated` on Dec 21, 2026 at 3:29 AM instead of Jan 1, 2001.
+- **SwiftData timestamps are fixed:** Robot Issue History shows `Reported` and `Last updated` on Dec 21, 2026 at 4:06 PM instead of Jan 1, 2001.
 - **iOS 26 bottom tab-bar clearance is added:** Robot Issue shows History above the floating tab bar with the keyboard dismissed. Home and Match Day Brief are captured at the top of scroll and still show content behind the glass bar; confirm on device.
 
 ## What the captures show that still needs work
