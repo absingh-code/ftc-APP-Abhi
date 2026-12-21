@@ -101,7 +101,7 @@ struct AuthenticationView: View {
                 .tracking(textSize.isAccessibilitySize ? -0.8 : -2.0)
                 .foregroundStyle(DS.Color.ink)
                 .accessibilityAddTraits(.isHeader)
-            Text("One calm workspace for your FTC team. Plan the build, run the match and keep every record in one place.")
+            Text("Plan the build, run the match and keep every record in one place.")
                 .font(.body)
                 .foregroundStyle(DS.Color.muted)
                 .fixedSize(horizontal: false, vertical: true)

@@ -95,6 +95,7 @@ struct TodayTabView: View {
                     .frame(maxWidth: 640, alignment: .leading)
                     .frame(maxWidth: .infinity)
                 }
+                .refreshable { await competition.refreshAll() }
                 .floatingTabBarClearance()
             }
             .navigationTitle("Home")

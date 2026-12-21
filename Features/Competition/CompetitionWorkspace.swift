@@ -213,6 +213,15 @@ final class CompetitionWorkspace {
         }
     }
 
+    /// Manual refresh (pull to refresh on Home): always bypass the cache, fetch
+    /// fresh events and the selected event's detail, and publish the new feeds.
+    func refreshAll() async {
+        await loadEvents(refresh: true)
+        if selected != nil {
+            await loadSelected(refresh: true)
+        }
+    }
+
     func loadSelected(refresh: Bool = false) async {
         #if DEBUG
         guard !usesFixture else { return }

@@ -255,7 +255,7 @@ final class WorkspaceSmokeTests: XCTestCase {
     }
 
     @MainActor
-    func testTeamAccessAndAppearanceStudio() {
+    func testTeamAccessJoinAndCreate() {
         let access = XCUIApplication()
         access.launchArguments = ["--ui-testing-membership", "-appearance", "Light"]
         access.launch()
@@ -268,8 +268,10 @@ final class WorkspaceSmokeTests: XCTestCase {
         XCTAssertTrue(access.textFields["Team name"].waitForExistence(timeout: 8))
         XCTAssertTrue(createMode.isSelected)
         capture("Team-access-create-light", from: access)
-        access.terminate()
+    }
 
+    @MainActor
+    func testAppearanceStudio() {
         let studio = launchWorkspace(appearance: "Light")
         studio.buttons["Settings"].tap()
         XCTAssertTrue(studio.navigationBars["Settings"].waitForExistence(timeout: 8))
@@ -284,12 +286,28 @@ final class WorkspaceSmokeTests: XCTestCase {
         cobalt.tap()
         XCTAssertTrue(cobalt.isSelected)
         let clock = studio.buttons["24-hour"]
-        for _ in 0..<4 where !clock.isHittable { studio.swipeUp() }
+        for _ in 0..<5 where !clock.isHittable { studio.swipeUp() }
         XCTAssertTrue(clock.isHittable)
         clock.tap()
         XCTAssertTrue(clock.isSelected)
-        for _ in 0..<3 { studio.swipeDown() }
-        XCTAssertTrue(studio.buttons["Cobalt"].isSelected)
+        // Scroll the Clock section clear of the floating tab bar while keeping
+        // the Cobalt swatch on screen, then capture.
+        let bar = studio.tabBars.firstMatch
+        let clockDetail = studio.staticTexts["Used by the next-match clock and match day brief."]
+        for _ in 0..<6 {
+            let clearOfBar = !bar.exists || clock.frame.maxY <= bar.frame.minY - 12
+            if clock.isHittable, clearOfBar, clockDetail.exists, clockDetail.isHittable, cobalt.isHittable { break }
+            let start = studio.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.6))
+            let end = studio.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+            start.press(forDuration: 0.05, thenDragTo: end)
+        }
+        XCTAssertTrue(clock.isHittable)
+        XCTAssertTrue(clock.isSelected)
+        XCTAssertTrue(cobalt.isHittable)
+        XCTAssertTrue(cobalt.isSelected)
+        if bar.exists {
+            XCTAssertLessThanOrEqual(clock.frame.maxY, bar.frame.minY, "The Clock control must sit above the floating tab bar")
+        }
         capture("Appearance-cobalt-light", from: studio)
     }
 

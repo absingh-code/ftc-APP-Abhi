@@ -25,7 +25,7 @@ struct AppearanceStudioView: View {
                     )
                 }
 
-                section(title: "Accent", detail: "\(accent.detail). Accent colors theme primary actions, active states and links. Button text switches to keep contrast.") {
+                section(title: "Accent", detail: "\(accent.detail). Themes buttons, links and selected states. Button text keeps contrast.") {
                     HStack(spacing: DS.Spacing.sm) {
                         ForEach(AccentChoice.allCases) { choice in
                             swatch(choice)
@@ -50,18 +50,16 @@ struct AppearanceStudioView: View {
             .frame(maxWidth: .infinity)
         }
         .background(DS.Color.background)
+        .floatingTabBarClearance()
         .navigationTitle("Appearance")
         .navigationBarTitleDisplayMode(.inline)
-        .animation(.easeOut(duration: 0.2), value: appearance)
-        .animation(.easeOut(duration: 0.2), value: accentChoice)
-        .animation(.easeOut(duration: 0.2), value: clock24Hour)
     }
 
     private var surfaceDetail: String {
         switch Appearance(rawValue: appearance) ?? .dark {
-        case .light: "Editorial stone and alabaster: a matte stone canvas with crisp white cards and obsidian ink."
-        case .dark: "Tactile obsidian: deep matte charcoal with raised graphite surfaces and crisp chalk ink."
-        case .system: "Follows the device appearance. Light uses stone and alabaster; dark uses obsidian."
+        case .light: "Stone canvas, white cards and dark ink."
+        case .dark: "Charcoal canvas, graphite cards and light ink."
+        case .system: "Follows the device appearance."
         }
     }
 

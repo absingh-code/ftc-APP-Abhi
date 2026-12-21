@@ -1,15 +1,13 @@
 import SwiftUI
 
+/// Static brand screen: the vector mark and app name with no entrance
+/// animation or delay. It stays off in normal launch.
 struct WildCircuitsLaunchView: View {
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @State private var revealed = false
-
     var body: some View {
         ZStack {
             DS.Color.background.ignoresSafeArea()
             VStack(spacing: DS.Spacing.xl) {
                 HubMarkView(size: 84)
-                    .scaleEffect(revealed ? 1 : 0.94)
                 VStack(spacing: 6) {
                     Text("Team Hub")
                         .font(.largeTitle.weight(.bold))
@@ -20,10 +18,8 @@ struct WildCircuitsLaunchView: View {
                         .foregroundStyle(DS.Color.muted)
                 }
             }
-            .opacity(revealed ? 1 : 0)
             .padding(DS.Spacing.xxl)
         }
         .accessibilityElement(children: .combine)
-        .onAppear { withAnimation(reduceMotion ? nil : .easeOut(duration: 0.45)) { revealed = true } }
     }
 }

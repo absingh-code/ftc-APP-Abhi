@@ -412,7 +412,7 @@ def main() -> int:
                 and ".handleInviteLink(" in onboarding_text,
                 f"{onboarding_count} onboarding test functions")
     audit.check("native integration test present", native >= 2, f"{native} test functions")
-    audit.check("UI smoke tests present", ui_tests >= 12, f"{ui_tests} test functions")
+    audit.check("UI smoke tests present", ui_tests >= 13, f"{ui_tests} test functions")
     ui_test_text = (root / "UITests/WorkspaceSmokeTests.swift").read_text(encoding="utf-8") \
         if (root / "UITests/WorkspaceSmokeTests.swift").is_file() else ""
     audit.check("simulator fixtures cover Hub, Team Access, invite sheet and appearance studio",
@@ -480,6 +480,29 @@ def main() -> int:
                 "@AppStorage(\"appearance\")" in studio and "@AppStorage(\"accentChoice\")" in studio
                 and "@AppStorage(\"clock24Hour\")" in studio and "StudioPreview" in studio
                 and "AppearanceStudioView()" in (root / "Features/Team/TeamTabView.swift").read_text(encoding="utf-8"))
+    assert ui_test_text, "UI test source missing"
+    audit.check("Team Access and Appearance studio use separate UI tests",
+                "func testTeamAccessJoinAndCreate()" in ui_test_text
+                and "func testAppearanceStudio()" in ui_test_text
+                and "testTeamAccessAndAppearanceStudio" not in ui_test_text
+                and "tabBars.firstMatch" in ui_test_text
+                and "floatingTabBarClearance()" in studio)
+    ui_sources = "\n".join(path.read_text(encoding="utf-8")
+                           for name in ["App", "Core", "Features", "Shared"]
+                           for path in (root / name).rglob("*.swift"))
+    audit.check("no decorative gradients, glows or sparkle icons in app views",
+                all(token not in ui_sources for token in
+                    ["LinearGradient", "RadialGradient", "AngularGradient", "sparkles",
+                     ".shadow(", "Color.purple", "Color.cyan"]))
+    today_path = root / "Features/Today/TodayTabView.swift"
+    workspace_path = root / "Features/Competition/CompetitionWorkspace.swift"
+    today_text = today_path.read_text(encoding="utf-8") if today_path.is_file() else ""
+    workspace_text = workspace_path.read_text(encoding="utf-8") if workspace_path.is_file() else ""
+    audit.check("Home pull-to-refresh re-fetches events and detail",
+                ".refreshable { await competition.refreshAll() }" in today_text
+                and "func refreshAll() async" in workspace_text
+                and "await loadEvents(refresh: true)" in workspace_text
+                and "await loadSelected(refresh: true)" in workspace_text)
     if info_path.is_file():
         info_for_links = plistlib.loads(info_path.read_bytes())
         schemes = [scheme for entry in info_for_links.get("CFBundleURLTypes", [])

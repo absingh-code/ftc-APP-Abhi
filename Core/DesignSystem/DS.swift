@@ -117,7 +117,7 @@ enum AccentChoice: String, CaseIterable, Identifiable {
     var detail: String {
         switch self {
         case .signal: "Signal Orange #F26419"
-        case .cobalt: "Electric Cobalt #2563EB"
+        case .cobalt: "Cobalt #2563EB"
         case .emerald: "Emerald"
         case .mono: "Obsidian / Chalk"
         }
