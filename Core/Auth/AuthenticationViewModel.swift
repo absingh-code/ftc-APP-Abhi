@@ -708,6 +708,9 @@ final class AuthenticationViewModel {
         // a later launch will surface a persistent warning if a record remains.
         localCleanupWarning = nil
         GIDSignIn.sharedInstance.signOut()
+        // The deleted account's pending invite must not carry over to the next
+        // account that signs in on this device.
+        clearPendingInvite()
         reset()
         verificationResendAt = .distantPast
         authState = .signedOut

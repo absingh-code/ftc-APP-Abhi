@@ -128,12 +128,7 @@ struct DeleteAccountView: View {
                 Button {
                     Task { await verifyGoogle() }
                 } label: {
-                    HStack(spacing: DS.Spacing.sm) {
-                        GoogleGlyph()
-                            .frame(width: 18, height: 18)
-                            .accessibilityHidden(true)
-                        Text("Sign in with Google")
-                    }
+                    GoogleButtonLabel()
                 }
                 .buttonStyle(HubSecondaryAction())
                 .accessibilityIdentifier("google-reauthenticate")

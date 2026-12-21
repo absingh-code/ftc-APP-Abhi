@@ -263,6 +263,19 @@ struct GoogleGlyph: View {
     }
 }
 
+/// Shared Google sign-in label: vector G plus text, used by design-system buttons.
+struct GoogleButtonLabel: View {
+    var body: some View {
+        HStack(spacing: DS.Spacing.sm) {
+            GoogleGlyph()
+                .frame(width: 18, height: 18)
+                .accessibilityHidden(true)
+            Text("Sign in with Google")
+                .fixedSize(horizontal: false, vertical: true)
+        }
+    }
+}
+
 // MARK: - Surfaces and buttons
 
 struct HubSurface: ViewModifier {

@@ -151,13 +151,7 @@ struct AuthenticationView: View {
                     Button {
                         Task { await auth.signIn() }
                     } label: {
-                        HStack(spacing: DS.Spacing.sm) {
-                            GoogleGlyph()
-                                .frame(width: 18, height: 18)
-                                .accessibilityHidden(true)
-                            Text("Sign in with Google")
-                                .fixedSize(horizontal: false, vertical: true)
-                        }
+                        GoogleButtonLabel()
                     }
                     .buttonStyle(HubSecondaryAction(minHeight: DS.Control.editorial, font: .headline))
                     .accessibilityLabel("Sign in with Google")
