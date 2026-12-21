@@ -1,5 +1,4 @@
 import AuthenticationServices
-import GoogleSignInSwift
 import SwiftUI
 
 struct DeleteAccountView: View {
@@ -126,10 +125,19 @@ struct DeleteAccountView: View {
                 .frame(minHeight: DS.Control.minimum)
                 .accessibilityIdentifier("apple-reauthenticate")
             case .some(.google):
-                GoogleSignInButton(scheme: .light, style: .wide, state: working ? .disabled : .normal) {
+                Button {
                     Task { await verifyGoogle() }
+                } label: {
+                    HStack(spacing: DS.Spacing.sm) {
+                        GoogleGlyph()
+                            .frame(width: 18, height: 18)
+                            .accessibilityHidden(true)
+                        Text("Sign in with Google")
+                    }
                 }
-                .frame(minHeight: DS.Control.minimum)
+                .buttonStyle(HubSecondaryAction())
+                .accessibilityIdentifier("google-reauthenticate")
+                .disabled(working)
             case .some(.password):
                 SecureField("Password", text: $password)
                     .textContentType(.password)

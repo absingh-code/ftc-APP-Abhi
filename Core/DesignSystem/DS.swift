@@ -227,6 +227,42 @@ struct HubMarkView: View {
     }
 }
 
+/// Vector Google "G" used by the Google sign-in button so that button follows
+/// the editorial button system instead of a stock SDK rectangle.
+struct GoogleGlyph: View {
+    var body: some View {
+        GeometryReader { proxy in
+            let side = min(proxy.size.width, proxy.size.height)
+            let width = side * 0.2
+            let radius = (side - width) / 2
+            let center = CGPoint(x: proxy.size.width / 2, y: proxy.size.height / 2)
+            ZStack {
+                arc(center: center, radius: radius, from: 216, to: 312, width: width, color: DS.Color.opaque(0xEA4335))
+                arc(center: center, radius: radius, from: 322, to: 44, width: width, color: DS.Color.opaque(0x4285F4))
+                arc(center: center, radius: radius, from: 50, to: 130, width: width, color: DS.Color.opaque(0x34A853))
+                arc(center: center, radius: radius, from: 136, to: 210, width: width, color: DS.Color.opaque(0xFBBC05))
+                Path { path in
+                    path.addRect(CGRect(x: center.x - width * 0.1,
+                                        y: center.y - width / 2,
+                                        width: radius + width / 2 + width * 0.1,
+                                        height: width))
+                }
+                .fill(DS.Color.opaque(0x4285F4))
+            }
+        }
+        .aspectRatio(1, contentMode: .fit)
+    }
+
+    private func arc(center: CGPoint, radius: CGFloat, from: Double, to: Double,
+                     width: CGFloat, color: Color) -> some View {
+        Path { path in
+            path.addArc(center: center, radius: radius,
+                        startAngle: .degrees(from), endAngle: .degrees(to), clockwise: false)
+        }
+        .stroke(color, style: StrokeStyle(lineWidth: width, lineCap: .butt))
+    }
+}
+
 // MARK: - Surfaces and buttons
 
 struct HubSurface: ViewModifier {
@@ -283,12 +319,14 @@ struct HubPrimaryAction: ButtonStyle {
 }
 
 struct HubSecondaryAction: ButtonStyle {
+    var minHeight: CGFloat = DS.Control.minimum
+    var font: SwiftUI.Font = .subheadline.weight(.semibold)
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .font(.subheadline.weight(.semibold))
-            .frame(maxWidth: .infinity, minHeight: DS.Control.minimum)
+            .font(font)
+            .frame(maxWidth: .infinity, minHeight: minHeight)
             .padding(.horizontal, DS.Spacing.lg)
             .foregroundStyle(DS.Color.ink)
             .background(configuration.isPressed ? DS.Color.raised : DS.Color.surface,

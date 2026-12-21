@@ -1,5 +1,4 @@
 import AuthenticationServices
-import GoogleSignInSwift
 import SwiftUI
 
 // Clamp before converting to Int so invalid or extreme dates cannot trap.
@@ -149,14 +148,21 @@ struct AuthenticationView: View {
                     .disabled(auth.isSigningIn)
                 }
                 if auth.isGoogleConfigured {
-                    GoogleSignInButton(scheme: colorScheme == .dark ? .dark : .light, style: .wide,
-                                       state: auth.isSigningIn ? .disabled : .normal) {
+                    Button {
                         Task { await auth.signIn() }
+                    } label: {
+                        HStack(spacing: DS.Spacing.sm) {
+                            GoogleGlyph()
+                                .frame(width: 18, height: 18)
+                                .accessibilityHidden(true)
+                            Text("Sign in with Google")
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
                     }
-                    .frame(minHeight: DS.Control.editorial)
-                    .clipShape(RoundedRectangle(cornerRadius: DS.Radius.control, style: .continuous))
-                    .dynamicTypeSize(...DynamicTypeSize.xLarge)
+                    .buttonStyle(HubSecondaryAction(minHeight: DS.Control.editorial, font: .headline))
+                    .accessibilityLabel("Sign in with Google")
                     .accessibilityIdentifier("google-sign-in")
+                    .disabled(auth.isSigningIn)
                 }
                 if auth.isSigningIn {
                     HStack(spacing: DS.Spacing.sm) {
@@ -787,7 +793,7 @@ struct MembershipView: View {
                             .font(.footnote.weight(.semibold))
                             .foregroundStyle(DS.Color.ink)
                             .padding(.horizontal, 14)
-                            .frame(minHeight: 40)
+                            .frame(minHeight: 44)
                             .background(DS.Color.raised, in: Capsule())
                             .overlay { Capsule().strokeBorder(DS.Color.hairline, lineWidth: 1) }
                     }
