@@ -357,7 +357,10 @@ struct HubPressStyle: ButtonStyle {
     }
 }
 
+/// Primary action. A disabled action drops the accent fill and uses a matte
+/// raised surface with muted ink, so it never looks tappable.
 struct HubPrimaryAction: ButtonStyle {
+    @Environment(\.isEnabled) private var isEnabled
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     func makeBody(configuration: Configuration) -> some View {
@@ -365,10 +368,19 @@ struct HubPrimaryAction: ButtonStyle {
             .font(.headline)
             .frame(maxWidth: .infinity, minHeight: DS.Control.editorial)
             .padding(.horizontal, DS.Spacing.lg)
-            .foregroundStyle(DS.Color.onAction)
-            .background(DS.Color.action.opacity(configuration.isPressed ? 0.86 : 1),
+            .foregroundStyle(isEnabled ? DS.Color.onAction : DS.Color.muted)
+            .background(isEnabled
+                        ? DS.Color.action.opacity(configuration.isPressed ? 0.86 : 1)
+                        : DS.Color.raised,
                         in: RoundedRectangle(cornerRadius: DS.Radius.control, style: .continuous))
-            .scaleEffect(reduceMotion || !configuration.isPressed ? 1 : 0.97)
+            .overlay {
+                if !isEnabled {
+                    RoundedRectangle(cornerRadius: DS.Radius.control, style: .continuous)
+                        .strokeBorder(DS.Color.hairline, lineWidth: 1)
+                        .allowsHitTesting(false)
+                }
+            }
+            .scaleEffect(reduceMotion || !configuration.isPressed || !isEnabled ? 1 : 0.97)
             .animation(reduceMotion ? nil : .easeOut(duration: 0.2), value: configuration.isPressed)
     }
 }
@@ -376,6 +388,7 @@ struct HubPrimaryAction: ButtonStyle {
 struct HubSecondaryAction: ButtonStyle {
     var minHeight: CGFloat = DS.Control.minimum
     var font: SwiftUI.Font = .subheadline.weight(.semibold)
+    @Environment(\.isEnabled) private var isEnabled
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     func makeBody(configuration: Configuration) -> some View {
@@ -383,7 +396,7 @@ struct HubSecondaryAction: ButtonStyle {
             .font(font)
             .frame(maxWidth: .infinity, minHeight: minHeight)
             .padding(.horizontal, DS.Spacing.lg)
-            .foregroundStyle(DS.Color.ink)
+            .foregroundStyle(isEnabled ? DS.Color.ink : DS.Color.muted)
             .background(configuration.isPressed ? DS.Color.raised : DS.Color.surface,
                         in: RoundedRectangle(cornerRadius: DS.Radius.control, style: .continuous))
             .overlay {
@@ -453,7 +466,7 @@ struct HubSegmentedPill<Value: Hashable>: View {
     }
 }
 
-// MARK: - Copy pill and toast
+// MARK: - Copy pill
 
 /// One-tap copy pill that morphs into a "Copied ✓" confirmation.
 struct HubCopyPill: View {
@@ -492,35 +505,6 @@ struct HubCopyPill: View {
         .sensoryFeedback(.success, trigger: copied) { _, newValue in newValue }
         .accessibilityLabel(copied ? "Copied" : label)
         .onDisappear { resetTask?.cancel() }
-    }
-}
-
-/// Non-intrusive confirmation banner that appears at the top of a screen.
-struct HubToast: View {
-    let message: String
-    var icon: String = "checkmark.circle.fill"
-
-    var body: some View {
-        HStack(spacing: 10) {
-            Image(systemName: icon)
-                .font(.subheadline.weight(.semibold))
-                .foregroundStyle(DS.Color.action)
-                .accessibilityHidden(true)
-            Text(message)
-                .font(.footnote.weight(.semibold))
-                .foregroundStyle(DS.Color.ink)
-                .frame(maxWidth: .infinity, alignment: .leading)
-        }
-        .padding(.horizontal, DS.Spacing.lg)
-        .padding(.vertical, DS.Spacing.md)
-        .background(DS.Color.surface, in: RoundedRectangle(cornerRadius: DS.Radius.control, style: .continuous))
-        .overlay {
-            RoundedRectangle(cornerRadius: DS.Radius.control, style: .continuous)
-                .strokeBorder(DS.Color.hairline, lineWidth: 1)
-        }
-        .padding(.horizontal, DS.Spacing.xl)
-        .accessibilityElement(children: .combine)
-        .accessibilityAddTraits(.isStaticText)
     }
 }
 

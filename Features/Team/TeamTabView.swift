@@ -305,7 +305,6 @@ private struct InviteView: View {
     @State private var saving = false
     @State private var invited = false
     @State private var failure: String?
-    @State private var toast: String?
     @FocusState private var emailFocused: Bool
 
     private var emailProblem: String? {
@@ -345,15 +344,7 @@ private struct InviteView: View {
                     Button(invited ? "Done" : "Cancel") { dismiss() }
                 }
             }
-            .overlay(alignment: .top) {
-                if let toast {
-                    HubToast(message: toast)
-                        .padding(.top, DS.Spacing.sm)
-                        .transition(.move(edge: .top).combined(with: .opacity))
-                }
-            }
             .animation(.easeOut(duration: 0.2), value: invited)
-            .animation(.easeOut(duration: 0.2), value: toast)
             .onChange(of: email) { _, _ in failure = nil }
         }
     }
@@ -493,12 +484,7 @@ private struct InviteView: View {
             defer { saving = false }
             do {
                 try await sendInvite(email, role)
-                invited = true
-                toast = "Invitation saved for \(email.trimmed)."
-                Task { @MainActor in
-                    try? await Task.sleep(for: .seconds(2))
-                    toast = nil
-                }
+                withAnimation(.easeOut(duration: 0.2)) { invited = true }
             } catch let error as WorkspaceError {
                 failure = error.localizedDescription
             } catch {

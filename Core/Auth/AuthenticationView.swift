@@ -521,7 +521,6 @@ struct MembershipView: View {
                             selection: $mode
                         )
                         .disabled(busy)
-                        .accessibilityLabel("Team access mode")
                         Group {
                             if mode == .join { joinCard } else { createCard }
                         }

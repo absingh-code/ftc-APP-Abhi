@@ -457,8 +457,16 @@ def main() -> int:
     audit.check("editorial stone/obsidian tokens and curated accents exist",
                 all(token in design for token in ["0xF4F4F5", "0x0A0A0C", "0x141416", "0xF26419", "0x2563EB"])
                 and "case signal, cobalt, emerald, mono" in design
-                and "struct HubSegmentedPill" in design and "struct HubCopyPill" in design
-                and "struct HubToast" in design)
+                and "struct HubSegmentedPill" in design and "struct HubCopyPill" in design)
+    audit.check("primary and secondary actions show a disabled state",
+                design.count("@Environment(\\.isEnabled)") >= 2
+                and "isEnabled ? DS.Color.onAction : DS.Color.muted" in design
+                and "isEnabled ? DS.Color.ink : DS.Color.muted" in design)
+    audit.check("invite success uses the card as its only confirmation",
+                "struct HubToast" not in design
+                and "toast" not in team_tab.lower()
+                and "Text(\"Invitation ready\")" in team_tab
+                and "Invitation saved for" not in team_tab)
     audit.check("Google button uses the four-color vector G",
                 "struct GoogleGlyph" in design and "struct GoogleGPiece" in design
                 and "point(46.98, 24.55)" in design
