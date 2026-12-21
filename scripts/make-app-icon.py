@@ -19,7 +19,6 @@ from pathlib import Path
 
 SIZE = 1024
 SUPERSAMPLE = 4
-MARK_SPAN = 600
 BACKGROUND = (10, 10, 12)   # obsidian #0A0A0C
 FOREGROUND = (244, 244, 245)  # alabaster #F4F4F5
 

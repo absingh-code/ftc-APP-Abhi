@@ -568,10 +568,22 @@ struct MembershipView: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
             if let pending = auth.pendingInviteCode {
-                Label("Invite link ready: \(pending)", systemImage: "link")
+                VStack(alignment: .leading, spacing: DS.Spacing.xs) {
+                    Label("Invite link ready: \(pending)", systemImage: "link")
+                        .font(.footnote.weight(.semibold))
+                        .foregroundStyle(DS.Color.accent)
+                        .fixedSize(horizontal: false, vertical: true)
+                    Button("Remove invite") {
+                        auth.clearPendingInvite()
+                        code = ""
+                        joinError = nil
+                    }
                     .font(.footnote.weight(.semibold))
+                    .buttonStyle(.plain)
                     .foregroundStyle(DS.Color.accent)
-                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(minHeight: 44)
+                    .accessibilityHint("Stops keeping this invite link ready on this device")
+                }
             }
             if auth.checkingMembership {
                 HStack(spacing: DS.Spacing.sm) {

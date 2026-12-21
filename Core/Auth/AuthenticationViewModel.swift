@@ -746,6 +746,9 @@ final class AuthenticationViewModel {
             GIDSignIn.sharedInstance.signOut()
             if let id = currentUser?.id { removeMembershipSnapshot(uid: id) }
             restoringAccount = false
+            // A pending invite belongs to the session that opened the link; a
+            // different account signing in on this device must not inherit it.
+            clearPendingInvite()
             reset()
             verificationResendAt = .distantPast
             authState = .signedOut

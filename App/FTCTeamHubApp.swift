@@ -6,7 +6,6 @@ struct FTCTeamHubApp: App {
     @UIApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
     @State private var auth = AuthenticationViewModel()
     @AppStorage("appearance") private var appearance = Appearance.dark.rawValue
-    @AppStorage("accentChoice") private var accentChoice = AccentChoice.signal.rawValue
 
     var body: some Scene {
         WindowGroup {

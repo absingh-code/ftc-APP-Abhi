@@ -91,9 +91,6 @@ struct TeamTabView: View {
                         Label("Roster", systemImage: "person.2")
                     }
                     if workspace.team.canCoordinate {
-                        Button { showingInvite = true } label: {
-                            Label("Invite a Teammate", systemImage: "person.badge.plus")
-                        }
                         NavigationLink { TeamPortabilityView(workspace: workspace) } label: {
                             Label("Team Handoff", systemImage: "calendar.badge.clock")
                         }
@@ -162,7 +159,6 @@ struct TeamTabView: View {
                 }
                 Spacer(minLength: 0)
                 HubCopyPill(text: team.id, label: "Copy code")
-                    .accessibilityLabel("Copy workspace code")
             }
             HubHairline()
             HStack(spacing: DS.Spacing.md) {
@@ -182,7 +178,7 @@ struct TeamTabView: View {
                     }
                     .font(.footnote.weight(.semibold))
                     .foregroundStyle(DS.Color.accent)
-                    .frame(minHeight: 40)
+                    .frame(minHeight: 44)
                 }
             }
         }

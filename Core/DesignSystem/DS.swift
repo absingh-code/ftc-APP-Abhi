@@ -333,7 +333,7 @@ struct HubSegmentedPill<Value: Hashable>: View {
                         .lineLimit(1)
                         .minimumScaleFactor(0.75)
                         .padding(.horizontal, 10)
-                        .frame(maxWidth: .infinity, minHeight: 40)
+                        .frame(maxWidth: .infinity, minHeight: 44)
                         .background {
                             if selected {
                                 RoundedRectangle(cornerRadius: 11, style: .continuous)
@@ -390,7 +390,7 @@ struct HubCopyPill: View {
             }
             .foregroundStyle(copied ? DS.Color.action : DS.Color.ink)
             .padding(.horizontal, 14)
-            .frame(minHeight: 40)
+            .frame(minHeight: 44)
             .background(copied ? DS.Color.action.opacity(0.12) : DS.Color.raised, in: Capsule())
             .overlay { Capsule().strokeBorder(DS.Color.hairline, lineWidth: 1) }
             .contentShape(Capsule())

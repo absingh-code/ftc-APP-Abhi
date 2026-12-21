@@ -539,7 +539,7 @@ struct TodayTabView: View {
                 .foregroundStyle(DS.Color.muted)
                 .accessibilityHidden(true)
         }
-        .frame(minHeight: 40)
+        .frame(minHeight: 44)
         .contentShape(Rectangle())
     }
 
