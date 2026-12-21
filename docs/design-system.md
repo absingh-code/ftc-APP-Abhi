@@ -2,7 +2,7 @@
 
 Team Hub 2.0 uses a small, bespoke SwiftUI design system. Version 2.0's December 21 overhaul replaces the earlier blue-accent Console look with two flagship surface modes, curated accent colors, a custom vector brand mark and a focus-first layout. Tokens live in `Core/DesignSystem/DS.swift`; screen code consumes them instead of scattering color and radius literals.
 
-> **Evidence note:** the 17 simulator captures in `docs/screenshots/` were refreshed from CI run `50727267493` (commit `1f13ce7`) and show the December 21 design system on iPhone 17 Pro (iOS 26.2): Home light/dark, sign-in (light, with the vector Google button; Accessibility XXXL dark), verify-email, Settings, tasks, scouting, profile, chat, practice, readiness, Robot Issue, sprint and watchlist. Hub, Team Access, the invite sheet, the Appearance studio, the other accents, iPad and device views still need a visual pass. Regenerate captures with `bash scripts/test-ios.sh` on a Mac.
+> **Evidence note:** the 17 simulator captures in `docs/screenshots/` were refreshed from CI run `50730950585` (commit `24defaa`) and show the December 21 design system on iPhone 17 Pro (iOS 26.2): Home light/dark, sign-in (light, with the vector Google button; Accessibility XXXL dark), verify-email, Settings, tasks, scouting, profile, chat, practice, readiness, Robot Issue, sprint and watchlist. Hub, Team Access, the invite sheet, the Appearance studio, the other accents, iPad and device views still need a visual pass. Regenerate captures with `bash scripts/test-ios.sh` on a Mac.
 
 ## 1. Surface modes
 

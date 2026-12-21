@@ -1,13 +1,13 @@
 # Screenshot Gallery
 
-The repository contains **17 real simulator captures** from the Team Hub 2.0 (11) CI build, refreshed from the December 21 redesign and its audit-hardening commit (`1f13ce7`). They are not mockups or generated images. No UI screenshots exist in the upstream repositories for the September prototype or the October classic app, and no iPad, compact iPhone, landscape, VoiceOver, physical-device or signed-build App Store screenshot set exists yet. Hub, Team Access (Join/Create), the invite sheet and the Appearance studio are not among the 17 captures yet.
+The repository contains **17 real simulator captures** from the Team Hub 2.0 (11) CI build, refreshed from the December 21 redesign and its audit-hardening commit (`24defaa`). They are not mockups or generated images. No UI screenshots exist in the upstream repositories for the September prototype or the October classic app, and no iPad, compact iPhone, landscape, VoiceOver, physical-device or signed-build App Store screenshot set exists yet. Hub, Team Access (Join/Create), the invite sheet and the Appearance studio are not among the 17 captures yet.
 
 ## Provenance
 
 | Property | Value |
 |---|---|
-| Source | `FTCTeamHub-simulator-results` CI artifact, run `50727267493` |
-| Commit | `1f13ce7` ("feat: draw the Google sign-in buttons with the design system") |
+| Source | `FTCTeamHub-simulator-results` CI artifact, run `50730950585` |
+| Commit | `24defaa` ("fix: clear pending invites on account deletion and share the Google button label") |
 | Version | 2.0 (11), unsigned CI build |
 | Device | iPhone 17 Pro simulator |
 | OS | iOS 26.2 |
@@ -75,7 +75,7 @@ The capture index is in [`../docs/screenshots/README.md`](../docs/screenshots/RE
 | Oct 10, 2026 | `app` | None | Source snapshot only. |
 | Oct 9–Dec 4, 2026 | `FTCTeamHub` | 1.5 CI captures superseded by the 2.0 runs | CI run `47477616515` built the verified unsigned 1.5 (10) IPAs; `release/` keeps those archives and logs. |
 | Dec 15–20, 2026 | Team Hub 2.0 (Console UI) | Superseded | The earlier 17 captures from run `50231836590` (commit `d814a6d`) were replaced on Dec 21 by refreshed captures of the redesign. |
-| Dec 21, 2026 | Team Hub 2.0 (redesign) | 17 CI captures (run `50727267493`, commit `1f13ce7`) | Shown above. Sign-in shows the vector Google button. No Hub/Team Access/studio, iPad, device or App Store sets yet. |
+| Dec 21, 2026 | Team Hub 2.0 (redesign) | 17 CI captures (run `50730950585`, commit `24defaa`) | Shown above. Sign-in shows the vector Google button. No Hub/Team Access/studio, iPad, device or App Store sets yet. |
 
 ## Regenerate from source on macOS
 
