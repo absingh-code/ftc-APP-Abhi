@@ -1,6 +1,6 @@
 # Timeline — From First Prototype to Team Hub 2.0
 
-All dates are 2026 author dates. Commit IDs point to the history preserved in this repository. Native and prototype IDs match upstream; classic-app IDs from `4da0966` onward are sanitized to redact a leaked Gemini API key (see `archive/README.md`). Screenshots in `docs/screenshots/` are the 17 real CI captures from the 2.0 (11) build; earlier eras, the prototype and the classic app have no captured UI screenshots in the upstream repositories. See [screenshots.md](screenshots.md) for the full, honest coverage matrix.
+All dates are 2026 author dates. Commit IDs point to the history preserved in this repository. Native and prototype IDs match upstream; classic-app IDs from `4da0966` onward are sanitized to redact a leaked Gemini API key (see `archive/README.md`). Screenshots in `docs/screenshots/` are the 23 real CI captures from the 2.0 (11) build; earlier eras, the prototype and the classic app have no captured UI screenshots in the upstream repositories. See [screenshots.md](screenshots.md) for the full, honest coverage matrix.
 
 ## Era 1 — First prototype (Sep 5–12): `FTC-wildcircuits/FTC-2026-2027`
 
@@ -108,6 +108,16 @@ Three repositories are merged into one structured repository with preserved Git 
 - **Screenshots:** the 17 captures in `docs/screenshots/` were refreshed from run `50730950585` (`24defaa`); sign-in shows the vector Google button. Hub, Team Access, the invite sheet, the Appearance studio, non-default accents, iPad and device views are still not captured.
 - **Verdict:** still **not ready to submit** (paid Apple Developer signing, Sign in with Apple capability/provider, device tests, submission screenshots, App Store Connect).
 
+## Era 15 — Simulator captures for Hub, Team Access, invite sheet and Appearance studio (Dec 21)
+
+- **New UI captures (`68dd0f5`):** two UI smoke tests capture six more screens, bringing the suite to 12 UI tests: Hub with the administrator invite action and the invite sheet before and after an invitation is created (`testHubAndInviteSheet`), and Team Access Join and Create in light mode plus the Appearance studio with the Cobalt accent and 24-hour clock (`testTeamAccessAndAppearanceStudio`). Debug-only fixtures add `--ui-testing-invite` (admin role plus the Hub invite button) and `--ui-testing-membership`; `--ui-testing*` launches reset the stored appearance keys; `InviteView` now takes the team, online state and a send closure instead of the whole workspace; the studio live preview has an accessibility identifier.
+- **Google G redraw:** `GoogleGlyph` now uses the official four-color Google G geometry (four filled `Shape` paths in a 48-unit box: red `#EA4335`, blue `#4285F4`, yellow `#FBBC05`, green `#34A853`), replacing the earlier arc-ring drawing; the icon in `GoogleButtonLabel` is 20 points.
+- **First CI run (`50740519235`, commit `68dd0f5`):** `firebase`, `ipa` and `film-ipa` pass; the simulator job passes 11 of 12 UI tests and fails `testTeamAccessAndAppearanceStudio`. The failure hierarchy shows both Team Access segment buttons labelled "Team access mode" (one container label hid "Join a Team" and "Create a Team"), and the captures show disabled primary buttons that still look tappable and an invite toast covering the Invitation ready card.
+- **Fixes (`5bf4193`):** the container label is removed so each segment keeps its own label; `HubPrimaryAction` and `HubSecondaryAction` read `isEnabled` and switch to a matte raised surface with muted text when disabled; the redundant invite toast and the unused `HubToast` component are removed so the Invitation ready card is the only confirmation. Static audit adds checks for disabled action styling, the single invite confirmation, the new fixtures and the four-color Google G.
+- **CI:** run `50837144500` on commit `5bf4193` passes all four jobs (the first two attempts had the `ipa` job cancelled when GitHub could not allocate a macOS runner; the third attempt passed) with 37 unit-bundle tests, 12 UI smoke tests, 176/176 emulator tests and two unsigned 2.0 (11) IPAs; the 23 simulator captures were refreshed from that run. Swift structural check: 68 files, 255 types, 24 models, 51 views.
+- **Screenshots:** the 23 captures in `docs/screenshots/` come from run `50837144500` (`5bf4193`). The dark Appearance studio, the Emerald and Obsidian accents, other surface modes, iPad, compact iPhone, VoiceOver and device views are still not captured.
+- **Verdict:** still **not ready to submit**.
+
 ## Screenshot snapshot at this point
 
 | Era | Upstream repository | Captured screenshots available |
@@ -115,6 +125,6 @@ Three repositories are merged into one structured repository with preserved Git 
 | Sep 5–Oct 5 prototype + HIG/desktop branches | `FTC-wildcircuits/FTC-2026-2027` | None committed. Only the app icon and launch storyboard exist. |
 | Oct 10 classic app | `absingh-code/app` | None committed. |
 | Oct 9–Dec 4 native app through 1.5 (10) | `absingh-code/FTCTeamHub` | CI run `47477616515` built the verified unsigned 1.5 IPAs; its 17 captures were superseded in `docs/screenshots/` by the 2.0 run. |
-| Dec 21 Team Hub 2.0 redesign | this repository | **17 real CI simulator captures** (iPhone 17 Pro, iOS 26.2, commit `24defaa`, run `50730950585`) in `docs/screenshots/`, refreshed from the earlier Console UI set (run `50231836590`, commit `d814a6d`). Hub, Team Access, the invite sheet and the Appearance studio are not captured yet; no iPad, compact iPhone, VoiceOver or physical-device captures. |
+| Dec 21 Team Hub 2.0 redesign | this repository | **23 real CI simulator captures** (iPhone 17 Pro, iOS 26.2, commit `5bf4193`, run `50837144500`) in `docs/screenshots/`, refreshed from the earlier Console UI set (run `50231836590`, commit `d814a6d`). Includes Hub, the invite sheet, Team Access Join/Create and the Cobalt Appearance studio; no iPad, compact iPhone, VoiceOver, dark studio, Emerald/Obsidian accent or physical-device captures. |
 
-See [screenshots.md](screenshots.md) for all 17 images and their notes.
+See [screenshots.md](screenshots.md) for all 23 images and their notes.

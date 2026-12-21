@@ -70,7 +70,7 @@ Sign in with Apple, Google or email. iOS 17 or later. Team Hub is an independent
 
 ## Screenshots plan
 
-App Store screenshots must come from the signed 2.0 build and show the actual UI. The 17 screenshots in `docs/screenshots/` are 2.0 CI captures at 1206×2622 from one simulator (iPhone 17 Pro); they are internal build evidence, not a complete App Store set.
+App Store screenshots must come from the signed 2.0 build and show the actual UI. The 23 screenshots in `docs/screenshots/` are 2.0 CI captures at 1206×2622 from one simulator (iPhone 17 Pro); they are internal build evidence, not a complete App Store set.
 
 Capture at least:
 

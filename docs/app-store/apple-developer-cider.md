@@ -8,7 +8,7 @@ Checked against [cider.hackclub.com](https://cider.hackclub.com/) and the `hackc
 |---|---|
 | Open-source, original, unique app in SwiftUI | Met: native SwiftUI app, MIT License in `LICENSE`, public repository `absingh-code/ftc-APP-Abhi`. |
 | At least 40 hours and Hackatime logging | **User action:** the live site requires Hackatime to log progress while building. Track honestly; this repository does not contain or invent Hackatime hours. Add the shared Hackatime project link to the submission. |
-| At least five unique screens | Met: 17 real 2.0 CI simulator screenshots in `docs/screenshots/` and 49 SwiftUI views in source. |
+| At least five unique screens | Met: 23 real 2.0 CI simulator screenshots in `docs/screenshots/` and 51 SwiftUI views in source. |
 | At least three core features that work together | Met in source and CI build: match/scouting workspace, team chat and shared records, robot issues/readiness/practice, Operations/finance, any-team workspace creation with invite codes, local assistant. |
 | Data management system | Met: Firebase Auth + Firestore with offline SwiftData projection and rules; live shared project `wild-circuits-team-hub`, smoke-tested through REST. |
 | External API or advanced feature | Met: FTCScout competition API, on-device Apple Foundation Models / optional MLX assistant, camera/QR and film workflows in source. |
@@ -20,7 +20,7 @@ Checked against [cider.hackclub.com](https://cider.hackclub.com/) and the `hackc
 1. Sign in with a Hack Club account and check eligibility on [cider.hackclub.com](https://cider.hackclub.com/) (the site lists high-school-age or younger participants).
 2. Connect Hackatime to your editor, make sure the Team Hub hours are tracked under one project, and export the shared project link.
 3. Submit the demo form: https://forms.hackclub.com/t/jALEZHqGE2us. Cider says they help get the demo on TestFlight.
-4. Record a 1–3 minute demo video showing launch, sign-in, team creation/invite code, daily workspace screens, robot issue/readiness, practice, Operations, and chat. Use the 17 CI screenshots as a shot list.
+4. Record a 1–3 minute demo video showing launch, sign-in, team creation/invite code, daily workspace screens, robot issue/readiness, practice, Operations, and chat. Use the 23 CI screenshots as a shot list.
 5. Post the project in the Hack Club Slack `#ship` channel and copy the post URL.
 6. Fork `hackclub/cider-website`, add `submissions/team-hub/README.md` using the template below, and open a pull request. Do not state Hackatime usage or hours you cannot show.
 

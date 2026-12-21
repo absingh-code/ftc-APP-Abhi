@@ -1,7 +1,7 @@
 # Master Specification — Requirement Traceability
 
 Source: `FTC-Team-Hub-2.0-ULTIMATE-MASTER-PROMPT.txt` (185,153 bytes, sections 1–57).
-Source tree: Wild Circuits Team Hub 2.0 (11). CI run `50586177643` (commit `bac18cc`) passed all four jobs and built two verified unsigned 2.0 (11) IPAs with 20 unit + 2 native integration + 10 UI tests and 176/176 emulator tests. The December 21 overhaul (commit `b8b7781`) adds a `TeamOnboardingBackend` seam and 15 direct Swift tests for `createTeam`/`acceptInvite` (35 unit tests total), invite links preserved through sign-in, the `HubMark` vector logo and regenerated app icon/launch image, light/dark design tokens, curated accents, the Appearance studio, and rebuilt sign-in, Team Access, Home and Hub screens. No Firestore rules, indexes or schemas changed. CI run `50730950585` on commit `24defaa` passes all four jobs with 37 unit-bundle tests (20 general + 2 native integration + 15 direct onboarding), 10 UI tests and 176/176 emulator tests; both unsigned 2.0 (11) IPAs are built and the 17 simulator captures were refreshed from that run. Hub, Team Access, the invite sheet and the Appearance studio are not among the captures yet. The files in `release/` are the 1.5 (10) archives from `bc05ca7`. The live backend `wild-circuits-team-hub` is provisioned and REST smoke-tested.
+Source tree: Wild Circuits Team Hub 2.0 (11). CI run `50586177643` (commit `bac18cc`) passed all four jobs and built two verified unsigned 2.0 (11) IPAs with 20 unit + 2 native integration + 10 UI tests and 176/176 emulator tests. The December 21 overhaul (commit `b8b7781`) adds a `TeamOnboardingBackend` seam and 15 direct Swift tests for `createTeam`/`acceptInvite` (35 unit tests total), invite links preserved through sign-in, the `HubMark` vector logo and regenerated app icon/launch image, light/dark design tokens, curated accents, the Appearance studio, and rebuilt sign-in, Team Access, Home and Hub screens. No Firestore rules, indexes or schemas changed. CI run `50837144500` on commit `5bf4193` passes all four jobs with 37 unit-bundle tests (20 general + 2 native integration + 15 direct onboarding), 12 UI tests and 176/176 emulator tests; both unsigned 2.0 (11) IPAs are built and the 23 simulator captures were refreshed from that run, including Hub, the invite sheet, Team Access Join/Create and the Appearance studio with the Cobalt accent. The files in `release/` are the 1.5 (10) archives from `bc05ca7`. The live backend `wild-circuits-team-hub` is provisioned and REST smoke-tested.
 
 **Status key**
 
@@ -35,7 +35,7 @@ Nothing below is marked Verified on the strength of a view existing. Where a cla
 - Implemented: native navigation, SF Symbols, Dynamic Type, light/dark/system appearance, one team accent, tabular numerals, grouped forms, safe-area-aware layouts, 44-point minimum targets.
 - Applied principles from Reminders, Messages, Apple Sports, and Apple data-entry guidance named in the brief.
 - Not possible: pixel comparison. The two original screenshots and four December 5 reference images are not present in either repository or this workspace.
-- Evidence: `docs/design-system.md`, 17 simulator captures.
+- Evidence: `docs/design-system.md`, 23 simulator captures.
 
 ### 3. Launch and first-run experience
 
@@ -208,7 +208,7 @@ Nothing below is marked Verified on the strength of a view existing. Where a cla
 
 **Status: Partial**
 
-- 17 real simulator captures, test logs, the simulator screenshot manifest, binary verification, source manifest, and this documentation.
+- 23 real simulator captures, test logs, the simulator screenshot manifest, binary verification, source manifest, and this documentation.
 - Missing: physical-device captures, signed-install evidence, live-account captures, reference side-by-sides.
 
 ---
@@ -259,7 +259,7 @@ Nothing below is marked Verified on the strength of a view existing. Where a cla
 
 - Sign-in, Home, Events, event detail, match detail, Scout, report form, Teams, team profile, compare, shortlist, Hub, tasks, notebook, ideas, inventory, issues, readiness, practice, film, assistant, chat, settings, sync.
 - 2.0 adds Operations overview, Finance overview/editor/category editor, Procurement list/editor, Part plan list/editor and Meetings list/editor. Home and Hub were recomposed around the Console layer.
-- Rulebook, document-library and PDF report screens do not exist. The 17 2.0 CI captures cover launch, sign-in/verification, Home, Work, scouting, teams, chat, practice, robot issue, readiness, engineering sprint and settings; Operations, team creation and the remaining views have compiled but are not captured on a device.
+- Rulebook, document-library and PDF report screens do not exist. The 23 2.0 CI captures cover launch, sign-in/verification, Home, Work, scouting, teams, chat, practice, robot issue, readiness, engineering sprint, settings, Hub, the invite sheet, Team Access Join/Create and the Appearance studio with Cobalt; Operations, coordinator finance, account deletion, real team creation, the dark studio, other accents and the remaining views have compiled but are not captured on a device.
 
 ### 32. Launch, authentication, and brand
 
@@ -417,7 +417,7 @@ Nothing below is marked Verified on the strength of a view existing. Where a cla
 - 1.5 evidence: compile, 14 app unit + 1 native integration, 10 UI smoke, 9 rules/collaboration, provider schema, binary checks, index JSON validation.
 - 2.0 source evidence: `swift-sanity.py` structural checks; 176/176 Firebase emulator tests (14 collaboration + 162 edge cases: coordinator-only finance reads/writes, any-team creation and code-based invites, Google and email/password Auth emulator sessions, active-member role preservation, unverified denial, revoke/re-invite/rejoin, 17-member and multi-team isolation, finance validation bounds, part plan/meeting roles, restore routing); finance arithmetic and parsing unit tests in source; static audit and manifest.
 - 2.0 CI evidence (run `50586177643`, commit `bac18cc`): all four jobs pass; 20 unit + 2 native integration + 10 UI smoke tests; two unsigned 2.0 (11) IPAs verified; live backend REST smoke test passed (cleaned up); 176/176 emulator tests.
-- 2.0 redesign CI evidence (run `50730950585`, commit `24defaa`): all four jobs pass; 37 unit-bundle tests (20 general + 2 native integration + 15 direct onboarding) + 10 UI smoke tests; 176/176 emulator tests; both unsigned 2.0 (11) IPAs uploaded; 17 refreshed simulator captures of the December 21 UI.
+- 2.0 redesign CI evidence (run `50837144500`, commit `5bf4193`): all four jobs pass; 37 unit-bundle tests (20 general + 2 native integration + 15 direct onboarding) + 12 UI smoke tests; 176/176 emulator tests; both unsigned 2.0 (11) IPAs uploaded; 23 refreshed simulator captures of the December 21 UI (including Hub, the invite sheet, Team Access Join/Create and the Appearance studio with Cobalt).
 - Still not run for 2.0: signed archive, physical-device install, interactive live Google/Apple/email auth, account deletion, VoiceOver, camera, push, MLX on device, real scrimmage, reference comparison, iPad screenshots.
 
 ### 54. Unsigned IPA delivery

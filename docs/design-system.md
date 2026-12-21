@@ -2,7 +2,7 @@
 
 Team Hub 2.0 uses a small, bespoke SwiftUI design system. Version 2.0's December 21 overhaul replaces the earlier blue-accent Console look with two flagship surface modes, curated accent colors, a custom vector brand mark and a focus-first layout. Tokens live in `Core/DesignSystem/DS.swift`; screen code consumes them instead of scattering color and radius literals.
 
-> **Evidence note:** the 17 simulator captures in `docs/screenshots/` were refreshed from CI run `50730950585` (commit `24defaa`) and show the December 21 design system on iPhone 17 Pro (iOS 26.2): Home light/dark, sign-in (light, with the vector Google button; Accessibility XXXL dark), verify-email, Settings, tasks, scouting, profile, chat, practice, readiness, Robot Issue, sprint and watchlist. Hub, Team Access, the invite sheet, the Appearance studio, the other accents, iPad and device views still need a visual pass. Regenerate captures with `bash scripts/test-ios.sh` on a Mac.
+> **Evidence note:** the 23 simulator captures in `docs/screenshots/` were refreshed from CI run `50837144500` (commit `5bf4193`) and show the December 21 design system on iPhone 17 Pro (iOS 26.2): Home light/dark, sign-in (light, with the four-color vector Google button; Accessibility XXXL dark), verify-email, Settings, tasks, scouting, profile, chat, practice, readiness, Robot Issue, sprint, watchlist, Hub with the administrator invite action, the invite sheet before and after an invitation is created, Team Access Join and Create in light mode, and the Appearance studio with the Cobalt accent and 24-hour clock. The dark Appearance studio, other surface modes, Emerald and Obsidian accents, Operations, iPad and device views still need a visual pass. Regenerate captures with `bash scripts/test-ios.sh` on a Mac.
 
 ## 1. Surface modes
 
@@ -82,12 +82,11 @@ Display headlines on rebuilt screens use tight tracking (`-1.2` to `-2.0`). Edit
 | Component | Behavior |
 |---|---|
 | `HubSurface` | Card with 20-point padding, 22-point radius and 1px hairline border. |
-| `HubPrimaryAction` | Full-width 52-point accent-filled button; uses `onAction` contrast text; press scale 0.97 and opacity feedback; respects Reduce Motion. |
-| `HubSecondaryAction` | Outlined surface button for a secondary action; 44 points by default, with optional height and font for the 52-point editorial sign-in and verify actions. |
+| `HubPrimaryAction` | Full-width 52-point accent-filled button; uses `onAction` contrast text; press scale 0.97 and opacity feedback; respects Reduce Motion. When disabled it drops the accent fill for the matte `raised` surface with muted ink and a hairline border, so it never looks tappable. |
+| `HubSecondaryAction` | Outlined surface button for a secondary action; 44 points by default, with optional height and font for the 52-point editorial sign-in and verify actions. Disabled actions use muted ink. |
 | `HubPressStyle` | Tactile press feedback for custom tappable cards and tiles. |
 | `HubSegmentedPill` | Hardware-inspired segmented control with a sliding selected segment, hairline track and text-weight selection. Used for Join/Create, surface mode, invite role and 12h/24h clock. |
 | `HubCopyPill` | 44-point one-tap copy pill that morphs to "Copied ✓" for two seconds with success haptics; its accessibility label follows the state. |
-| `HubToast` | Non-intrusive top confirmation banner used instead of success alerts. |
 | `HubInputField` | Hairline text-field container with focus ring, error ring and 52-point height. |
 | `HubMarkView` / `HubMark` | Adaptive monochrome vector brand mark. |
 | `GoogleGlyph` | Four-color vector Google "G" drawn in `Path`; used inside the design-system Google sign-in buttons so Google matches the Email and Apple actions in both appearances. |
@@ -111,7 +110,7 @@ Preferences persist in `UserDefaults` through `@AppStorage` (`appearance`, `acce
 - **Sign-in** — brand mark, tight "Team Hub" hero, one primary action (Continue with Email), Apple and Google below a hairline "OR" divider, and one short privacy line.
 - **Verify email** — title, one instruction card, one primary check button, resend below; other account actions sit in a quiet grouped card.
 - **Team Access** — "Join a Team / Create a Team" segmented pill switches the form in place. Join shows one code field with inline validation and one primary Accept button; Create shows name, number and code fields with inline validation, a generated code with copy/new pills, and one primary Create button. Existing teams appear first for quick reopening; account actions sit at the bottom and the toolbar. No sheet, no page reload.
-- **Invite sheet** — email and role pill, one primary create button, then an invitation-ready card with the workspace code, copy pill, share text containing an `ftcteamhub://join?code=…` link, and Done.
+- **Invite sheet** — email and role pill, one primary create button that stays disabled until the email is valid, then an invitation-ready card with the workspace code, copy pill, share text containing an `ftcteamhub://join?code=…` link, and Done. The card is the only confirmation; no toast overlaps it.
 - **Home** — next-match hero with one primary "Open Match" action, three quick action tiles, today's critical issues and due tasks, Operations summary, then a collapsed "More for today" disclosure for competitions, calendar, inventory alerts, tools and team readiness.
 - **Hub** — team masthead card with the mark, compressed team name, role and sync pills, workspace code with a copy pill and a FIRST profile link; one primary "Invite a Teammate" button for coordinators; grouped hairline sections for Operations, Competition & build, Team tools, Communication, Membership and Account.
 - **Settings** — Appearance studio entry, current style summary, Local Assistant toggle, account rows, app links and destructive actions.
@@ -119,7 +118,7 @@ Preferences persist in `UserDefaults` through `@AppStorage` (`appearance`, `acce
 ## 9. Motion
 
 - Standard navigation and sheet transitions are system-provided.
-- Segmented pills, copy confirmation, toast and press feedback use `easeOut(duration: 0.2)`; pressed controls scale to 0.97.
+- Segmented pills, copy confirmation, invite-success reveal and press feedback use `easeOut(duration: 0.2)`; pressed controls scale to 0.97.
 - No looping animation, parallax, autoplay or artificial launch delay. `WildCircuitsLaunchView` uses the same vector mark and stays off in normal launch.
 - Reduce Motion disables press scaling and the sliding pill animation.
 
@@ -130,5 +129,5 @@ Preferences persist in `UserDefaults` through `@AppStorage` (`appearance`, `acce
 - Copy confirmation includes text ("Copied ✓"), haptics and an updated accessibility label.
 - Combined rows keep labels where separate elements would be noise; decorative icons are hidden.
 - Errors announce as frequently updating content.
-- The existing UI tests still cover the Sign-in hero, email sheet, Accessibility XXXL sign-in, verify-email error state, Settings → Appearance row, Home "Open Match", "Report a Robot Issue", Hub → Work/Practice Lab/Pit → Robot Issues/readiness and tab bar clearance. New screens are covered by unit tests, static checks and CI compile only.
-- Verified visually in simulator captures: Home (light/dark), sign-in (light and Accessibility XXXL), verify-email, Settings, tasks, scouting, profile, chat, practice, readiness, Robot Issue, engineering sprint and watchlist, plus 37 unit-bundle and 10 UI tests in CI. Not yet verified visually: Hub, Team Access (Join/Create), the invite sheet, the Appearance studio, Cobalt/Emerald/Obsidian accents, and any device, iPad, compact, landscape or VoiceOver view.
+- The 12 UI tests cover the Sign-in hero, email sheet, Accessibility XXXL sign-in, verify-email error state, Settings → Appearance row, Home "Open Match", "Report a Robot Issue", Hub → Work/Practice Lab/Pit → Robot Issues/readiness, tab bar clearance, Hub and the invite sheet (fixture administrator), Team Access Join/Create and the Appearance studio (Cobalt accent and 24-hour clock). Operations, coordinator finance and the invite-link flow remain outside the UI suite.
+- Verified visually in simulator captures: Home (light/dark), sign-in (light and Accessibility XXXL, with the four-color vector Google button), verify-email, Settings, tasks, scouting, profile, chat, practice, readiness, Robot Issue, engineering sprint, watchlist, Hub (administrator fixture), the invite sheet before and after an invitation is created, Team Access Join and Create in light mode, and the Appearance studio with the Cobalt accent and 24-hour clock, plus 37 unit-bundle and 12 UI tests in CI. The Team Access and studio UI test also checks the Join/Create segment labels and selection state. Not yet verified visually: the dark studio, System surface mode, Emerald and Obsidian accents, Operations, account deletion, live sign-in, and any device, iPad, compact, landscape, VoiceOver or Reduce Motion view.

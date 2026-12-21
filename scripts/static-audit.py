@@ -498,7 +498,7 @@ def main() -> int:
         audit.check(f"release documentation {relative}", (root / relative).is_file())
 
     shots = sorted((root / "docs/screenshots").glob("*.png"))
-    audit.check("17 CI screenshots present", len(shots) == 17, f"{len(shots)} PNG files")
+    audit.check("23 CI screenshots present", len(shots) == 23, f"{len(shots)} PNG files")
 
     restore = (root / "firebase/restore-workspace.mjs").read_text(encoding="utf-8") \
         if (root / "firebase/restore-workspace.mjs").is_file() else ""
