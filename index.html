@@ -4,7 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Team Hub — FTC Engineering Portfolio</title>
-<meta name="description" content="Team Hub engineering portfolio: three merged repositories, timeline, 17 real 2.0 CI screenshots, native SwiftUI app with a live shared backend, 176 emulator tests and App Store readiness audit.">
+<meta name="description" content="Team Hub engineering portfolio: three merged repositories, timeline, 17 real 2.0 CI screenshots, native SwiftUI app with a bespoke December 21 redesign, live shared backend, 176 emulator tests, 35 unit tests and App Store readiness audit.">
+<meta name="theme-color" content="#0A0A0C">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230A0A0C'/%3E%3Cg fill='%23F4F4F5'%3E%3Cpath d='M12 21l8-8h6v46h-14z'/%3E%3Cpath d='M42 9h14v38l-8 8h-6z'/%3E%3Cpath d='M22 31l20-14v16l-20 14z'/%3E%3C/g%3E%3C/svg%3E">
 <style>
   :root {
     --bg: #071018;
@@ -70,7 +72,9 @@
   }
   .nav { display: flex; align-items: center; gap: 18px; min-height: 64px; }
   .brand { display: flex; align-items: center; gap: 10px; font-weight: 750; color: var(--text); letter-spacing: -0.01em; }
-  .brand img { width: 30px; height: 30px; border-radius: 8px; }
+  .brand img, .brand svg { width: 28px; height: 28px; border-radius: 8px; flex: none; }
+  .brand .mark-tile { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 9px; background: #0a0a0c; border: 1px solid var(--line-strong); color: #f4f4f5; }
+  .brand .mark-tile svg { width: 20px; height: 20px; }
   .brand span.tag { font-family: var(--mono); font-size: 0.65rem; color: var(--accent); border: 1px solid var(--line-strong); padding: 2px 6px; border-radius: 999px; }
   nav.links { margin-left: auto; display: flex; gap: 4px; flex-wrap: wrap; justify-content: flex-end; }
   nav.links a { color: var(--muted); font-size: 0.86rem; padding: 8px 10px; border-radius: 8px; }
@@ -99,11 +103,10 @@
   .hero-art { display: flex; justify-content: center; }
   .icon-card {
     position: relative; width: min(290px, 70vw); padding: 26px;
-    border-radius: 32px; border: 1px solid var(--line-strong);
-    background: linear-gradient(160deg, rgba(21,43,61,0.9), rgba(8,19,29,0.9));
-    box-shadow: 0 30px 80px rgba(0,0,0,0.45);
+    border-radius: 32px; border: 1px solid #27272a;
+    background: #0a0a0c;
   }
-  .icon-card img { border-radius: 24px; box-shadow: 0 18px 40px rgba(0,0,0,0.4); }
+  .icon-card img { border-radius: 24px; border: 1px solid #27272a; }
   .icon-caption { display: flex; justify-content: space-between; margin-top: 14px; font-family: var(--mono); font-size: 0.68rem; color: var(--muted); }
 
   /* Stats */
@@ -199,7 +202,7 @@
 <header class="site">
   <div class="wrap nav">
     <a class="brand" href="#top" aria-label="Team Hub portfolio home">
-      <img src="Resources/Assets.xcassets/AppIcon.appiconset/ftc-team-hub-app-icon.png" alt="">
+      <span class="mark-tile" aria-hidden="true"><svg viewBox="0 0 64 64" fill="currentColor" focusable="false"><path d="M8 17l8-8h6v46H8z"/><path d="M42 9h14v38l-8 8h-6z"/><path d="M22 31l20-14v16L22 47z"/></svg></span>
       <span>Team Hub</span>
       <span class="tag">PORTFOLIO</span>
     </a>
@@ -220,12 +223,12 @@
       <div>
         <p class="eyebrow">FTC Engineering Portfolio · 2026</p>
         <h1>Team Hub<span>.</span><br>Prototype to 2.0.</h1>
-        <p class="lede">Three original repositories, 229 upstream commits, one native SwiftUI workspace for FIRST Tech Challenge teams. This portfolio explains how the app evolved, shows the real 2.0 CI captures, and tracks the app from coordinator-only finance privacy to a live shared backend and App Store preparation.</p>
+        <p class="lede">Three original repositories, 229 upstream commits, one native SwiftUI workspace for FIRST Tech Challenge teams. This portfolio explains how the app evolved, shows the real 2.0 CI captures, and tracks the app from coordinator-only finance privacy to a live shared backend, direct onboarding tests, a bespoke design system and App Store preparation.</p>
         <div class="pills">
           <span class="pill good">176/176 emulator tests</span>
-          <span class="pill good">32 tests pass</span>
+          <span class="pill good">35 unit + 2 native + 10 UI tests</span>
           <span class="pill">2.0 (11) CI build</span>
-          <span class="pill">Live backend</span>
+          <span class="pill">Bespoke Dec 21 redesign</span>
           <span class="pill warn">Signed build pending Apple Developer</span>
         </div>
         <div class="cta-row">
@@ -236,8 +239,8 @@
       </div>
       <div class="hero-art">
         <div class="icon-card">
-          <img src="Resources/Assets.xcassets/AppIcon.appiconset/ftc-team-hub-app-icon.png" alt="Team Hub app icon: white gear and circuit mark on blue-to-teal gradient">
-          <div class="icon-caption"><span>TEAM HUB</span><span>iOS 17+</span></div>
+          <img src="Resources/Assets.xcassets/AppIcon.appiconset/ftc-team-hub-app-icon.png" alt="Team Hub app icon: alabaster geometric H mark on a matte obsidian square">
+          <div class="icon-caption"><span>TEAM HUB · HUBMARK</span><span>iOS 17+</span></div>
         </div>
       </div>
     </div>
@@ -354,7 +357,7 @@
           <h3>Team Hub 2.0 source</h3>
           <p>Operations (budget, ledger, procurement, part plan, meetings), coordinator-only <code>financeRecords</code> privacy with fail-closed client purge, any-team workspace creation and invite codes, admin promotion, Console UI, 160 edge-case tests (174 total) and App Store readiness files.</p>
           <div class="chips"><span class="tag">174/174 tests</span><span class="tag">financeRecords</span><span class="tag">Any-team onboarding</span><span class="tag">PrivacyInfo.xcprivacy</span></div>
-          <img class="shot" src="docs/screenshots/engineering-sprint-dark.png" alt="Team Hub 2.0 Engineering Sprint screen from CI run 50231836590" loading="lazy">
+          <img class="shot" src="docs/screenshots/engineering-sprint-dark.png" alt="Team Hub 2.0 Engineering Sprint screen from CI run 50719521411" loading="lazy">
         </div>
       </article>
       <article class="era">
@@ -373,12 +376,20 @@
           <div class="chips"><span class="tag">Live backend</span><span class="tag">d814a6d</span><span class="tag">19 unit + 2 native + 10 UI</span><span class="tag">2 IPAs verified</span></div>
         </div>
       </article>
-      <article class="era current">
+      <article class="era">
         <div class="when">DEC 20<br>2026</div>
         <div class="body">
           <h3>Onboarding edge cases, CI rerun and repository rename</h3>
-          <p>Commit <code>bac18cc</code> hardens team creation and invite acceptance: clear connectivity and invite errors, role validation, no role downgrade for an active member, and opening the newly joined team. Real Auth emulator email/password tests cover create team, invite, join, unverified denial, revoke, re-invite and rejoin (162 edge cases; 176 total). The repository is renamed to <code>absingh-code/ftc-APP-Abhi</code>, and all live links are updated. CI run <code>50586177643</code> passes all four jobs with 20 unit, 2 native integration, 10 UI and 176 emulator tests, and both unsigned 2.0 (11) IPAs verify. The 17 screenshots remain from run <code>50231836590</code>.</p>
+          <p>Commit <code>bac18cc</code> hardens team creation and invite acceptance: clear connectivity and invite errors, role validation, no role downgrade for an active member, and opening the newly joined team. Real Auth emulator email/password tests cover create team, invite, join, unverified denial, revoke, re-invite and rejoin (162 edge cases; 176 total). The repository is renamed to <code>absingh-code/ftc-APP-Abhi</code>, and all live links are updated. CI run <code>50586177643</code> passes all four jobs with 20 unit, 2 native integration, 10 UI and 176 emulator tests, and both unsigned 2.0 (11) IPAs verify. At that point the 17 screenshots were still from run <code>50231836590</code>.</p>
           <div class="chips"><span class="tag">176/176 emulator tests</span><span class="tag">20 unit + 2 native + 10 UI</span><span class="tag">bac18cc</span><span class="tag">ftc-APP-Abhi</span><span class="tag">2 IPAs verified</span></div>
+        </div>
+      </article>
+      <article class="era current">
+        <div class="when">DEC 21<br>2026</div>
+        <div class="body">
+          <h3>Direct onboarding tests, bespoke UI overhaul and full-stack sweep</h3>
+          <p>Commit <code>b8b7781</code> adds a <code>TeamOnboardingBackend</code> seam and 15 direct Swift tests for <code>createTeam</code> and <code>acceptInvite</code> (35 unit tests total), plus invite links that survive sign-in and auto-join. The UI is rebuilt: two flagship surface modes (Editorial Stone &amp; Alabaster and Tactile Obsidian) with 1px hairlines, curated accent tokens (Signal Orange #F26419, Cobalt #2563EB, Emerald, Obsidian), the bespoke <code>HubMark</code> vector logo and matching app icon, an Appearance studio with live preview, a dual-mode Join/Create Team Access flow with inline validation and copy pills, and focus-first Home and Hub layouts. The membership refresh race is fixed; no Firestore rules or schemas changed. <span id="dec21-ci">Run <code>50719521411</code> on commit <code>94138ae</code> passes all four jobs: 37 unit-bundle tests (20 general + 2 native integration + 15 direct onboarding) and 10 UI smoke tests pass, 176/176 emulator tests pass, both unsigned 2.0 (11) IPAs are built, and the 17 simulator captures were refreshed from that run. The first CI run on <code>b8b7781</code> caught a compile error in the Hub invite sheet (fixed in <code>f40fc85</code>); the second caught a Hub navigation regression that caused a SwiftData update loop on Pit screens plus an invite-role message mismatch, both fixed in <code>94138ae</code>.</span></p>
+          <div class="chips"><span class="tag">37 tests in unit bundle</span><span class="tag">15 direct onboarding tests</span><span class="tag">HubMark vector</span><span class="tag">Appearance studio</span><span class="tag">94138ae</span><span class="tag">17 fresh captures</span></div>
         </div>
       </article>
     </div>
@@ -389,7 +400,7 @@
       <div>
         <p class="eyebrow">Screenshot gallery</p>
         <h2>Real 2.0 CI captures</h2>
-        <p>17 real simulator captures from commit <code>d814a6d</code> (CI run <code>50231836590</code>), iPhone 17 Pro, iOS 26.2. They show the 2.0 build with the fixed Accessibility XXXL sign-in layout and SwiftData timestamps. Click any capture to enlarge it.</p>
+        <p>17 real simulator captures from commit <code>94138ae</code> (CI run <code>50719521411</code>), iPhone 17 Pro, iOS 26.2, exported from the CI simulator-results artifact. They show the December 21 redesign: the <code>HubMark</code> logo, stone and obsidian surfaces, Signal Orange accent, rebuilt sign-in and focus-first Home, plus the refreshed Settings, verify-email, scouting, chat, practice, readiness, Robot Issue, sprint and watchlist screens. Click any capture to enlarge it.</p>
       </div>
     </div>
     <div class="filters" role="group" aria-label="Filter screenshots">
@@ -402,7 +413,7 @@
     </div>
     <div class="gallery" id="gallery"></div>
     <div class="callout">
-      <strong>Honest gaps:</strong> no UI screenshots are committed for the Sep–Oct prototype or classic app. The 17 captures show the 2.0 build on one device size (iPhone 17 Pro, iOS 26.2). Accessibility XXXL sign-in, SwiftData timestamps and Robot Issue bottom tab-bar clearance are fixed and captured. Home and Hub use the same bottom inset, but their captures are at the top of scroll and still show content behind the glass bar. Confirm them on device. iPad, compact iPhone, VoiceOver and signed-build App Store screenshots are still required. See <code>portfolio/screenshots.md</code> and <code>docs/screenshots/README.md</code>.
+      <strong>Honest gaps:</strong> no UI screenshots are committed for the Sep–Oct prototype or classic app. The 17 captures show the redesigned 2.0 UI on one device size (iPhone 17 Pro, iOS 26.2). Hub, Team Access (Join/Create), the invite sheet and the Appearance studio are not among them yet, and the new screens have not been checked on a device, iPad, compact iPhone, landscape or VoiceOver. App Store screenshots must still be captured from the signed build. See <code>portfolio/screenshots.md</code> and <code>docs/screenshots/README.md</code>.
     </div>
   </section>
 
@@ -471,7 +482,8 @@
           <li><code>PrivacyInfo.xcprivacy</code> embedded in CI IPAs: tracking off, seven linked data types, reasons <code>CA92.1</code> and <code>E174.1</code>; <code>ITSAppUsesNonExemptEncryption = false</code>.</li>
           <li>Opaque 1024×1024 RGB app icon (no alpha); privacy policy, support page, listing draft and reviewer notes in <code>docs/app-store/</code>; Settings links to Privacy, Support and issues.</li>
           <li>Repository live at <a href="https://github.com/absingh-code/ftc-APP-Abhi">absingh-code/ftc-APP-Abhi</a> (renamed from <code>ftc-engineering-portfolio</code>); Privacy Policy, Support and issue links verified HTTP 200 on 2026-12-20.</li>
-          <li>Team create/join edge cases fixed in commit <code>bac18cc</code>: clear errors, role validation, no active-role downgrade and opening the newly joined team; real email/password setup, join and rejoin flows pass in the emulator.</li>
+          <li>Team create/join edge cases fixed in commit <code>bac18cc</code>: clear errors, role validation, no active-role downgrade and opening the newly joined team; real email/password setup, join and rejoin flows pass in the emulator. Commits <code>b8b7781</code>, <code>f40fc85</code> and <code>94138ae</code> add 15 direct Swift tests for <code>createTeam</code>/<code>acceptInvite</code> (35 unit tests total), invite links preserved through sign-in, the bespoke <code>HubMark</code> logo and app icon, stone/obsidian design tokens, curated accents, the Appearance studio and rebuilt sign-in, Team Access, Home and Hub screens.</li>
+          <li>Dec 21 overhaul CI: <span id="dec21-ci-verified">run <code>50719521411</code> on commit <code>94138ae</code> passes all four jobs: 37 unit-bundle tests (20 general + 2 native integration + 15 direct onboarding) and 10 UI smoke tests pass, 176/176 emulator tests pass, both unsigned 2.0 (11) IPAs are built, and the 17 simulator captures were refreshed from that run.</span></li>
           <li>SwiftData <code>updated</code> timestamp bug fixed across nine models with a regression test; Accessibility XXXL sign-in layout fixed; artificial launch overlay removed.</li>
           <li>Sign in with Apple and account deletion compiled in 2.0 CI IPAs.</li>
           <li>Static audit checks all of the above plus 176/176 emulator tests passing.</li>
@@ -483,7 +495,7 @@
           <li>Join the Apple Developer Program (Hack Club Cider grant or paid); enable Sign in with Apple capability and Firebase Apple provider; signed archive with distribution profile.</li>
           <li>Device/TestFlight matrix: interactive Google/Apple/email sign-in, verification email, password reset, team creation, invites, roles, finance denial, account deletion, offline, camera, film, MLX, VoiceOver/large text, iPad.</li>
           <li>Verify tab bar clearance, large text and VoiceOver on a signed physical device.</li>
-          <li>App Store screenshots for required iPhone and iPad sizes (the 17 CI captures are internal simulator evidence).</li>
+          <li>App Store screenshots for required iPhone and iPad sizes from the signed build (the 17 CI captures are internal simulator evidence); also capture Hub, Team Access, the invite sheet, the Appearance studio and iPad/compact layouts.</li>
           <li>App Store Connect metadata, App Privacy answers, age rating, export compliance, demo reviewer accounts, TestFlight and Xcode privacy report.</li>
           <li>Enable App Check; migrate legacy finance records only if importing old <code>records</code> data.</li>
         </ul>
@@ -528,7 +540,7 @@ open FTCTeamHub.xcodeproj
         <p style="margin-top:10px">No Firebase file download is needed. The live public client config is tracked in <code>Resources/GoogleService-Info.plist</code>.</p>
         <p style="margin-top:12px">Full signed-export steps: <code>docs/signed-build.md</code>. Build and emulator verification: <code>docs/release.md</code>.</p>
         <div class="kicker" style="margin-top:18px">Current evidence</div>
-        <p>176/176 Firestore/Auth emulator tests pass · CI run <code>50586177643</code> (commit <code>bac18cc</code>) passes all four jobs with 20 unit + 2 native integration + 10 UI tests · Swift sanity passes (66 files, 236 types, 24 models, 49 views) · static audit 0 failures (79-file 2.0 manifest) · two unsigned 2.0 (11) IPAs verified with live <code>wild-circuits-team-hub</code> plist · live backend REST smoke test passed.</p>
+        <p>176/176 Firestore/Auth emulator tests pass · Dec 21 overhaul commit <code>b8b7781</code> adds 15 direct onboarding tests (35 unit tests total with 2 native integration and 10 UI tests) · Swift sanity passes (68 files, 253 types, 24 models, 51 views) · static audit 0 failures (81-file 2.0 manifest, incl. brand mark, tokens, studio, onboarding seam and URL scheme) · app icon regenerated with <code>scripts/make-app-icon.py</code> · two unsigned 2.0 (11) IPAs verified on the Dec 20 run with live <code>wild-circuits-team-hub</code> plist · live backend REST smoke test passed.</p>
       </div>
     </div>
   </section>
@@ -547,14 +559,14 @@ open FTCTeamHub.xcodeproj
       <a href="portfolio/commit-history.md">Commit ledger</a> ·
       <a href="portfolio/screenshots.md">Screenshots</a> ·
       <a href="docs/app-store/README.md">App Store audit</a><br>
-      Live repo: <a href="https://github.com/absingh-code/ftc-APP-Abhi">github.com/absingh-code/ftc-APP-Abhi</a> · Updated 2026-12-20
+      Live repo: <a href="https://github.com/absingh-code/ftc-APP-Abhi">github.com/absingh-code/ftc-APP-Abhi</a> · Updated 2026-12-21
     </div>
   </div>
 </footer>
 
 <dialog class="lightbox" id="lightbox" aria-labelledby="lightbox-title">
   <div class="lightbox-top">
-    <span class="pill">Real 2.0 CI capture · d814a6d</span>
+    <span class="pill">Real 2.0 CI capture · 94138ae</span>
     <button class="btn sm close-x" id="lightbox-close" type="button" aria-label="Close screenshot">Close ✕</button>
   </div>
   <div class="lightbox-inner">
@@ -580,15 +592,15 @@ open FTCTeamHub.xcodeproj
     { file: "scouting-light.png", title: "Match Draft scouting, light", category: "competition", caption: "Scouting form for recording an observation during a match." },
     { file: "profile-light.png", title: "Team 36611 profile, light", category: "competition", caption: "Public team profile and event record." },
     { file: "practice-results-dark.png", title: "Practice Lab results, dark", category: "competition", caption: "Practice session results with completed trial count." },
-    { file: "robot-issue-dark.png", title: "Robot Issue detail, dark", category: "engineering", caption: "Robot issue detail with linked repair flow and the correct updated timestamp." },
+    { file: "robot-issue-dark.png", title: "Robot Issue detail, dark", category: "engineering", caption: "Resolved robot issue with History (Reported and Last updated on Dec 21, 2026) above the floating tab bar." },
     { file: "readiness-dark.png", title: "Readiness run, dark", category: "engineering", caption: "Completed robot readiness checklist run." },
     { file: "engineering-sprint-dark.png", title: "Engineering Sprint, dark", category: "engineering", caption: "Engineering sprint workspace for build work." },
     { file: "tasks-light.png", title: "Tasks, light", category: "engineering", caption: "Hub → Work → Tasks list." },
     { file: "chat-dark.png", title: "Team Chat, dark", category: "team", caption: "Team chat with composer and message reporting entry point." },
-    { file: "settings-light.png", title: "Settings, light", category: "team", caption: "App and account settings, including the 2.0 Privacy and Support links." },
-    { file: "sign-in-light.png", title: "Sign-in, light", category: "signin", caption: "Sign-in screen with provider entry points." },
+    { file: "settings-light.png", title: "Settings, light", category: "team", caption: "Settings with the Appearance studio entry, current style, Privacy, Support and issue links." },
+    { file: "sign-in-light.png", title: "Sign-in, light", category: "signin", caption: "Redesigned sign-in: HubMark, Team Hub hero, Continue with Email, Apple and Google." },
     { file: "email-sign-in-light.png", title: "Email sign-in, light", category: "signin", caption: "Email and password fields on the sign-in screen." },
-    { file: "sign-in-accessibility-dark.png", title: "Sign-in at Accessibility XXXL, dark", category: "signin", caption: "Large-text layout with the chip row hidden and Email, Apple and Google sign-in buttons all visible." },
+    { file: "sign-in-accessibility-dark.png", title: "Sign-in at Accessibility XXXL, dark", category: "signin", caption: "Large-text sign-in stacks the mark, hero and description without clipping; the page scrolls to the provider buttons." },
     { file: "email-verification-dark.png", title: "Verify email error state, dark", category: "signin", caption: "Verification screen after a failed check." }
   ];
   const gallery = document.getElementById("gallery");

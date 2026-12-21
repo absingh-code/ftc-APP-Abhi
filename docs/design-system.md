@@ -2,7 +2,7 @@
 
 Team Hub 2.0 uses a small, bespoke SwiftUI design system. Version 2.0's December 21 overhaul replaces the earlier blue-accent Console look with two flagship surface modes, curated accent colors, a custom vector brand mark and a focus-first layout. Tokens live in `Core/DesignSystem/DS.swift`; screen code consumes them instead of scattering color and radius literals.
 
-> **Evidence note:** the 17 simulator captures in `docs/screenshots/` were taken from run `50231836590` (commit `d814a6d`) and show the earlier 2.0 UI. The December 21 design system is compiled and tested in CI, but it has not been recaptured or viewed on a device yet. Treat the captures as historical 2.0 evidence, not as proof of the new look. Regenerate them with `bash scripts/test-ios.sh` on a Mac.
+> **Evidence note:** the 17 simulator captures in `docs/screenshots/` were refreshed from CI run `50719521411` (commit `94138ae`) and show the December 21 design system on iPhone 17 Pro (iOS 26.2): Home light/dark, sign-in, verify-email, Settings, tasks, scouting, profile, chat, practice, readiness, Robot Issue, sprint and watchlist. Hub, Team Access, the invite sheet, the Appearance studio, the other accents, iPad and device views still need a visual pass. Regenerate captures with `bash scripts/test-ios.sh` on a Mac.
 
 ## 1. Surface modes
 
@@ -130,4 +130,4 @@ Preferences persist in `UserDefaults` through `@AppStorage` (`appearance`, `acce
 - Combined rows keep labels where separate elements would be noise; decorative icons are hidden.
 - Errors announce as frequently updating content.
 - The existing UI tests still cover the Sign-in hero, email sheet, Accessibility XXXL sign-in, verify-email error state, Settings → Appearance row, Home "Open Match", "Report a Robot Issue", Hub → Work/Practice Lab/Pit → Robot Issues/readiness and tab bar clearance. New screens are covered by unit tests, static checks and CI compile only.
-- Not yet verified visually: the December 21 UI has not been captured in simulator screenshots or inspected on a device at compact, iPad, landscape, VoiceOver or Accessibility XXXL sizes. Existing CI captures predate this redesign.
+- Verified visually in simulator captures: Home (light/dark), sign-in (light and Accessibility XXXL), verify-email, Settings, tasks, scouting, profile, chat, practice, readiness, Robot Issue, engineering sprint and watchlist, plus 37 unit-bundle and 10 UI tests in CI. Not yet verified visually: Hub, Team Access (Join/Create), the invite sheet, the Appearance studio, Cobalt/Emerald/Obsidian accents, and any device, iPad, compact, landscape or VoiceOver view.

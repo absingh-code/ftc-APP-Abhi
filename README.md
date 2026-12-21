@@ -1,6 +1,6 @@
 # FTC Engineering Portfolio — Team Hub
 
-**One structured home for the Team Hub app journey: three original repositories, 229 upstream commits, 17 real 2.0 CI screenshots, 176 emulator tests, a live shared backend and the current 2.0 SwiftUI app.**
+**One structured home for the Team Hub app journey: three original repositories, 229 upstream commits, 17 real 2.0 CI screenshots, 176 emulator tests, 35 Swift unit tests, a live shared backend and the current 2.0 SwiftUI app with its December 21 bespoke design overhaul.**
 
 **Live repository:** [github.com/absingh-code/ftc-APP-Abhi](https://github.com/absingh-code/ftc-APP-Abhi) (branch `main`; renamed from `ftc-engineering-portfolio`, old links redirect). The Privacy Policy, Support and issue links used by the app are live and verified HTTP 200.
 
@@ -34,31 +34,33 @@ Team Hub is a native iOS/iPadOS workspace for FIRST Tech Challenge teams. It cov
 |---|---|
 | Repositories merged | **3** (`FTC-wildcircuits/FTC-2026-2027`, `absingh-code/app`, `absingh-code/FTCTeamHub`) |
 | Upstream commits preserved | **229** across four branch streams |
-| Current app version | **2.0 (11)**; CI run `50586177643` built two verified **unsigned** IPAs; signed build pending paid Apple Developer membership |
+| Current app version | **2.0 (11)** with the Dec 21 bespoke UI overhaul; CI run `50719521411` built two **unsigned** IPAs; signed build pending paid Apple Developer membership |
 | Live backend | `wild-circuits-team-hub` (Firebase iOS app, Email/Password + Google, Firestore rules and index override deployed, REST smoke test passed) |
-| Firestore/Auth emulator tests | **176/176 passing** (14 collaboration + 162 edge-case tests) |
-| CI tests (run `50586177643`) | **20 unit + 2 native integration + 10 UI smoke tests pass**; all four CI jobs pass |
-| Real CI screenshots | **17** (iPhone 17 Pro, iOS 26.2, 2.0 build, run `50231836590`) |
-| Swift source files | 66 app Swift files; 20 unit tests, 2 native integration tests, 10 UI smoke tests |
-| Static checks | `swift-sanity.py`, `static-audit.py` self-test and audit, source manifest for 79 files |
+| Firestore/Auth emulator tests | **176/176 passing** (14 collaboration + 162 edge-case tests; rules and schema unchanged on Dec 21) |
+| CI tests | **35 unit + 2 native integration + 10 UI smoke tests** (15 direct `createTeam`/`acceptInvite` tests); latest green run `50719521411` on commit `94138ae` — see [What is verified](#what-is-verified-and-what-is-not) |
+| Real CI screenshots | **17** (iPhone 17 Pro, iOS 26.2, CI run `50719521411`, Dec 21 redesign) |
+| Swift source files | 68 app Swift files; 35 unit tests (20 general + 15 direct onboarding), 2 native integration tests, 10 UI smoke tests |
+| Static checks | `swift-sanity.py`, `static-audit.py` self-test and audit, source manifest for 81 files |
 | App Store | Live backend, CI compile/tests and unsigned IPAs verified; **Apple Developer signing, device/account tests, submission screenshots and App Store Connect still required** |
 
 ## Real screenshots (2.0 CI build)
 
-These are real simulator captures from the 2.0 (11) app at commit `d814a6d` (CI run `50231836590`), not mockups. See [`portfolio/screenshots.md`](portfolio/screenshots.md) for all 17 and the remaining gaps.
+These are real simulator captures from the 2.0 (11) app at commit `94138ae` (CI run `50719521411`), exported from the CI `FTCTeamHub-simulator-results` artifact, not mockups. See [`portfolio/screenshots.md`](portfolio/screenshots.md) for all 17 and the remaining gaps.
+
+> **These captures show the December 21 redesign:** the `HubMark` logo, stone and obsidian palettes, Signal Orange accent, rebuilt sign-in and focus-first Home, plus the refreshed Settings, verify-email, scouting, chat, sprint, practice, readiness and Robot Issue screens. Hub, Team Access (Join/Create), the invite sheet and the Appearance studio are not among the 17 captures yet, and the new screens have not been viewed on a physical device, iPad or compact iPhone.
 
 | Home (light) | Match Day Brief (dark) | Engineering Sprint (dark) | Sign-in (light) |
 |---|---|---|---|
 | ![Home light](docs/screenshots/today-light.png) | ![Match Day Brief dark](docs/screenshots/match-day-brief-dark.png) | ![Engineering Sprint dark](docs/screenshots/engineering-sprint-dark.png) | ![Sign-in light](docs/screenshots/sign-in-light.png) |
 
-**Screenshot gaps:** the September prototype and October classic app have no committed UI screenshots. The 2.0 captures come from one simulator size (iPhone 17 Pro, iOS 26.2); iPad, compact iPhone, landscape, VoiceOver and physical-device captures are still missing. Robot Issue bottom clearance for the iOS 26 floating tab bar is verified by the UI test and the fresh capture. Home and Hub use the same bottom inset, but their captures are at the top of scroll and still show list content behind the glass bar. These internal captures are not a complete App Store screenshot set.
+**Screenshot gaps:** the September prototype and October classic app have no committed UI screenshots. The 2.0 captures come from one simulator size (iPhone 17 Pro, iOS 26.2); iPad, compact iPhone, landscape, VoiceOver and physical-device captures are still missing. Robot Issue bottom clearance for the iOS 26 floating tab bar is verified by the UI test and the fresh capture. Home, Match Day Brief and Hub use the same bottom inset, but captures at the top of scroll still show content behind the glass bar; confirm on device. These internal captures are not a complete App Store screenshot set.
 
 ## The story in four paragraphs
 
 1. **Prototype (Sep 5–Oct 5, 2026) — `FTC-wildcircuits/FTC-2026-2027`.** The app starts as a SwiftUI test project with SwiftData models, scouting, tasks, notebook, ideas, chat and Firebase sync. Two parallel HIG/desktop branches add refresh work, Xcode 26 builds, iPad orientations and sideloading docs (122 main commits + 15 desktop + 9 HIG branch commits).
 2. **Classic app (Oct 10, 2026) — `absingh-code/app`.** Firebase Authentication and Google Sign-In replace local password checks; rules become membership-gated; the embedded Gemini key moves to the Keychain; season events sync and a cloud wipe service ship (34 commits). A leaked Gemini API key found in upstream classic-app history was redacted when the archive was imported, so its archived tip is `277ea1d` (same tree as original upstream `8cbc0a1`). The upstream repo branches were also cleaned on 2026-12-16, and the key was verified invalid on 2026-12-17 (HTTP 401 from the Gemini API). The cloud Gemini assistant is later retired.
 3. **Native revamp (Oct 9–Dec 4, 2026) — `absingh-code/FTCTeamHub`.** A native rewrite grows through match-day, scouting, watchlist, practice, repairs, scrimmages, moderation, calendar, local MLX assistant, Beta 7–10 and an OLED/monochrome design system. CI run `47477616515` produces the verified unsigned 1.5 (10) IPA and 17 screenshots (49 commits).
-4. **Team Hub 2.0, live backend and CI build (Dec 15–20, 2026).** Operations (budget, ledger, procurement, part plan, meetings), coordinator-only `financeRecords` privacy, any-team creation/invites with workspace codes, Apple Sign-In and account deletion source work, Console UI, 160 edge-case tests (174 total), App Store readiness fixes, and the merge of all three repositories with preserved history. On Dec 17 the shared Firebase backend `wild-circuits-team-hub` went live, CI run `50231836590` passed all four jobs and built two verified unsigned 2.0 (11) IPAs, commit `1db9702` fixed a SwiftData bug that reset `updated` timestamps to 2001 on all nine affected models, commit `c68c989` added coordinator removal of reported chat messages with a native moderation test and an audit guard against stored `updated` fields, and commits `2217e58` through `d814a6d` fixed deleted-message removal from open chats, tracked the live Firebase client config so a fresh Mac build signs in with no setup, added iOS 26 tab bar clearance, and stabilized the UI tests. CI run `50231836590` confirms all four jobs pass. On Dec 20, commit `bac18cc` hardened team creation and join edge cases, added real email/password setup and join tests, and moved all live links to the renamed `ftc-APP-Abhi` repository; CI run `50586177643` passes all four jobs with 20 unit tests and both unsigned IPAs verified.
+4. **Team Hub 2.0, live backend and CI build (Dec 15–20, 2026).** Operations (budget, ledger, procurement, part plan, meetings), coordinator-only `financeRecords` privacy, any-team creation/invites with workspace codes, Apple Sign-In and account deletion source work, Console UI, 160 edge-case tests (174 total), App Store readiness fixes, and the merge of all three repositories with preserved history. On Dec 17 the shared Firebase backend `wild-circuits-team-hub` went live, CI run `50231836590` passed all four jobs and built two verified unsigned 2.0 (11) IPAs, commit `1db9702` fixed a SwiftData bug that reset `updated` timestamps to 2001 on all nine affected models, commit `c68c989` added coordinator removal of reported chat messages with a native moderation test and an audit guard against stored `updated` fields, and commits `2217e58` through `d814a6d` fixed deleted-message removal from open chats, tracked the live Firebase client config so a fresh Mac build signs in with no setup, added iOS 26 tab bar clearance, and stabilized the UI tests. CI run `50231836590` confirms all four jobs pass. On Dec 20, commit `bac18cc` hardened team creation and join edge cases, added real email/password setup and join tests, and moved all live links to the renamed `ftc-APP-Abhi` repository; CI run `50586177643` passes all four jobs with 20 unit tests and both unsigned IPAs verified. On Dec 21, commit `b8b7781` added a `TeamOnboardingBackend` seam with **15 direct Swift tests** for `createTeam`/`acceptInvite` (35 unit tests total), invite links that survive sign-in and auto-join, a bespoke design system (Editorial Stone & Alabaster light, Tactile Obsidian dark, curated Signal/Cobalt/Emerald/Obsidian accents, 1px hairlines), the `HubMark` vector logo with a matching regenerated app icon and launch image, an Appearance studio (surface, accent, 12h/24h clock), a rebuilt dual-mode Join/Create Team Access flow and focus-first Home and Hub screens; the membership refresh race was fixed and no Firestore rules or schemas changed. CI run `50719521411` on commit `94138ae` passes all four jobs with 37 unit-bundle tests (20 general + 2 native integration + 15 direct onboarding), 10 UI smoke tests, 176/176 emulator tests and two unsigned 2.0 (11) IPAs built; the 17 simulator captures were refreshed from that run. An earlier run on `b8b7781` caught a compile error in the Hub invite sheet (fixed in `f40fc85`), and the next run caught a Hub navigation regression that caused a SwiftData update loop on Pit screens plus an invite-role message mismatch (both fixed in `94138ae`, with a new audit check for the `HubArea` links).
 
 Read the detailed version in [`portfolio/timeline.md`](portfolio/timeline.md) and [`portfolio/changelog.md`](portfolio/changelog.md).
 
@@ -108,13 +110,13 @@ xcodegen generate
 bash scripts/test-ios.sh
 ```
 
-Already done for 2.0: the live backend `wild-circuits-team-hub` has the iOS app (`com.wildcircuits36611.teamhub`), Email/Password and Google providers, deployed Firestore rules and the `records.data` index override; CI run `50586177643` (commit `bac18cc`) passes the Firebase, simulator, `ipa` and `film-ipa` jobs with 20 unit, 2 native integration, 10 UI and 176 emulator tests.
+Already done for 2.0: the live backend `wild-circuits-team-hub` has the iOS app (`com.wildcircuits36611.teamhub`), Email/Password and Google providers, deployed Firestore rules and the `records.data` index override; CI run `50586177643` (commit `bac18cc`) passed the Firebase, simulator, `ipa` and `film-ipa` jobs with 20 unit, 2 native integration, 10 UI and 176 emulator tests, and the December 21 overhaul commit `94138ae` is verified by CI run `50719521411` with 37 unit-bundle tests (20 general + 2 native integration + 15 direct onboarding), 10 UI tests, 176/176 emulator tests and two unsigned 2.0 (11) IPAs built; the 17 committed captures were refreshed from that run.
 
 Still required before submission:
 
 1. Join the Apple Developer Program (for example through the Hack Club Cider grant once approved). Enable Sign in with Apple on the App ID, regenerate the provisioning profile, and enable the Apple provider (Services ID + OAuth code flow) in Firebase Authentication.
 2. Run the live-account matrix on a signed build: interactive Google/Apple/email sign-in, verification email delivery, password reset, create team, invite + workspace code, 17-member team, multi-team isolation, finance denial, offline member and coordinator paths, account deletion/reauth, QR scanner, film import, optional MLX download, VoiceOver and large text.
-3. Capture App Store screenshots at accepted iPhone and iPad sizes. The 17 CI screenshots are internal simulator captures from one device (iPhone 17 Pro, iOS 26.2).
+3. Capture App Store screenshots at accepted iPhone and iPad sizes from the signed build. The 17 CI screenshots are internal simulator captures of the redesigned UI from one device (iPhone 17 Pro, iOS 26.2).
 4. Complete the App Store Connect record using [`docs/app-store/app-store-listing.md`](docs/app-store/app-store-listing.md) and [`docs/app-store/review-notes.md`](docs/app-store/review-notes.md), including seeded reviewer accounts and App Privacy answers.
 5. Enable Firebase App Check for production. Migrate legacy finance documents only if importing old `records` data.
 
@@ -137,20 +139,23 @@ Expected: Swift structural check passes; static audit passes; emulator reports *
 
 **Verified (GitHub Actions macOS CI, live backend REST checks, this Windows host)**
 
-- GitHub Actions run `50586177643` on commit `bac18cc`: **all four jobs pass** — `firebase`, `ipa`, `film-ipa` and `simulator`.
-- Simulator tests (iPhone 17 Pro, iOS 26.2): **20 unit tests, 2 native integration tests and 10 UI smoke tests pass** (`** TEST SUCCEEDED **`).
+- GitHub Actions run `50719521411` on commit `94138ae` (December 21 overhaul): **all four jobs pass** — `firebase`, `ipa`, `film-ipa` and `simulator`. The simulator job runs **37 tests in the unit bundle** (20 `FTCTeamHubTests` + 2 native integration + 15 direct `TeamOnboardingTests`) and **10 UI smoke tests**, all passing (`** TEST SUCCEEDED **`); the emulator passes **176/176**; both unsigned 2.0 (11) IPA artifacts (`FTCTeamHub-unsigned-ipa` and `FTCTeamHub-xcode27-unsigned-ipa`) are uploaded with matching `sha256.txt`.
+- Historical: GitHub Actions run `50586177643` on commit `bac18cc`: **all four jobs pass** — `firebase`, `ipa`, `film-ipa` and `simulator`.
+- Simulator tests (iPhone 17 Pro, iOS 26.2): **20 unit tests, 2 native integration tests and 10 UI smoke tests pass** on that run; the Dec 21 run adds **15 direct `createTeam`/`acceptInvite` tests (35 unit tests total)**.
 - Both unsigned 2.0 (11) IPAs from that run were downloaded and verified: bundle `com.wildcircuits36611.teamhub`, version 2.0, build 11, minimum iOS 17.0, embedded `wild-circuits-team-hub` Firebase plist, matching Google URL scheme, embedded `PrivacyInfo.xcprivacy` (tracking off, 7 data types) and `ITSAppUsesNonExemptEncryption = false`; SHA-256 values match each artifact's `sha256.txt`.
-- Real simulator captures: **17** (iPhone 17 Pro, iOS 26.2, 2.0 build, run `50231836590`), copied to `docs/screenshots/`. They show the fixed Accessibility XXXL sign-in layout and the fixed SwiftData timestamp on Robot Issue.
+- Real simulator captures: **17** refreshed from CI run `50719521411` (commit `94138ae`, iPhone 17 Pro, iOS 26.2) and copied to `docs/screenshots/`. They show the Dec 21 redesign (Home light/dark, sign-in, verify-email, Settings, tasks, scouting, profile, chat, practice, readiness, Robot Issue, sprint, watchlist). Hub, Team Access, the invite sheet and the Appearance studio are not captured yet.
 - Live backend `wild-circuits-team-hub` smoke test (REST, 2026-12-17): unauthenticated workspace read returned 403; a new verified email/password account atomically created a workspace, admin member and membership index; it posted a chat message and read it back with the automatic single-field index; test data and account were deleted.
 - Firestore/Auth emulator: **176/176 tests pass** (14 collaboration + 162 edge cases, including real email/password create-team, invite, join and rejoin flows).
-- `swift-sanity.py`: 66 Swift files, 236 top-level types, 24 SwiftData models, 49 views — pass.
-- `static-audit.py`: 0 failures; privacy manifest, export key, opaque 1024 RGB icon, rules markers, required docs, secret scan and 79-file source manifest pass.
+- `swift-sanity.py`: 68 Swift files, 253 top-level types, 24 SwiftData models, 51 views — pass.
+- `static-audit.py`: 0 failures; privacy manifest, export key, opaque 1024 RGB icon, rules markers, required docs, secret scan, the onboarding seam, 15 direct onboarding tests, `ftcteamhub` URL scheme, `HubMark` vector mark (old logo asset absent from views), stone/obsidian tokens, accent tokens, Appearance studio, the Hub `HubArea` navigation guard and 81-file source manifest pass.
 
 **Not verified or not done**
 
 - Signed archive or signed IPA: no paid Apple Developer membership yet; Sign in with Apple capability and Firebase Apple provider are not enabled. The CI IPAs are unsigned and cannot be installed on a stock iPhone.
 - Interactive Google or Apple sign-in, verification-email delivery, password reset, in-app account deletion/reauth, and phone linking on a live account.
 - Physical-device testing, iPad/compact iPhone/landscape layouts, VoiceOver, camera/QR scanning, film import/playback, and MLX model download.
+- Visual review on a device or Mac of the December 21 redesign beyond the 17 simulator captures: no committed captures yet of Hub, Team Access (Join/Create), the invite sheet or the Appearance studio, and no pass on the new screens in VoiceOver, compact iPhone, iPad, landscape, Reduce Motion or the Cobalt/Emerald/Obsidian accents.
+- Appearance, accent, 12h/24h clock and Local Assistant preferences are device-local `UserDefaults` values; they are not synced to a Firestore profile (the deployed rules have no user-profile document).
 - App Store screenshots for submission, App Store Connect record and demo accounts, App Review, TestFlight.
 - App Check enforcement, and legacy finance migration on live data (only needed if importing old `records`).
 
