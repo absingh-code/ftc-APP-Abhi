@@ -122,7 +122,9 @@ struct TeamTabView: View {
         .environment(\.defaultMinListRowHeight, 48)
         .background(DS.Color.background)
         .floatingTabBarClearance()
-        .sheet(isPresented: $showingInvite) { InviteView(workspace: workspace) }
+        .sheet(isPresented: $showingInvite) {
+            if let workspace { InviteView(workspace: workspace) }
+        }
         .sheet(isPresented: $quickLog) { EngineeringQuickLogView() }
         .navigationTitle("Hub")
         .navigationBarTitleDisplayMode(.large)
