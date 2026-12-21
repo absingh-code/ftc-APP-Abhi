@@ -428,6 +428,14 @@ def main() -> int:
                 and "enum PendingInvite" in view_model and "pendingInviteCode" in view_model
                 and "ftcteamhub" in view_model)
 
+    team_tab = (root / "Features/Team/TeamTabView.swift").read_text(encoding="utf-8") \
+        if (root / "Features/Team/TeamTabView.swift").is_file() else ""
+    audit.check("Hub keeps value-based Work and Pit navigation",
+                "NavigationLink(value: HubArea.work)" in team_tab
+                and "NavigationLink(value: HubArea.pit)" in team_tab
+                and "NavigationLink { WorkTabView() }" not in team_tab
+                and "NavigationLink { PitTabView() }" not in team_tab)
+
     design = (root / "Core/DesignSystem/DS.swift").read_text(encoding="utf-8") \
         if (root / "Core/DesignSystem/DS.swift").is_file() else ""
     audit.check("custom vector brand mark replaces the old logo in app views",

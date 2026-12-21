@@ -911,10 +911,10 @@ final class AuthenticationViewModel {
         }
         do {
             let invite = try await service.loadInvite(code: key, email: user.email)
-            guard let invite, invite.active, let role = invite.role else {
+            guard let invite, invite.active else {
                 throw WorkspaceError.message("There’s no active invitation for this email and workspace code.")
             }
-            guard ["member", "scout", "viewer"].contains(role) else {
+            guard let role = invite.role, ["member", "scout", "viewer"].contains(role) else {
                 throw WorkspaceError.message("This invitation isn’t valid. Ask an administrator to send a new one.")
             }
             // A teammate who already has access must not overwrite their role or

@@ -57,8 +57,8 @@ struct TeamTabView: View {
                 NavigationLink { WorkspaceSearchView() } label: { Label("Workspace Search", systemImage: "magnifyingglass") }
                 NavigationLink { InventoryInsightsView() } label: { Label("Inventory Insights", systemImage: "chart.bar") }
                 NavigationLink { TeamCalendarView() } label: { Label("Team Calendar", systemImage: "calendar") }
-                NavigationLink { WorkTabView() } label: { Label("Work", systemImage: "checklist") }
-                NavigationLink { PitTabView() } label: { Label("Pit", systemImage: "wrench.and.screwdriver") }
+                NavigationLink(value: HubArea.work) { Label("Work", systemImage: "checklist") }
+                NavigationLink(value: HubArea.pit) { Label("Pit", systemImage: "wrench.and.screwdriver") }
                 NavigationLink { PracticeLabView() } label: { Label("Practice Lab", systemImage: "stopwatch") }
                 if let workspace {
                     NavigationLink { FilmLibraryView(library: workspace.film) } label: { Label("Match Film", systemImage: "film") }
