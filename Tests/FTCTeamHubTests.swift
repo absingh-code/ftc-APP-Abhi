@@ -130,6 +130,33 @@ final class FTCTeamHubTests: XCTestCase {
     }
 
     @MainActor
+    func testRefreshAllBypassesCacheAndPublishesFreshEvents() async throws {
+        let config = URLSessionConfiguration.ephemeral
+        config.protocolClasses = [ScoutStub.self]
+        let folder = try temporaryFolder()
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let client = FTCScoutAPIClient(session: URLSession(configuration: config), cacheDirectory: folder)
+        let scope = "refresh-" + UUID().uuidString
+        let workspace = CompetitionWorkspace(teamNumber: 36611, scope: scope, api: client)
+        ScoutStub.setBody("""
+            {"data":{"teamByNumber":{"events":[{"event":{"season":2026,"code":"USNJSOM3","name":"First meet","start":"2026-11-15","end":"2026-11-15","timezone":"America/New_York","location":null}}]}}}
+            """)
+        await workspace.loadEvents(refresh: true)
+        XCTAssertEqual(workspace.events?.value.map(\.name), ["First meet"])
+
+        ScoutStub.setBody("""
+            {"data":{"teamByNumber":{"events":[{"event":{"season":2026,"code":"USNJSOM3","name":"Updated meet","start":"2026-11-15","end":"2026-11-15","timezone":"America/New_York","location":null}}]}}}
+            """)
+        await workspace.refreshAll()
+        XCTAssertEqual(workspace.events?.value.map(\.name), ["Updated meet"])
+        XCTAssertEqual(workspace.selected?.name, "Updated meet")
+        XCTAssertGreaterThanOrEqual(ScoutStub.requests, 2)
+        UserDefaults.standard.removeObject(forKey: "event-" + scope + "-2026")
+        UserDefaults.standard.removeObject(forKey: "event-" + scope + "-2026-snapshot")
+        UserDefaults.standard.removeObject(forKey: "season-" + scope)
+    }
+
+    @MainActor
     func testDraftAndSubmissionReopenWithoutCreatingDuplicate() throws {
         let folder = try temporaryFolder()
         defer { try? FileManager.default.removeItem(at: folder) }

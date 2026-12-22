@@ -305,9 +305,8 @@ final class WorkspaceSmokeTests: XCTestCase {
         XCTAssertTrue(clock.isSelected)
         XCTAssertTrue(cobalt.isHittable)
         XCTAssertTrue(cobalt.isSelected)
-        if bar.exists {
-            XCTAssertLessThanOrEqual(clock.frame.maxY, bar.frame.minY, "The Clock control must sit above the floating tab bar")
-        }
+        XCTAssertTrue(bar.exists, "The floating tab bar must be visible")
+        XCTAssertLessThanOrEqual(clock.frame.maxY, bar.frame.minY, "The Clock control must sit above the floating tab bar")
         capture("Appearance-cobalt-light", from: studio)
     }
 

@@ -189,8 +189,30 @@ struct TodayTabView: View {
                     Label("Open Match", systemImage: "arrow.right")
                 }
                 .buttonStyle(HubPrimaryAction())
+            } else if let error = competition.eventError, !competition.loadingEvents {
+                DataNotice(title: "Schedule unavailable", detail: error, icon: "wifi.exclamationmark") {
+                    Task { await competition.refreshAll() }
+                }
+                Button { openTab(.competition) } label: {
+                    Label("Open Event Schedule", systemImage: "calendar")
+                }
+                .buttonStyle(HubPrimaryAction())
+            } else if competition.loadingEvents || competition.loadingDetail {
+                VStack(alignment: .leading, spacing: DS.Spacing.sm) {
+                    Text("Next match time")
+                        .font(.system(.largeTitle, design: .default).weight(.bold))
+                        .fontWidth(.compressed)
+                        .monospacedDigit()
+                        .foregroundStyle(DS.Color.ink)
+                    Text("Loading schedule")
+                        .font(.subheadline)
+                        .foregroundStyle(DS.Color.muted)
+                }
+                .redacted(reason: .placeholder)
+                .accessibilityElement(children: .combine)
+                .accessibilityLabel("Loading schedule")
             } else {
-                Text(competition.loadingEvents || competition.loadingDetail ? "Loading schedule" : "No upcoming match")
+                Text("No upcoming match")
                     .font(.title2.weight(.semibold))
                     .foregroundStyle(DS.Color.ink)
                 if let event = competition.selected {

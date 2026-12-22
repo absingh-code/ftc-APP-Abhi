@@ -126,10 +126,7 @@ struct CompetitionTabView: View {
             .scrollContentBackground(.hidden)
             .background(DS.Color.background)
             .searchable(text: $search, prompt: section == .schedule || section == .results ? "Match or team number" : "Team name or number")
-            .refreshable {
-                await workspace.loadEvents(refresh: true)
-                await workspace.loadSelected(refresh: true)
-            }
+            .refreshable { await workspace.refreshAll() }
         }
     }
 

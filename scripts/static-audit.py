@@ -487,6 +487,12 @@ def main() -> int:
                 and "testTeamAccessAndAppearanceStudio" not in ui_test_text
                 and "tabBars.firstMatch" in ui_test_text
                 and "floatingTabBarClearance()" in studio)
+    audit.check("Appearance studio test drags and asserts the Clock control clears the tab bar",
+                "thenDragTo" in ui_test_text
+                and "clock.frame.maxY <= bar.frame.minY" in ui_test_text
+                and "if bar.exists" not in ui_test_text
+                and "XCTAssertTrue(bar.exists" in ui_test_text
+                and 'studio.buttons["24-hour"]' in ui_test_text)
     ui_sources = "\n".join(path.read_text(encoding="utf-8")
                            for name in ["App", "Core", "Features", "Shared"]
                            for path in (root / name).rglob("*.swift"))
@@ -496,13 +502,22 @@ def main() -> int:
                      ".shadow(", "Color.purple", "Color.cyan"]))
     today_path = root / "Features/Today/TodayTabView.swift"
     workspace_path = root / "Features/Competition/CompetitionWorkspace.swift"
+    competition_path = root / "Features/Competition/CompetitionTabView.swift"
     today_text = today_path.read_text(encoding="utf-8") if today_path.is_file() else ""
     workspace_text = workspace_path.read_text(encoding="utf-8") if workspace_path.is_file() else ""
+    competition_text = competition_path.read_text(encoding="utf-8") if competition_path.is_file() else ""
     audit.check("Home pull-to-refresh re-fetches events and detail",
                 ".refreshable { await competition.refreshAll() }" in today_text
+                and ".refreshable { await workspace.refreshAll() }" in competition_text
                 and "func refreshAll() async" in workspace_text
                 and "await loadEvents(refresh: true)" in workspace_text
-                and "await loadSelected(refresh: true)" in workspace_text)
+                and "await loadSelected(refresh: true)" in workspace_text
+                and "await refreshAll()" in workspace_text)
+    audit.check("Home next-match card has a loading skeleton and an error Retry",
+                ".redacted(reason: .placeholder)" in today_text
+                and "competition.eventError" in today_text
+                and 'DataNotice(title: "Schedule unavailable"' in today_text
+                and "Task { await competition.refreshAll() }" in today_text)
     if info_path.is_file():
         info_for_links = plistlib.loads(info_path.read_bytes())
         schemes = [scheme for entry in info_for_links.get("CFBundleURLTypes", [])

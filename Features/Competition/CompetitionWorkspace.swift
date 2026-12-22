@@ -36,10 +36,12 @@ final class CompetitionWorkspace {
     private(set) var connection = ConnectionState.checking
     private let monitor = NWPathMonitor()
 
-    init(teamNumber: Int = 36611, scope: String = "preview", packetFolder: URL? = nil) {
+    init(teamNumber: Int = 36611, scope: String = "preview", packetFolder: URL? = nil,
+         api: FTCScoutAPIClient = .shared) {
         self.teamNumber = teamNumber
         selectionScope = scope
         self.packetFolder = packetFolder
+        self.api = api
         let retained = UserDefaults.standard.integer(forKey: "season-" + scope)
         if (2019...2100).contains(retained) { season = retained }
         if let data = UserDefaults.standard.data(forKey: "followed-events-" + scope) {
@@ -54,7 +56,7 @@ final class CompetitionWorkspace {
 
     deinit { monitor.cancel() }
 
-    private let api = FTCScoutAPIClient.shared
+    private let api: FTCScoutAPIClient
     private var eventRequest = UUID()
     private var detailRequest = UUID()
 
@@ -205,17 +207,17 @@ final class CompetitionWorkspace {
 
     func refreshIfStale() async {
         guard connection == .available, !loadingEvents, !loadingDetail else { return }
-        if events?.isStale != false {
-            await loadEvents(refresh: true)
-        }
-        if selected != nil, detail?.matches?.isStale != false {
-            await loadSelected(refresh: true)
-        }
+        let eventsStale = events?.isStale != false
+        let detailStale = selected != nil && detail?.matches?.isStale != false
+        guard eventsStale || detailStale else { return }
+        await refreshAll()
     }
 
-    /// Manual refresh (pull to refresh on Home): always bypass the cache, fetch
-    /// fresh events and the selected event's detail, and publish the new feeds.
+    /// Manual refresh (pull to refresh on Home and Events): always bypass the
+    /// cache, fetch fresh events and the selected event's detail, and publish the
+    /// new feeds. `refreshIfStale()` also routes here so there is one refresh path.
     func refreshAll() async {
+        guard !loadingEvents, !loadingDetail else { return }
         await loadEvents(refresh: true)
         if selected != nil {
             await loadSelected(refresh: true)
