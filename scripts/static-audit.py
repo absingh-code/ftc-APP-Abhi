@@ -19,6 +19,7 @@ import hashlib
 import json
 import plistlib
 import re
+import struct
 import subprocess
 import sys
 import tempfile
@@ -170,6 +171,13 @@ def self_test() -> int:
             return 0
         print(f"FAIL: expected {sorted(expected)}, found {sorted(found)}")
         return 1
+
+
+def png_dimensions(path: Path) -> tuple[int, int] | None:
+    data = path.read_bytes()[:24]
+    if len(data) < 24 or data[:8] != b"\x89PNG\r\n\x1a\n" or data[12:16] != b"IHDR":
+        return None
+    return struct.unpack(">II", data[16:24])
 
 
 def main() -> int:
@@ -624,8 +632,8 @@ def main() -> int:
         "docs/release-report.md", "docs/implementation-checklist.md", "docs/known-limitations.md",
         "docs/release.md", "docs/signed-build.md", "docs/design-system.md", "docs/schema.md", "docs/architecture.md",
         "docs/data-provenance.md", "docs/migration.md", "docs/assistant.md", "docs/account-lifecycle.md",
-        "docs/operations.md", "docs/source-inventory.md", "docs/screenshots/README.md", "release/README.md",
-        "release/SHA256SUMS.txt",
+        "docs/operations.md", "docs/source-inventory.md", "docs/screenshots/README.md",
+        "docs/app-store/screenshots/README.md", "release/README.md", "release/SHA256SUMS.txt",
     ]:
         audit.check(f"release documentation {relative}", (root / relative).is_file())
 
@@ -633,6 +641,28 @@ def main() -> int:
     audit.check("24 CI screenshots present", len(shots) == 24, f"{len(shots)} PNG files")
     audit.check("launch splash capture is present",
                 (root / "docs/screenshots/launch-splash-dark.png").is_file())
+
+    app_store_names = [
+        "01-home-dark", "02-match-day-brief-dark", "03-hub-dark", "04-invite-ready-dark",
+        "05-team-chat-dark", "06-scouting-light", "07-work-tasks-light", "08-team-access-light",
+    ]
+    app_store_sizes = {
+        "iphone": {(1320, 2868), (1290, 2796), (1260, 2736)},
+        "iphone-medium": {(1206, 2622), (1179, 2556)},
+        "ipad": {(2064, 2752), (2048, 2732)},
+    }
+    app_store_ok = True
+    app_store_details = []
+    for folder, accepted_sizes in app_store_sizes.items():
+        files = sorted((root / "docs/app-store/screenshots" / folder).glob("*.png"))
+        names = [item.name for item in files]
+        sizes = [png_dimensions(item) for item in files]
+        good = names == [name + ".png" for name in app_store_names] and all(
+            size in accepted_sizes for size in sizes)
+        app_store_ok = app_store_ok and good
+        app_store_details.append(f"{folder}: {len(files)} PNG" + ("" if good else " (bad names or size)"))
+    audit.check("App Store screenshots present for large iPhone, medium iPhone and 13-inch iPad",
+                app_store_ok, "; ".join(app_store_details))
 
     restore = (root / "firebase/restore-workspace.mjs").read_text(encoding="utf-8") \
         if (root / "firebase/restore-workspace.mjs").is_file() else ""

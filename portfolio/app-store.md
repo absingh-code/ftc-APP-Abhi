@@ -1,6 +1,6 @@
 # App Store Readiness Summary
 
-**Verdict: not ready to submit yet.** The 2.0 app now compiles and passes CI tests, the live shared backend `wild-circuits-team-hub` is smoke-tested, and unsigned 2.0 (11) IPAs are built and verified. Paid Apple Developer signing, the Apple capability/provider, live device/account tests, device and iPad visual review of the December 23 Obsidian & Titanium pass, submission screenshots and the App Store Connect record remain.
+**Verdict: not ready to submit yet, but the repository-side release path is ready.** The 2.0 app compiles and passes CI tests, the live shared backend `wild-circuits-team-hub` is smoke-tested, and unsigned 2.0 (11) IPAs are built and verified. Commits `ffa8d20` and `69a2e42` add the manual signed-release workflow and the App Store screenshot workflow for 6.9-inch iPhone, 6.3-inch iPhone and 13-inch iPad; workflow run `51369198643` produced the 24 reviewed PNGs in `docs/app-store/screenshots/`. Paid Apple Developer signing, the four Apple secrets, the Apple capability/provider, live TestFlight device/account tests, the screenshot upload and the App Store Connect record remain. Follow [`../docs/app-store/submission-runbook.md`](../docs/app-store/submission-runbook.md).
 
 ## Verified since the first audit (2026-12-17 to 2026-12-20)
 
@@ -17,11 +17,12 @@
 
 ## Still blocking submission
 
-1. Join the Apple Developer Program (for example through the Hack Club Cider grant). Enable Sign in with Apple on App ID `com.wildcircuits36611.teamhub`, configure the Firebase Apple provider (Services ID + OAuth code flow) and create a signed archive with the capability.
-2. Run the signed live-account and device matrix: interactive Google/Apple/email sign-in, verification-email delivery, password reset, create team, invite + workspace code, 17-member team, multi-team isolation, finance denial, report/block/remove moderation, offline member/coordinator paths, account deletion/reauthentication, camera/QR, film import, MLX download, VoiceOver, large text and iPad.
-3. Verify the new iOS 26 tab bar clearance on a signed physical device.
-4. Do a visual pass of the December 23 Obsidian & Titanium pass on a Mac simulator/device for the screens not yet captured (the splash transition in motion, dark Appearance studio, other surface modes, Signal and Emerald accents, Operations, account deletion, iPad and compact layouts), review the 24 refreshed CI captures on a device, then capture accepted iPhone and iPad App Store screenshots from the signed build; the 24 CI captures are internal evidence only.
-5. Complete the App Store Connect record, age rating, App Privacy answers, export compliance, review notes, seeded demo accounts and TestFlight clean-device test; run Xcode **Generate Privacy Report**.
-6. Enable Firebase App Check for production. Migrate legacy finance records only if importing old `records` data.
+1. Join the Apple Developer Program (for example through the Hack Club Cider grant), create the App Store Connect app record and a Team API key with the Admin role, add the four GitHub Actions secrets named in `submission-runbook.md`, enable Sign in with Apple on App ID `com.wildcircuits36611.teamhub`, and configure the Firebase Apple provider (Services ID + OAuth code flow).
+2. Run **App Store signed release** with upload enabled and confirm the signed IPA passes cloud signing, `codesign` verification, the Sign in with Apple entitlement check and `verify-ipa.py --signed`, then reaches TestFlight.
+3. Run the signed live-account and device matrix on the TestFlight build: interactive Google/Apple/email sign-in, verification-email delivery, password reset, create team, invite + workspace code, 17-member team, multi-team isolation, finance denial, report/block/remove moderation, offline member/coordinator paths, account deletion/reauthentication, camera/QR, film import, MLX download, VoiceOver, large text and iPad.
+4. Verify the new iOS 26 tab bar clearance on a signed physical device.
+5. Review and upload the committed App Store sets in `docs/app-store/screenshots/` (6.9-inch iPhone, 6.3-inch iPhone medium required by Apple, 13-inch iPad; fixture match at 4:30 PM EST and scouting assignment). Review the remaining December 23 Obsidian & Titanium screens (splash transition in motion, dark Appearance studio, other surface modes, Signal and Emerald accents, Operations, account deletion, compact/landscape layouts) on a Mac simulator or device; the 24 captures in `docs/screenshots/` remain internal evidence only.
+6. Complete the App Store Connect record, age rating, App Privacy answers, export compliance, review notes, seeded demo accounts and TestFlight clean-device test; run Xcode **Generate Privacy Report**.
+7. Enable Firebase App Check for production. Migrate legacy finance records only if importing old `records` data.
 
 Read the full audit: [`../docs/app-store/README.md`](../docs/app-store/README.md).

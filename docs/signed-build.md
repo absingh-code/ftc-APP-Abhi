@@ -179,6 +179,17 @@ The script:
 
 Output is under `build/signed/<timestamp>/export/`, with the archive, logs, and SHA-256 alongside it.
 
+## 6b. App Store signed release from GitHub Actions
+
+You do not need a Mac for the App Store path. `.github/workflows/app-store.yml` (**App Store signed release**) uses Xcode cloud signing with an App Store Connect **Team Key** that has the **Admin** role. Follow [`app-store/submission-runbook.md`](app-store/submission-runbook.md) to create the app record, the API key and the four repository secrets.
+
+1. In GitHub → **Actions** → **App Store signed release** → **Run workflow**, leave **Upload** checked for TestFlight, or uncheck it for a signed build that is only verified and stored as an artifact.
+2. Leave **build number** blank to use `10 + run number`, or type a unique build number.
+3. The workflow prepares the `.p8` key in a temporary folder, archives `FTCTeamHub` with automatic cloud signing and the `app-store-connect` export method, verifies the archive and exported IPA with `codesign` and `verify-ipa.py --signed`, uploads with `destination = upload`, and deletes the key at the end.
+4. Download the `FTCTeamHub-app-store-<run number>` artifact to inspect the signed IPA, `sha256.txt`, `commit.txt`, `release.txt`, `codesign` output and logs.
+
+The local scripted path above (`scripts/build-signed-ipa.sh` with `release-testing`) still builds an Ad Hoc IPA for registered devices. The App Store workflow does not replace physical-device testing: install the TestFlight build and run the matrix below before submission.
+
 ## 7. Install and verify
 
 Install the IPA with Apple Configurator, Xcode's Devices and Simulators window, or your MDM. For an Ad Hoc build, the profile must include the device UDID. On the iPhone, trust the developer certificate if prompted (**Settings → General → VPN & Device Management**).

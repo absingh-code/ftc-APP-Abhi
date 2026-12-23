@@ -19,6 +19,7 @@ Start with the release report, then use the requirement checklist to see exactly
 | [migration.md](migration.md) | Legacy stores, export formats, emulator restore, production migration outline |
 | [assistant.md](assistant.md) | On-device model paths, privacy, models, failure modes, evaluation gaps |
 | [app-store/README.md](app-store/README.md) | App Store readiness audit, App Review guideline cross-check, blocking work before submission |
+| [app-store/submission-runbook.md](app-store/submission-runbook.md) | Step-by-step App Store path: Apple enrollment, App Store Connect record, API-key secrets, signed workflow, TestFlight checklist, screenshots, App Review |
 | [app-store/privacy-policy.md](app-store/privacy-policy.md) | Public privacy policy draft matching the app privacy manifest |
 | [app-store/support.md](app-store/support.md) | Support page and common questions |
 | [app-store/app-store-listing.md](app-store/app-store-listing.md) | App Store Connect listing, screenshot plan, privacy answers |
@@ -27,7 +28,8 @@ Start with the release report, then use the requirement checklist to see exactly
 | [remaining-plan.md](remaining-plan.md) | Ranked plan for remaining master-prompt domains |
 | [app-overview.md](app-overview.md) | Previous pre-portfolio 2.0 source README, preserved for reference |
 | [source-inventory.md](source-inventory.md) | Repo/branch forensics, chosen base, legacy parity decisions |
-| [screenshots/README.md](screenshots/README.md) | Provenance and index of the 24 CI captures |
+| [screenshots/README.md](screenshots/README.md) | Provenance and index of the 24 internal CI captures |
+| [app-store/screenshots/README.md](app-store/screenshots/README.md) | Provenance and upload order of the App Store iPhone and iPad screenshot sets |
 
 ## Verify this package
 
@@ -41,7 +43,7 @@ python3 scripts/static-audit.py
 All checks should exit 0.
 
 - `verify-ipa.py` proves the archives are real unsigned arm64 iOS device builds with the declared bundle/version/min-OS and embedded Firebase/Google configuration.
-- `static-audit.py` re-hashes the 79-file 2.0 app-target manifest (`release/app-source-manifest.2.0.txt`) and checks the release settings, privacy manifest, export key, opaque icon, rules markers, onboarding seam, direct onboarding tests, invite URL scheme, slim `HubMark`, the obsidian launch screen and text-free orb splash, launch-only gradients, tilt-free press feedback, the new palette tokens, monochrome Obsidian default, Appearance studio, Hub navigation guard, the 24-screenshot set, docs and secret scan. `--self-test` proves the forbidden-file scan actually catches a `.p8`/`.env` fixture.
+- `static-audit.py` re-hashes the 79-file 2.0 app-target manifest (`release/app-source-manifest.2.0.txt`) and checks the release settings, privacy manifest, export key, opaque icon, rules markers, onboarding seam, direct onboarding tests, invite URL scheme, slim `HubMark`, the obsidian launch screen and text-free orb splash, launch-only gradients, tilt-free press feedback, the new palette tokens, monochrome Obsidian default, Appearance studio, Hub navigation guard, the 24 internal-screenshot set, the App Store signed-release workflow and export template, the App Store screenshot workflow, the App Store iPhone large, iPhone medium and iPad screenshot sets (filenames and pixel sizes), docs and secret scan. `--self-test` proves the forbidden-file scan actually catches a `.p8`/`.env` fixture.
 
 ## Release artifacts
 

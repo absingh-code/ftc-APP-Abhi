@@ -2,6 +2,10 @@
 
 Paste the final version into App Store Connect's **App Review Information → Notes** field. Keep demo credentials only in App Store Connect, never in the repository or screenshots.
 
+## Before you paste these notes
+
+App Review needs working credentials and a seeded workspace. Create the two accounts, invite the member account and add sample records before you submit; see section 7 of [`submission-runbook.md`](submission-runbook.md). Never put credentials in this repository, screenshots or public issues.
+
 ## Reviewer access
 
 - Demo account email: `[FILL IN BEFORE SUBMISSION]`

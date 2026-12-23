@@ -119,6 +119,15 @@ Signing does not change the app source. Keep the bundle ID: the embedded Firebas
 
 The `film-ipa` job requires a runner labeled `xcode-27`. Confirm the repository's runner group before depending on it.
 
+Two manual workflows support App Store publishing:
+
+| Workflow | Trigger | What it does |
+|---|---|---|
+| `.github/workflows/app-store.yml` | Manual dispatch | Cloud-signs an App Store archive with an App Store Connect Team API key (Admin role), verifies signature, Apple Distribution authority, Sign in with Apple entitlement, privacy manifest and Firebase config with `codesign` and `verify-ipa.py --signed`, and optionally uploads to App Store Connect / TestFlight. Needs four repository secrets; see [`app-store/submission-runbook.md`](app-store/submission-runbook.md). |
+| `.github/workflows/app-store-screenshots.yml` | Manual dispatch | Runs `UITests/AppStoreScreenshotTests.swift` on a 6.9-inch iPhone simulator, a 6.3-inch Dynamic Island iPhone simulator and a 13-inch iPad simulator, validates accepted App Store pixel sizes and uploads the screenshot sets and test logs. |
+
+Neither workflow replaces a signed TestFlight device test. The signed workflow has not been run with Apple credentials yet because the repository has no paid Apple Developer team secrets. The screenshot workflow run [`51369198643`](https://github.com/absingh-code/ftc-APP-Abhi/actions/runs/51369198643) on commit `69a2e42` passed after an iPad capacity rerun and produced the 24 committed PNGs in `docs/app-store/screenshots/` (iPhone 17 Pro Max, iPhone 17 Pro, iPad Pro 13-inch (M5); iOS 26.5, Xcode 26.6).
+
 Run [47477616515](https://github.com/absingh-code/FTCTeamHub/actions/runs/47477616515) is the provenance for the delivered IPAs. Its Xcode 26 artifact digest is `sha256:6c323fb7…badf1f`; the Xcode 27 artifact digest is `sha256:9b26b7ca…ea1a9a8`. Both were recomputed locally.
 
 ## Install an unsigned IPA
@@ -172,9 +181,11 @@ A rebuild is byte-for-byte reproducible only with the same Xcode build, SDK, dep
 - [ ] Archive succeeds for both Xcode 26 and 27 if the film path matters.
 - [ ] `verify-ipa.py` passes on every artifact.
 - [ ] SHA-256 and commit recorded next to each IPA.
-- [ ] Sign in with Apple capability enabled, provisioning profile regenerated, and `codesign -d --entitlements :-` shows `com.apple.developer.applesignin`.
+- [ ] Sign in with Apple capability enabled on the App ID, and `codesign -d --entitlements :-` shows `com.apple.developer.applesignin`.
 - [ ] Firebase Apple provider configured and the updated Firestore rules deployed.
-- [ ] Signed export verified with `codesign --verify --deep --strict`.
+- [ ] Signed export verified with `codesign --verify --deep --strict` (locally or by the **App Store signed release** workflow).
+- [ ] App Store Connect app record created, four Apple secrets added, signed build uploaded and processed in TestFlight.
+- [ ] App Store screenshots uploaded for the 6.9-inch iPhone and 13-inch iPad sets.
 - [ ] Physical-device smoke test: launch, sign in, event load, scout save, chat, camera, offline/reconnect.
 - [ ] Live-account test with two users and a revoked member.
 - [ ] Account lifecycle matrix passed: Apple sign-in (shared and relay email), password/Google/Apple reauthentication, stale-session refusal, sole-administrator handoff, sole-member warning with active-invite cancellation, invite/deletion race observation, forced local-cleanup retry, unverified-account deletion, and two-account isolation.

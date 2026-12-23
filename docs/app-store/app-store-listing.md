@@ -68,22 +68,26 @@ Sign in with Apple, Google or email. iOS 17 or later. Team Hub is an independent
 
 `FTC,robotics,team,scouting,engineering,notebook,workspace,budget,inventory,competition`
 
-## Screenshots plan
+## Screenshots
 
-App Store screenshots must come from the signed 2.0 build and show the actual UI. The 24 screenshots in `docs/screenshots/` are 2.0 CI captures at 1206×2622 from one simulator (iPhone 17 Pro); they are internal build evidence, not a complete App Store set.
+The `App Store screenshots` workflow (`UITests/AppStoreScreenshotTests.swift`) captures eight fixture-backed screens in filename order on three simulators. Workflow run `51369198643` (commit `69a2e42`, Xcode 26.6, iOS 26.5) captured the reviewed images committed in `docs/app-store/screenshots/` on iPhone 17 Pro Max, iPhone 17 Pro and iPad Pro 13-inch (M5):
 
-Capture at least:
+1. `01-home-dark` — Home with next match and quick actions.
+2. `02-match-day-brief-dark` — Match Day Brief with a scouting assignment.
+3. `03-hub-dark` — Hub workspace and invite action.
+4. `04-invite-ready-dark` — Invitation ready card with workspace code.
+5. `05-team-chat-dark` — Team Chat.
+6. `06-scouting-light` — Match Draft scouting form.
+7. `07-work-tasks-light` — Work tasks.
+8. `08-team-access-light` — Team Access join/create.
 
-1. Home / match-day brief (light and dark).
-2. Scouting or teams watchlist.
-3. Engineering / robot readiness or tasks.
-4. Team chat or invitations.
-5. Operations finance (coordinator view) and restricted view for a non-coordinator.
-6. Settings or account deletion.
-7. Required iPhone 6.9-inch/6.7-inch App Store size set.
-8. Required iPad 13-inch set while the app declares iPad support.
+Required sets:
 
-Do not put personal data, real student emails, or unreviewed test accounts in screenshots.
+- **iPhone (required):** 6.3-inch Dynamic Island medium display (1206×2622 or 1179×2556), saved under `docs/app-store/screenshots/iphone-medium/`. Apple's screenshot specifications list this as the required iPhone display size.
+- **iPhone (optional):** 6.9-inch large display (1320×2868, 1290×2796 or 1260×2736), saved under `docs/app-store/screenshots/iphone/`.
+- **iPad (required while the app declares iPad support):** 13-inch display (2064×2752 or 2048×2732), saved under `docs/app-store/screenshots/ipad/`.
+
+The 24 captures in `docs/screenshots/` are internal iPhone 17 Pro (1206×2622, iOS 26.2) evidence and are not the submission set. The workflow validates the exact pixel sizes and rejects any image that App Store Connect would not accept. The captures show the real app UI in the simulator with the labeled fixture workspace (`--ui-testing-workspace`, `--ui-testing-membership`); the fixture match is scheduled for tomorrow at 16:30 America/New_York (Dec 24, 2026 in these captures) with opponents #1234 Riverbots and #5678 Northside Nerds. No real student data is used. All 24 PNGs were visually reviewed; provenance is in [`screenshots/README.md`](screenshots/README.md). Re-run the workflow and replace all sets after any UI change.
 
 ## Age rating and content
 
