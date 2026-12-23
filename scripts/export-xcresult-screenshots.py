@@ -9,6 +9,7 @@ folder.
 
 Usage:
     python3 scripts/export-xcresult-screenshots.py --input build/raw --output build/exported --device iphone
+    python3 scripts/export-xcresult-screenshots.py --input build/raw --output build/exported --device iphone-medium
 """
 
 from __future__ import annotations
@@ -23,6 +24,7 @@ from pathlib import Path
 
 ACCEPTED_SIZES = {
     "iphone": {(1320, 2868), (1290, 2796), (1260, 2736)},
+    "iphone-medium": {(1206, 2622), (1179, 2556)},
     "ipad": {(2064, 2752), (2048, 2732)},
 }
 MIN_SCREENSHOTS = 6

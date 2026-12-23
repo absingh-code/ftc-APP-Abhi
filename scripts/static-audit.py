@@ -213,7 +213,11 @@ def main() -> int:
         "Resources/GoogleService-Info.plist",
         "docs/app-store/README.md", "docs/app-store/privacy-policy.md",
         "docs/app-store/support.md", "docs/app-store/app-store-listing.md",
-        "docs/app-store/review-notes.md",
+        "docs/app-store/review-notes.md", "docs/app-store/submission-runbook.md",
+        ".github/workflows/app-store.yml", ".github/workflows/app-store-screenshots.yml",
+        "scripts/build-app-store-ipa.sh", "scripts/ExportOptions.app-store.plist.example",
+        "scripts/capture-app-store-screenshots.sh", "scripts/export-xcresult-screenshots.py",
+        "UITests/AppStoreScreenshotTests.swift",
     ]
     for relative in required:
         audit.check(f"required file {relative}", (root / relative).is_file())
@@ -250,6 +254,55 @@ def main() -> int:
     audit.check("Apple sign-in entitlement present for device and simulator",
                 "com.apple.developer.applesignin" in device_entitlements
                 and "com.apple.developer.applesignin" in simulator_entitlements)
+
+    app_store_workflow_path = root / ".github/workflows/app-store.yml"
+    app_store_workflow = app_store_workflow_path.read_text(encoding="utf-8") \
+        if app_store_workflow_path.is_file() else ""
+    audit.check("App Store workflow is manual, cloud-signed and secret-guarded",
+                all(token in app_store_workflow for token in [
+                    "workflow_dispatch", "macos-26", "FTCTEAMHUB_APPLE_TEAM_ID",
+                    "FTCTEAMHUB_ASC_KEY_ID", "FTCTEAMHUB_ASC_ISSUER_ID",
+                    "FTCTEAMHUB_ASC_PRIVATE_KEY_P8", "scripts/build-app-store-ipa.sh",
+                    "Remove App Store Connect API key"])
+                and "ABCDE12345" not in app_store_workflow)
+    export_template_path = root / "scripts/ExportOptions.app-store.plist.example"
+    export_template = export_template_path.read_text(encoding="utf-8") \
+        if export_template_path.is_file() else ""
+    audit.check("App Store export template uses app-store-connect and upload symbols",
+                all(token in export_template for token in [
+                    "app-store-connect", "uploadSymbols", "manageAppVersionAndBuildNumber", "teamID"]))
+    store_build_path = root / "scripts/build-app-store-ipa.sh"
+    store_build = store_build_path.read_text(encoding="utf-8") if store_build_path.is_file() else ""
+    verify_ipa_path = root / "scripts/verify-ipa.py"
+    verify_ipa = verify_ipa_path.read_text(encoding="utf-8") if verify_ipa_path.is_file() else ""
+    audit.check("App Store build script verifies signing, capability, privacy and upload",
+                all(token in store_build for token in [
+                    "-allowProvisioningUpdates", "-authenticationKeyPath", "-authenticationKeyID",
+                    "-authenticationKeyIssuerID", "codesign --verify --deep --strict",
+                    "Apple Distribution", "com.apple.developer.applesignin",
+                    "verify-ipa.py", "--signed", "Set :destination upload",
+                    "git status --porcelain"])
+                and "--signed" in verify_ipa and "privacy manifest embedded" in verify_ipa)
+    shots_workflow_path = root / ".github/workflows/app-store-screenshots.yml"
+    shots_workflow = shots_workflow_path.read_text(encoding="utf-8") \
+        if shots_workflow_path.is_file() else ""
+    shots_script_path = root / "scripts/capture-app-store-screenshots.sh"
+    shots_script = shots_script_path.read_text(encoding="utf-8") if shots_script_path.is_file() else ""
+    shots_test_path = root / "UITests/AppStoreScreenshotTests.swift"
+    shots_test = shots_test_path.read_text(encoding="utf-8") if shots_test_path.is_file() else ""
+    audit.check("App Store screenshot workflow captures iPhone and iPad sets",
+                "workflow_dispatch" in shots_workflow and "macos-26" in shots_workflow
+                and all(token in shots_workflow for token in ["iphone", "iphone-medium", "ipad",
+                                                              "scripts/capture-app-store-screenshots.sh"])
+                and all(token in shots_script for token in [
+                    "export-xcresult-screenshots.py", "FTCTeamHubUITests/AppStoreScreenshotTests",
+                    "status_bar", "iPhone 17 Pro Max", "iPad Pro 13-inch", "iphone-medium"])
+                and all(token in (root / "scripts/export-xcresult-screenshots.py").read_text(encoding="utf-8")
+                        for token in ["iphone-medium", "1206, 2622", "2064, 2752"])
+                and all(name in shots_test for name in [
+                    "01-home-dark", "02-match-day-brief-dark", "03-hub-dark",
+                    "04-invite-ready-dark", "05-team-chat-dark", "06-scouting-light",
+                    "07-work-tasks-light", "08-team-access-light", "--ui-testing-membership"]))
 
     stored_updated: list[str] = []
     for name in ["App", "Core", "Features", "Shared", "Previews"]:
