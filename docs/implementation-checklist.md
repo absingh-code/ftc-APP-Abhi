@@ -1,7 +1,7 @@
 # Master Specification — Requirement Traceability
 
 Source: `FTC-Team-Hub-2.0-ULTIMATE-MASTER-PROMPT.txt` (185,153 bytes, sections 1–57).
-Source tree: Wild Circuits Team Hub 2.0 (11). CI run `50586177643` (commit `bac18cc`) passed all four jobs and built two verified unsigned 2.0 (11) IPAs with 20 unit + 2 native integration + 10 UI tests and 176/176 emulator tests. The December 21 overhaul (commit `b8b7781`) adds a `TeamOnboardingBackend` seam and 15 direct Swift tests for `createTeam`/`acceptInvite` (35 unit tests total), invite links preserved through sign-in, the `HubMark` vector logo and regenerated app icon/launch image, light/dark design tokens, curated accents, the Appearance studio, and rebuilt sign-in, Team Access, Home and Hub screens. No Firestore rules, indexes or schemas changed. CI run `50932046680` on commit `19e5d12` passes all four jobs with 38 unit-bundle tests (21 general + 2 native integration + 15 direct onboarding), 13 UI tests and 176/176 emulator tests; both unsigned 2.0 (11) IPAs are built and the 23 simulator captures were refreshed from run `50910349742` (`5e1e9c5`), including Hub, the invite sheet, Team Access Join/Create and the Appearance studio with the Cobalt accent and the Clock control and selected 24-hour pill above the floating tab bar. `5e1e9c5` splits the Team Access and studio UI tests, trims the sign-in hero and studio copy, applies studio changes instantly, makes the launch view static and adds Home pull-to-refresh through `CompetitionWorkspace.refreshAll()`. `19e5d12` adds the Home next-match loading skeleton and Schedule unavailable Retry, makes `refreshAll()` the single refresh path, adds `testRefreshAllBypassesCacheAndPublishesFreshEvents` and asserts the floating tab bar exists in the studio UI test. The files in `release/` are the 1.5 (10) archives from `bc05ca7`. The live backend `wild-circuits-team-hub` is provisioned and REST smoke-tested.
+Source tree: Wild Circuits Team Hub 2.0 (11). CI run `50586177643` (commit `bac18cc`) passed all four jobs and built two verified unsigned 2.0 (11) IPAs with 20 unit + 2 native integration + 10 UI tests and 176/176 emulator tests. The December 21 overhaul (commit `b8b7781`) adds a `TeamOnboardingBackend` seam and 15 direct Swift tests for `createTeam`/`acceptInvite` (35 unit tests total), invite links preserved through sign-in, the `HubMark` vector logo and regenerated app icon/launch image, light/dark design tokens, curated accents, the Appearance studio, and rebuilt sign-in, Team Access, Home and Hub screens. No Firestore rules, indexes or schemas changed. CI run `50932046680` on commit `19e5d12` passes all four jobs with 38 unit-bundle tests (21 general + 2 native integration + 15 direct onboarding), 14 UI tests (Dec 23 run) and 176/176 emulator tests; both unsigned 2.0 (11) IPAs are built and the 23 simulator captures were refreshed from run `50910349742` (`5e1e9c5`), including Hub, the invite sheet, Team Access Join/Create and the Appearance studio with the Cobalt accent and the Clock control and selected 24-hour pill above the floating tab bar. `5e1e9c5` splits the Team Access and studio UI tests, trims the sign-in hero and studio copy, applies studio changes instantly, makes the launch view static and adds Home pull-to-refresh through `CompetitionWorkspace.refreshAll()`. `19e5d12` adds the Home next-match loading skeleton and Schedule unavailable Retry, makes `refreshAll()` the single refresh path, adds `testRefreshAllBypassesCacheAndPublishesFreshEvents` and asserts the floating tab bar exists in the studio UI test. On Dec 23, commit `07595fb` (CI run `51236013009`) replaces the stretched launch image with a full-bleed obsidian launch splash and a code-drawn text-free frosted orb, redraws `HubMark` slimmer with a new opaque icon, moves to the Alabaster/Obsidian & Titanium palettes with monochrome Obsidian as the default accent, and adds smoother press, segment and root transitions. All four jobs pass with 38 unit-bundle tests, 14 UI smoke tests (including `testLaunchSplash`), 176/176 emulator tests and two verified unsigned 2.0 (11) IPAs; the 24 captures were refreshed from that run. The files in `release/` are the 1.5 (10) archives from `bc05ca7`. The live backend `wild-circuits-team-hub` is provisioned and REST smoke-tested.
 
 **Status key**
 
@@ -35,15 +35,15 @@ Nothing below is marked Verified on the strength of a view existing. Where a cla
 - Implemented: native navigation, SF Symbols, Dynamic Type, light/dark/system appearance, one team accent, tabular numerals, grouped forms, safe-area-aware layouts, 44-point minimum targets.
 - Applied principles from Reminders, Messages, Apple Sports, and Apple data-entry guidance named in the brief.
 - Not possible: pixel comparison. The two original screenshots and four December 5 reference images are not present in either repository or this workspace.
-- Evidence: `docs/design-system.md`, 23 simulator captures.
+- Evidence: `docs/design-system.md`, 24 simulator captures.
 
 ### 3. Launch and first-run experience
 
 **Status: Implemented (known deviation)**
 
-- Static `UILaunchScreen` with the team mark and matching background color.
-- In-app branded launch overlay that fades into the app.
-- **Deviation:** the overlay holds for 1.85 seconds (150 ms with Reduce Motion). This is an artificial wait; see known limitations.
+- Static `UILaunchScreen` shows only the obsidian `LaunchBackground` color (`#07070A`); the old launch image is removed.
+- In-app splash: full-bleed obsidian field, soft radial titanium sheen and a small code-drawn frosted-glass orb centered with no text; holds at least 1.2 s and crossfades into the app over 0.6 s (UI-test launches hold it still for the `testLaunchSplash` capture). Reduce Motion shows the orb at rest.
+- **Deviation:** the splash holds for at least 1.2 seconds on every launch; this is a deliberate brand moment, not a network wait. See known limitations.
 - First-run sign-in explains the team workspace, Google option, email option, and invitation path.
 
 ### 4. Event and match center
@@ -201,15 +201,16 @@ Nothing below is marked Verified on the strength of a view existing. Where a cla
 
 **Status: Implemented**
 
-- Dark-first native palette, light appearance, launch background per appearance, team mark, consistent accent.
-- Exact reference matching: blocked by missing images.
+- Alabaster & Titanium light palette (`#F5F5F7` canvas, white cards) and Obsidian & Titanium dark palette (`#07070A` canvas, `#111114` cards) with 1px hairlines; launch background is obsidian in both appearances; slim `HubMark` and matching opaque icon; monochrome Obsidian default accent with Signal, Cobalt and Emerald options in the Appearance studio.
+- Full-bleed obsidian splash with a code-drawn frosted-glass orb and no text; verified at rest by the `testLaunchSplash` capture (`launch-splash-dark.png`).
+- Exact reference matching: blocked by missing images; the splash follows the written brief (obsidian field, centered frosted orb, no text) rather than an image reference.
 
 ### 25. Release evidence
 
 **Status: Partial**
 
-- 23 real simulator captures, test logs, the simulator screenshot manifest, binary verification, source manifest, and this documentation.
-- Missing: physical-device captures, signed-install evidence, live-account captures, reference side-by-sides.
+- 24 real simulator captures (run `51236013009`, commit `07595fb`), test logs, the simulator screenshot manifest, binary verification of both unsigned 2.0 (11) IPAs, source manifest (79 files), and this documentation.
+- Missing: physical-device captures, signed-install evidence, live-account captures, the splash transition in motion, reference side-by-sides.
 
 ---
 
@@ -259,7 +260,7 @@ Nothing below is marked Verified on the strength of a view existing. Where a cla
 
 - Sign-in, Home, Events, event detail, match detail, Scout, report form, Teams, team profile, compare, shortlist, Hub, tasks, notebook, ideas, inventory, issues, readiness, practice, film, assistant, chat, settings, sync.
 - 2.0 adds Operations overview, Finance overview/editor/category editor, Procurement list/editor, Part plan list/editor and Meetings list/editor. Home and Hub were recomposed around the Console layer.
-- Rulebook, document-library and PDF report screens do not exist. The 23 2.0 CI captures cover launch, sign-in/verification, Home, Work, scouting, teams, chat, practice, robot issue, readiness, engineering sprint, settings, Hub, the invite sheet, Team Access Join/Create and the Appearance studio with Cobalt; Operations, coordinator finance, account deletion, real team creation, the dark studio, other accents and the remaining views have compiled but are not captured on a device.
+- Rulebook, document-library and PDF report screens do not exist. The 24 2.0 CI captures cover the launch splash, sign-in/verification, Home, Work, scouting, teams, chat, practice, robot issue, readiness, engineering sprint, settings, Hub, the invite sheet, Team Access Join/Create and the Appearance studio with Cobalt; Operations, coordinator finance, account deletion, real team creation, the dark studio, the Signal and Emerald accents and the remaining views have compiled but are not captured on a device.
 
 ### 32. Launch, authentication, and brand
 
@@ -417,7 +418,7 @@ Nothing below is marked Verified on the strength of a view existing. Where a cla
 - 1.5 evidence: compile, 14 app unit + 1 native integration, 10 UI smoke, 9 rules/collaboration, provider schema, binary checks, index JSON validation.
 - 2.0 source evidence: `swift-sanity.py` structural checks; 176/176 Firebase emulator tests (14 collaboration + 162 edge cases: coordinator-only finance reads/writes, any-team creation and code-based invites, Google and email/password Auth emulator sessions, active-member role preservation, unverified denial, revoke/re-invite/rejoin, 17-member and multi-team isolation, finance validation bounds, part plan/meeting roles, restore routing); finance arithmetic and parsing unit tests in source; static audit and manifest.
 - 2.0 CI evidence (run `50586177643`, commit `bac18cc`): all four jobs pass; 20 unit + 2 native integration + 10 UI smoke tests; two unsigned 2.0 (11) IPAs verified; live backend REST smoke test passed (cleaned up); 176/176 emulator tests.
-- 2.0 redesign CI evidence (run `50932046680`, commit `19e5d12`): all four jobs pass; 38 unit-bundle tests (21 general + 2 native integration + 15 direct onboarding, including `testRefreshAllBypassesCacheAndPublishesFreshEvents`) + 13 UI smoke tests; 176/176 emulator tests; both unsigned 2.0 (11) IPAs uploaded; 23 simulator captures of the December 21 UI from run `50910349742` (including Hub, the invite sheet, Team Access Join/Create and the Appearance studio with Cobalt and the Clock control and selected 24-hour pill above the floating tab bar).
+- 2.0 redesign CI evidence (run `50932046680`, commit `19e5d12`): all four jobs pass; 38 unit-bundle tests (21 general + 2 native integration + 15 direct onboarding, including `testRefreshAllBypassesCacheAndPublishesFreshEvents`) + 13 UI smoke tests; 176/176 emulator tests; both unsigned 2.0 (11) IPAs uploaded; 23 simulator captures of the December 21 UI from run `50910349742` (including Hub, the invite sheet, Team Access Join/Create and the Appearance studio with Cobalt and the Clock control and selected 24-hour pill above the floating tab bar). Latest: run `51236013009` on commit `07595fb` (December 23 Obsidian & Titanium pass) passes all four jobs with 38 unit-bundle tests, 14 UI smoke tests and 176/176 emulator tests; both downloaded unsigned 2.0 (11) IPAs pass `verify-ipa.py`; the 24 simulator captures from that run (including the launch splash) are in `docs/screenshots/`.
 - Still not run for 2.0: signed archive, physical-device install, interactive live Google/Apple/email auth, account deletion, VoiceOver, camera, push, MLX on device, real scrimmage, reference comparison, iPad screenshots.
 
 ### 54. Unsigned IPA delivery

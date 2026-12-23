@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Team Hub — FTC Engineering Portfolio</title>
-<meta name="description" content="Team Hub engineering portfolio: three merged repositories, timeline, 23 real 2.0 CI screenshots, native SwiftUI app with a bespoke December 21 redesign, live shared backend, 176 emulator tests, 35 unit tests and App Store readiness audit.">
+<meta name="description" content="Team Hub engineering portfolio: three merged repositories, timeline, 24 real 2.0 CI screenshots, native SwiftUI app with the December 23 Obsidian & Titanium design pass, live shared backend, 176 emulator tests, 38 unit-bundle tests and App Store readiness audit.">
 <meta name="theme-color" content="#0A0A0C">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230A0A0C'/%3E%3Cg fill='%23F4F4F5'%3E%3Cpath d='M12 21l8-8h6v46h-14z'/%3E%3Cpath d='M42 9h14v38l-8 8h-6z'/%3E%3Cpath d='M22 31l20-14v16l-20 14z'/%3E%3C/g%3E%3C/svg%3E">
 <style>
@@ -226,14 +226,14 @@
         <p class="lede">Three original repositories, 229 upstream commits, one native SwiftUI workspace for FIRST Tech Challenge teams. This portfolio explains how the app evolved, shows the real 2.0 CI captures, and tracks the app from coordinator-only finance privacy to a live shared backend, direct onboarding tests, a bespoke design system and App Store preparation.</p>
         <div class="pills">
           <span class="pill good">176/176 emulator tests</span>
-          <span class="pill good">36 unit + 2 native + 13 UI tests</span>
+          <span class="pill good">38 unit + 2 native + 14 UI tests</span>
           <span class="pill">2.0 (11) CI build</span>
           <span class="pill">Bespoke Dec 21 redesign</span>
           <span class="pill warn">Signed build pending Apple Developer</span>
         </div>
         <div class="cta-row">
           <a class="btn primary" href="#timeline">View timeline</a>
-          <a class="btn" href="#screenshots">23 real screenshots</a>
+          <a class="btn" href="#screenshots">24 real screenshots</a>
           <a class="btn" href="#readiness">App Store readiness</a>
         </div>
       </div>
@@ -247,7 +247,7 @@
     <div class="stats" aria-label="Portfolio statistics">
       <div class="stat"><b>3</b><span>repositories merged with history</span></div>
       <div class="stat"><b>229</b><span>upstream commits preserved</span></div>
-      <div class="stat"><b>23</b><span>real 2.0 CI simulator captures</span></div>
+      <div class="stat"><b>24</b><span>real 2.0 CI simulator captures</span></div>
       <div class="stat"><b>176</b><span>Firestore/Auth emulator tests pass</span></div>
     </div>
   </section>
@@ -389,7 +389,15 @@
         <div class="body">
           <h3>Direct onboarding tests, bespoke UI overhaul and full-stack sweep</h3>
           <p>Commit <code>b8b7781</code> adds a <code>TeamOnboardingBackend</code> seam and 15 direct Swift tests for <code>createTeam</code> and <code>acceptInvite</code> (35 unit tests total), plus invite links that survive sign-in and auto-join. The UI is rebuilt: two flagship surface modes (Editorial Stone &amp; Alabaster and Tactile Obsidian) with 1px hairlines, curated accent tokens (Signal Orange #F26419, Cobalt #2563EB, Emerald, Obsidian), the bespoke <code>HubMark</code> vector logo and matching app icon, an Appearance studio with live preview, a dual-mode Join/Create Team Access flow with inline validation and copy pills, and focus-first Home and Hub layouts. The membership refresh race is fixed; no Firestore rules or schemas changed. <span id="dec21-ci">Run <code>50932046680</code> on commit <code>19e5d12</code> passes all four jobs: 38 unit-bundle tests (21 general + 2 native integration + 15 direct onboarding) and 13 UI smoke tests pass, 176/176 emulator tests pass, both unsigned 2.0 (11) IPAs are built; the 23 simulator captures were refreshed from run <code>50910349742</code> (<code>5e1e9c5</code>). Commit <code>5e1e9c5</code> splits the Team Access and studio UI tests, adds bottom tab-bar clearance to the studio and scrolls the studio capture so the Clock control and its selected 24-hour pill sit above the floating tab bar, shortens the sign-in hero and studio copy, applies studio changes instantly, makes the launch view static and adds Home pull-to-refresh through <code>CompetitionWorkspace.refreshAll()</code> with the cache bypassed. Commit <code>19e5d12</code> adds the Home loading skeleton and a Schedule unavailable Retry, makes <code>refreshAll()</code> the single refresh path, adds <code>testRefreshAllBypassesCacheAndPublishesFreshEvents</code> and makes the studio UI test assert the floating tab bar exists. Commits <code>68dd0f5</code> and <code>5bf4193</code> add six UI-test captures (Hub, invite sheet, Team Access Join/Create, Appearance studio with Cobalt), redraw the Google G from the official four-color geometry, and fix three problems the captures showed: hidden Join/Create segment labels, disabled actions that still looked tappable, and an invite toast that covered the Invitation ready card. The first CI run on <code>b8b7781</code> caught a compile error in the Hub invite sheet (fixed in <code>f40fc85</code>); the second caught a Hub navigation regression that caused a SwiftData update loop on Pit screens plus an invite-role message mismatch, both fixed in <code>94138ae</code>.</span></p>
-          <div class="chips"><span class="tag">38 tests in unit bundle</span><span class="tag">15 direct onboarding tests</span><span class="tag">HubMark vector</span><span class="tag">vector Google button</span><span class="tag">Appearance studio</span><span class="tag">5e1e9c5</span><span class="tag">23 fresh captures</span></div>
+          <div class="chips"><span class="tag">38 tests in unit bundle</span><span class="tag">15 direct onboarding tests</span><span class="tag">HubMark vector</span><span class="tag">vector Google button</span><span class="tag">Appearance studio</span><span class="tag">5e1e9c5</span><span class="tag">23 captures (Dec 21)</span></div>
+        </div>
+      </article>
+      <article class="era current">
+        <div class="when">DEC 23<br>2026</div>
+        <div class="body">
+          <h3>Obsidian &amp; Titanium launch pass</h3>
+          <p>Commit <code>07595fb</code> replaces the stretched launch image with a full-bleed obsidian launch splash: a code-drawn, text-free frosted-glass orb centered in a soft radial titanium sheen, held at least 1.2 s and crossfaded into the app. <code>HubMark</code> is redrawn slimmer with a matching opaque icon; light Alabaster and dark Obsidian surfaces use cooler tokens; monochrome Obsidian becomes the default accent with Signal, Cobalt and Emerald kept as options; press, segment and root stage transitions are smoother. CI run <code>51236013009</code> passes all four jobs with 38 unit-bundle tests, 14 UI smoke tests and 176/176 emulator tests, and both unsigned 2.0 (11) IPAs pass <code>verify-ipa.py</code>.</p>
+          <div class="chips"><span class="tag">38 tests in unit bundle</span><span class="tag">14 UI smoke tests</span><span class="tag">launch splash capture</span><span class="tag">monochrome default</span><span class="tag">07595fb</span><span class="tag">24 fresh captures</span></div>
         </div>
       </article>
     </div>
@@ -400,11 +408,11 @@
       <div>
         <p class="eyebrow">Screenshot gallery</p>
         <h2>Real 2.0 CI captures</h2>
-        <p>23 real simulator captures from commit <code>5e1e9c5</code> (CI run <code>50910349742</code>), iPhone 17 Pro, iOS 26.2, exported from the CI simulator-results artifact. They show the December 21 redesign: the <code>HubMark</code> logo, stone and obsidian surfaces, Signal Orange accent, rebuilt sign-in with the four-color vector Google button, focus-first Home, Hub with the invite action, the invite sheet before and after Create Invitation is tapped, Team Access Join and Create, the Appearance studio with the Cobalt accent and the Clock control set to 24-hour, both above the floating tab bar, plus the refreshed Settings, verify-email, scouting, chat, practice, readiness, Robot Issue, sprint and watchlist screens. Click any capture to enlarge it.</p>
+        <p>24 real simulator captures from commit <code>07595fb</code> (CI run <code>51236013009</code>), iPhone 17 Pro, iOS 26.2, exported from the CI simulator-results artifact. They show the December 23 "Obsidian &amp; Titanium" pass: the full-bleed obsidian launch splash with a small centered frosted-glass orb and no text, the slimmer <code>HubMark</code>, cooler obsidian and alabaster surfaces, and monochrome Obsidian as the default accent. The gallery also covers the rebuilt sign-in with the four-color vector Google button, focus-first Home, Hub with the invite action, the invite sheet before and after Create Invitation is tapped, Team Access Join and Create, the Appearance studio with the Cobalt accent and the Clock control set to 24-hour, both above the floating tab bar, plus the refreshed Settings, verify-email, scouting, chat, practice, readiness, Robot Issue, sprint and watchlist screens. Click any capture to enlarge it.</p>
       </div>
     </div>
     <div class="filters" role="group" aria-label="Filter screenshots">
-      <button class="filter-btn" data-filter="all" aria-pressed="true">All 23</button>
+      <button class="filter-btn" data-filter="all" aria-pressed="true">All 24</button>
       <button class="filter-btn" data-filter="home" aria-pressed="false">Home &amp; match day</button>
       <button class="filter-btn" data-filter="competition" aria-pressed="false">Competition</button>
       <button class="filter-btn" data-filter="engineering" aria-pressed="false">Engineering</button>
@@ -413,7 +421,7 @@
     </div>
     <div class="gallery" id="gallery"></div>
     <div class="callout">
-      <strong>Honest gaps:</strong> no UI screenshots are committed for the Sep–Oct prototype or classic app. The 23 captures show the redesigned 2.0 UI on one device size (iPhone 17 Pro, iOS 26.2), including Hub, the invite sheet, Team Access Join/Create and the Appearance studio with Cobalt. They do not include the dark studio, the Emerald or Obsidian accents, other surface modes, Operations, live-account screens or any device, iPad, compact iPhone, landscape or VoiceOver view. App Store screenshots must still be captured from the signed build. See <code>portfolio/screenshots.md</code> and <code>docs/screenshots/README.md</code>.
+      <strong>Honest gaps:</strong> no UI screenshots are committed for the Sep–Oct prototype or classic app. The 24 captures show the redesigned 2.0 UI on one device size (iPhone 17 Pro, iOS 26.2), including the launch splash, Hub, the invite sheet, Team Access Join/Create and the Appearance studio with Cobalt. They do not include the splash in motion, the dark studio, the Signal or Emerald accents, other surface modes, Operations, live-account screens or any device, iPad, compact iPhone, landscape or VoiceOver view. App Store screenshots must still be captured from the signed build. See <code>portfolio/screenshots.md</code> and <code>docs/screenshots/README.md</code>.
     </div>
   </section>
 
@@ -484,6 +492,7 @@
           <li>Repository live at <a href="https://github.com/absingh-code/ftc-APP-Abhi">absingh-code/ftc-APP-Abhi</a> (renamed from <code>ftc-engineering-portfolio</code>); Privacy Policy, Support and issue links verified HTTP 200 on 2026-12-20.</li>
           <li>Team create/join edge cases fixed in commit <code>bac18cc</code>: clear errors, role validation, no active-role downgrade and opening the newly joined team; real email/password setup, join and rejoin flows pass in the emulator. Commits <code>b8b7781</code>, <code>f40fc85</code> and <code>94138ae</code> add 15 direct Swift tests for <code>createTeam</code>/<code>acceptInvite</code> (35 unit tests total), invite links preserved through sign-in, the bespoke <code>HubMark</code> logo and app icon, stone/obsidian design tokens, curated accents, the Appearance studio and rebuilt sign-in, Team Access, Home and Hub screens.</li>
           <li>Dec 21 overhaul CI: <span id="dec21-ci-verified">run <code>50932046680</code> on commit <code>19e5d12</code> passes all four jobs: 38 unit-bundle tests (21 general + 2 native integration + 15 direct onboarding) and 13 UI smoke tests pass, 176/176 emulator tests pass, both unsigned 2.0 (11) IPAs are built; the 23 simulator captures were refreshed from run <code>50910349742</code> (<code>5e1e9c5</code>).</span></li>
+          <li>Dec 23 launch pass CI: <span id="dec23-ci-verified">run <code>51236013009</code> on commit <code>07595fb</code> passes all four jobs: 38 unit-bundle tests (21 general + 2 native integration + 15 direct onboarding) and 14 UI smoke tests (including <code>testLaunchSplash</code>) pass, 176/176 emulator tests pass, both downloaded unsigned 2.0 (11) IPAs pass <code>verify-ipa.py</code>; the 24 captures were refreshed from that run and include <code>launch-splash-dark.png</code>.</span></li>
           <li>SwiftData <code>updated</code> timestamp bug fixed across nine models with a regression test; Accessibility XXXL sign-in layout fixed; artificial launch overlay removed.</li>
           <li>Sign in with Apple and account deletion compiled in 2.0 CI IPAs.</li>
           <li>Static audit checks all of the above plus 176/176 emulator tests passing.</li>
@@ -495,7 +504,7 @@
           <li>Join the Apple Developer Program (Hack Club Cider grant or paid); enable Sign in with Apple capability and Firebase Apple provider; signed archive with distribution profile.</li>
           <li>Device/TestFlight matrix: interactive Google/Apple/email sign-in, verification email, password reset, team creation, invites, roles, finance denial, account deletion, offline, camera, film, MLX, VoiceOver/large text, iPad.</li>
           <li>Verify tab bar clearance, large text and VoiceOver on a signed physical device.</li>
-          <li>App Store screenshots for required iPhone and iPad sizes from the signed build (the 23 CI captures are internal simulator evidence); also capture the dark Appearance studio, other accents, Operations, live-account screens and iPad/compact layouts.</li>
+          <li>App Store screenshots for required iPhone and iPad sizes from the signed build (the 24 CI captures are internal simulator evidence); also capture the splash transition in motion, the dark Appearance studio, the Signal and Emerald accents, Operations, live-account screens and iPad/compact layouts.</li>
           <li>App Store Connect metadata, App Privacy answers, age rating, export compliance, demo reviewer accounts, TestFlight and Xcode privacy report.</li>
           <li>Enable App Check; migrate legacy finance records only if importing old <code>records</code> data.</li>
         </ul>
@@ -540,7 +549,7 @@ open FTCTeamHub.xcodeproj
         <p style="margin-top:10px">No Firebase file download is needed. The live public client config is tracked in <code>Resources/GoogleService-Info.plist</code>.</p>
         <p style="margin-top:12px">Full signed-export steps: <code>docs/signed-build.md</code>. Build and emulator verification: <code>docs/release.md</code>.</p>
         <div class="kicker" style="margin-top:18px">Current evidence</div>
-        <p>176/176 Firestore/Auth emulator tests pass · CI run <code>50932046680</code> on commit <code>19e5d12</code> passes all four jobs: 38 unit-bundle tests (21 general + 2 native integration + 15 direct onboarding) and 13 UI tests pass, two unsigned 2.0 (11) IPAs are built, and the 23 screenshots are from run <code>50910349742</code> · Swift sanity passes (68 files, 255 types, 24 models, 51 views) · static audit 0 failures (81-file 2.0 manifest, incl. brand mark, tokens, studio, onboarding seam, URL scheme, vector <code>GoogleGlyph</code> sign-in button, Hub <code>HubArea</code> navigation guard, split Team Access/studio tests, studio drag and tab-bar assertion, no decorative gradients/glows/sparkle icons, Home pull-to-refresh and the Home loading skeleton/error Retry) · app icon regenerated with <code>scripts/make-app-icon.py</code> · live backend REST smoke test passed.</p>
+        <p>176/176 Firestore/Auth emulator tests pass · CI run <code>51236013009</code> on commit <code>07595fb</code> passes all four jobs: 38 unit-bundle tests (21 general + 2 native integration + 15 direct onboarding) and 14 UI tests (including <code>testLaunchSplash</code>) pass, two unsigned 2.0 (11) IPAs are built and verified with <code>verify-ipa.py</code>, and the 24 screenshots are from run <code>51236013009</code> · Swift sanity passes (68 files, 257 types, 24 models, 52 views) · static audit 0 failures (79-file 2.0 manifest, incl. slim brand mark, obsidian launch splash, launch-only gradients, tilt-free press feedback, monochrome default, tokens, studio, onboarding seam, URL scheme, vector <code>GoogleGlyph</code> sign-in button, Hub <code>HubArea</code> navigation guard, split Team Access/studio tests, studio drag and tab-bar assertion, no decorative gradients/glows/sparkle icons, Home pull-to-refresh and the Home loading skeleton/error Retry) · app icon regenerated with <code>scripts/make-app-icon.py</code> · live backend REST smoke test passed.</p>
       </div>
     </div>
   </section>
@@ -585,14 +594,15 @@ open FTCTeamHub.xcodeproj
 <script>
 (function () {
   const shots = [
-    { file: "today-light.png", title: "Home, light", category: "home", caption: "Home tab in light appearance with next-match surface and quick actions." },
+    { file: "launch-splash-dark.png", title: "Launch splash, dark", category: "home", caption: "Full-bleed obsidian launch field with a small code-drawn frosted-glass orb centered in a soft halo and no text." },
+    { file: "today-light.png", title: "Home, light", category: "home", caption: "Home tab in light appearance with the monochrome Obsidian accent, next-match surface and quick actions." },
     { file: "home-dark.png", title: "Home with next match, dark", category: "home", caption: "Home in dark appearance with the next-match hero and supporting tiles." },
     { file: "match-day-brief-dark.png", title: "Match Day Brief, dark", category: "home", caption: "Match Day Brief with scheduled match details." },
     { file: "teams-watchlist-dark.png", title: "Teams watchlist, dark", category: "home", caption: "Account-private teams watchlist after save, remove and undo." },
     { file: "scouting-light.png", title: "Match Draft scouting, light", category: "competition", caption: "Scouting form for recording an observation during a match." },
     { file: "profile-light.png", title: "Team 36611 profile, light", category: "competition", caption: "Public team profile and event record." },
     { file: "practice-results-dark.png", title: "Practice Lab results, dark", category: "competition", caption: "Practice session results with completed trial count." },
-    { file: "robot-issue-dark.png", title: "Robot Issue detail, dark", category: "engineering", caption: "Resolved robot issue with History (Reported and Last updated on Dec 21, 2026) above the floating tab bar." },
+    { file: "robot-issue-dark.png", title: "Robot Issue detail, dark", category: "engineering", caption: "Resolved robot issue with History (Reported and Last updated on Dec 23, 2026) above the floating tab bar." },
     { file: "readiness-dark.png", title: "Readiness run, dark", category: "engineering", caption: "Completed robot readiness checklist run." },
     { file: "engineering-sprint-dark.png", title: "Engineering Sprint, dark", category: "engineering", caption: "Engineering sprint workspace for build work." },
     { file: "tasks-light.png", title: "Tasks, light", category: "engineering", caption: "Hub → Work → Tasks list." },
@@ -602,7 +612,7 @@ open FTCTeamHub.xcodeproj
     { file: "invite-teammate-dark.png", title: "Invite Teammate sheet, dark", category: "team", caption: "Invite sheet with email field, role pill and a Create Invitation button that stays disabled until the email is valid." },
     { file: "invite-ready-dark.png", title: "Invitation ready, dark", category: "team", caption: "Invite sheet after tapping Create Invitation: Invitation ready card, workspace code, Copy, Share Invitation and Done." },
     { file: "appearance-cobalt-light.png", title: "Appearance studio with Cobalt, light", category: "team", caption: "Appearance studio: Cobalt swatch and 24-hour pill selected, the Clock control and its detail line visible above the floating tab bar, and the live preview reading 14:30 in Cobalt." },
-    { file: "sign-in-light.png", title: "Sign-in, light", category: "signin", caption: "Redesigned sign-in: HubMark, Team Hub hero, Continue with Email, Apple and Google." },
+    { file: "sign-in-light.png", title: "Sign-in, light", category: "signin", caption: "Redesigned sign-in: slim HubMark, Team Hub hero, monochrome black Email, Apple and Google actions." },
     { file: "email-sign-in-light.png", title: "Email sign-in, light", category: "signin", caption: "Email and password fields on the sign-in screen." },
     { file: "sign-in-accessibility-dark.png", title: "Sign-in at Accessibility XXXL, dark", category: "signin", caption: "Large-text sign-in with the shorter hero: the mark, hero, description, Continue with Email and Apple button stack without clipping; the page scrolls to the remaining provider." },
     { file: "email-verification-dark.png", title: "Verify email error state, dark", category: "signin", caption: "Verification screen after a failed check." },

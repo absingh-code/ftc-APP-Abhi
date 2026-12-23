@@ -122,6 +122,17 @@ Three repositories are merged into one structured repository with preserved Git 
 - **CI:** run `50932046680` on commit `19e5d12` passes all four jobs with 38 unit-bundle tests (21 general + 2 native integration + 15 direct onboarding), 13 UI smoke tests, 176/176 emulator tests and two unsigned 2.0 (11) IPAs; the 23 simulator captures remain the run `50910349742` set.
 - **App Store:** verdict stays **not ready to submit**.
 
+## Era 16 — Obsidian & Titanium launch pass (Dec 23)
+
+- **Launch splash:** `App/WildCircuitsLaunchView.swift` draws a full-bleed obsidian field with a radial titanium sheen and a small 84 pt frosted-glass orb at the exact center, no text. `Info.plist` keeps only `UIColorName = LaunchBackground` in `UILaunchScreen`, removing the launch image that stretched the logo; `TeamHubMark.imageset` is deleted. The root shows the splash during session restore, settles the orb over 0.65 s, holds 1.2 s and crossfades to the first screen over 0.6 s; Reduce Motion and UI-test launches skip the motion.
+- **Slim brand mark and icon:** `HubMark` is redrawn as two slim monoliths joined by a rising bridge; the opaque 1024 RGB app icon is regenerated with the mark at 46% over an obsidian field with a top-centered titanium sheen. `AccentColor` takes the ink tones.
+- **Calmer palette and default accent:** light Alabaster & Titanium (`#F5F5F7` canvas, white cards) and dark Obsidian & Titanium (`#07070A` canvas, `#111114` cards) replace the stone/charcoal values. Monochrome Obsidian becomes the default accent for new installs and fallbacks; Signal, Cobalt and Emerald stay as options in the Appearance studio.
+- **Smoother UI:** root auth/workspace stages crossfade over 0.28 s keyed on a stable stage; press feedback is a 0.975 scale over 0.18 s; segmented pills use `.snappy(duration: 0.26)`; Home quick-action tiles use the 22 pt row radius. UI-test launches skip root motion so captures stay stable.
+- **Tests and audit:** `testLaunchSplash` captures the splash at rest through `--ui-testing-splash` (14 UI smoke tests). `static-audit.py` enforces the obsidian launch config, text-free code-drawn orb, launch-only gradients, new tokens, `.mono` default, splash handoff and 24-screenshot set; manifest regenerated for 79 files. Swift structural check: 68 files, 257 top-level types, 24 models, 52 views. No Firestore rules, indexes or schemas changed.
+- **CI:** run `51236013009` on commit `07595fb` passes all four jobs. GitHub cancelled the `simulator` job twice while waiting for a macOS runner; the third attempt passed with 38 unit-bundle tests, 14 UI smoke tests, 176/176 emulator tests and both unsigned 2.0 (11) IPAs. Both downloaded IPAs passed `verify-ipa.py` with matching SHA-256 values; the built Info.plist carries only `UIColorName = LaunchBackground`.
+- **Screenshots:** the 24 captures in `docs/screenshots/` come from run `51236013009` (`07595fb`), including the new `launch-splash-dark.png`. The splash in motion, dark studio, Signal/Emerald accents, other surface modes, iPad, compact iPhone, VoiceOver and device views are still not captured.
+- **App Store:** verdict stays **not ready to submit**.
+
 ## Screenshot snapshot at this point
 
 | Era | Upstream repository | Captured screenshots available |
@@ -129,6 +140,7 @@ Three repositories are merged into one structured repository with preserved Git 
 | Sep 5–Oct 5 prototype + HIG/desktop branches | `FTC-wildcircuits/FTC-2026-2027` | None committed. Only the app icon and launch storyboard exist. |
 | Oct 10 classic app | `absingh-code/app` | None committed. |
 | Oct 9–Dec 4 native app through 1.5 (10) | `absingh-code/FTCTeamHub` | CI run `47477616515` built the verified unsigned 1.5 IPAs; its 17 captures were superseded in `docs/screenshots/` by the 2.0 run. |
-| Dec 21 Team Hub 2.0 redesign | this repository | **23 real CI simulator captures** (iPhone 17 Pro, iOS 26.2, commit `5e1e9c5`, run `50910349742`; latest CI run `50932046680` on `19e5d12`) in `docs/screenshots/`, refreshed from the earlier Console UI set (run `50231836590`, commit `d814a6d`). Includes Hub, the invite sheet, Team Access Join/Create and the Cobalt Appearance studio with the Clock control and selected 24-hour pill above the floating tab bar; no iPad, compact iPhone, VoiceOver, dark studio, Emerald/Obsidian accent or physical-device captures. |
+| Dec 21 Team Hub 2.0 redesign | this repository | Superseded. 23 CI captures from run `50910349742` (commit `5e1e9c5`). |
+| Dec 23 Team Hub 2.0 Obsidian & Titanium pass | this repository | **24 real CI simulator captures** (iPhone 17 Pro, iOS 26.2, commit `07595fb`, run `51236013009`) in `docs/screenshots/`, including the new launch splash, the slim `HubMark`, the monochrome Obsidian default and the cooler palette. Includes Hub, the invite sheet, Team Access Join/Create and the Cobalt Appearance studio with the Clock control and selected 24-hour pill above the floating tab bar; no iPad, compact iPhone, VoiceOver, dark studio, Signal/Emerald accent or physical-device captures. |
 
-See [screenshots.md](screenshots.md) for all 23 images and their notes.
+See [screenshots.md](screenshots.md) for all 24 images and their notes.
