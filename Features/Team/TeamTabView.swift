@@ -187,7 +187,7 @@ struct TeamTabView: View {
                         .truncationMode(.middle)
                 }
                 Spacer(minLength: DS.Spacing.sm)
-                Link(destination: URL(string: "https://ftc-events.firstinspires.org/team/\(team.number)")!) {
+                Link(destination: AppLinks.firstTeamURL(team.number) ?? URL(string: "https://www.firstinspires.org")!) {
                     HStack(spacing: 4) {
                         Text("FIRST profile")
                         Image(systemName: "arrow.up.right").font(.caption2.weight(.bold)).accessibilityHidden(true)
@@ -531,26 +531,28 @@ struct AccountSettingsView: View {
                     LabeledContent("Name", value: user.name)
                     if !user.email.isEmpty { LabeledContent("Email", value: user.email) }
                     if let team = auth.team { LabeledContent("Team role", value: team.roleLabel) }
-                    if auth.isPhoneConfigured {
-                        NavigationLink {
-                            PhoneVerificationView(uid: user.id)
-                        } label: {
-                            LabeledContent("Phone verification", value: auth.phoneVerified ? "Verified" : "Optional")
-                        }
-                    }
                 } header: {
                     ConsoleEyebrow(text: "Account").textCase(nil)
+                } footer: {
+                    Text("We ask only for the email and display name needed to sign in and identify you to your team. We never ask for a phone number or birthday.")
+                        .font(.footnote)
+                        .foregroundStyle(DS.Color.muted)
                 }
             }
             Section {
                 let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "—"
                 let build = Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? "—"
                 LabeledContent("Version", value: "\(version) (\(build))")
-                Link("Privacy Policy", destination: URL(string: "https://github.com/absingh-code/ftc-APP-Abhi/blob/main/docs/app-store/privacy-policy.md")!)
-                Link("Support", destination: URL(string: "https://github.com/absingh-code/ftc-APP-Abhi/blob/main/docs/app-store/support.md")!)
-                Link("Report an App Issue", destination: URL(string: "https://github.com/absingh-code/ftc-APP-Abhi/issues")!)
+                LegalBrowserRow(title: "Privacy Policy", systemImage: "hand.raised", url: AppLinks.PRIVACY_POLICY_URL)
+                LegalBrowserRow(title: "Terms of Use", systemImage: "doc.text", url: AppLinks.TERMS_URL)
+                LegalBrowserRow(title: "Support / Contact Us", systemImage: "questionmark.circle", url: AppLinks.SUPPORT_URL)
+                LegalBrowserRow(title: "Report an App Issue", systemImage: "exclamationmark.bubble", url: AppLinks.ISSUES_URL)
             } header: {
-                ConsoleEyebrow(text: "App").textCase(nil)
+                ConsoleEyebrow(text: "Legal & Support").textCase(nil)
+            } footer: {
+                Text("Team Hub is 100% free. There are no subscriptions, in-app purchases, ads or tracking. We do not sell your data.")
+                    .font(.footnote)
+                    .foregroundStyle(DS.Color.muted)
             }
             if let googleID = auth.previousGoogleID {
                 Section {
@@ -583,6 +585,10 @@ struct AccountSettingsView: View {
                     Button("Delete Account", role: .destructive) { showingDeletion = true }
                 }
                 Button("Sign Out", role: .destructive) { signOut = true }
+            } footer: {
+                Text("Deleting your account permanently removes your sign-in, profile, memberships and device copies. Shared team records stay with your team.")
+                    .font(.footnote)
+                    .foregroundStyle(DS.Color.muted)
             }
         }
         .listStyle(.insetGrouped)

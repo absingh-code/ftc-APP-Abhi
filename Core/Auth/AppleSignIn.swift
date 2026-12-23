@@ -192,6 +192,7 @@ enum AccountLocalData {
 
         let defaults = UserDefaults.standard
         defaults.removeObject(forKey: "last-team-" + uid)
+        defaults.removeObject(forKey: AIOutputReportStore.storageKey)
         if let owner = defaults.string(forKey: "legacyWorkspaceOwner"), accountIDs.contains(owner) {
             let legacy = ModelConfiguration(schema: WorkspaceStore.legacy, isStoredInMemoryOnly: false,
                                             cloudKitDatabase: .none)

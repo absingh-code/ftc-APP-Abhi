@@ -220,8 +220,11 @@ def main() -> int:
         "firebase/edge-cases.test.mjs", "Resources/PrivacyInfo.xcprivacy",
         "Resources/GoogleService-Info.plist",
         "docs/app-store/README.md", "docs/app-store/privacy-policy.md",
-        "docs/app-store/support.md", "docs/app-store/app-store-listing.md",
+        "docs/app-store/terms-of-use.md", "docs/app-store/support.md", "docs/app-store/app-store-listing.md",
         "docs/app-store/review-notes.md", "docs/app-store/submission-runbook.md",
+        "APP_STORE_SUBMISSION_GUIDE.md",
+        "Shared/AppLinks.swift", "Shared/LegalViews.swift",
+        "Shared/Utilities/ContentSafety.swift", "Features/Film/AIDisclosureViews.swift",
         ".github/workflows/app-store.yml", ".github/workflows/app-store-screenshots.yml",
         "scripts/build-app-store-ipa.sh", "scripts/ExportOptions.app-store.plist.example",
         "scripts/capture-app-store-screenshots.sh", "scripts/export-xcresult-screenshots.py",
@@ -349,7 +352,17 @@ def main() -> int:
         except (OSError, ValueError, TypeError, AttributeError):
             obsidian_launch = False
         audit.check("launch background color is deep obsidian", obsidian_launch)
-        audit.check("camera purpose string present", bool(info.get("NSCameraUsageDescription")))
+        camera_purpose = info.get("NSCameraUsageDescription", "")
+        audit.check("camera purpose string explains the benefit and privacy",
+                    bool(camera_purpose) and len(camera_purpose) >= 80
+                    and "QR" in camera_purpose and "this device" in camera_purpose)
+        usage_keys = {key for key in info if key.startswith("NS") and key.endswith("UsageDescription")}
+        audit.check("only the camera permission is declared", usage_keys == {"NSCameraUsageDescription"},
+                    "; ".join(sorted(usage_keys)))
+        audit.check("no App Tracking Transparency usage key",
+                    "NSUserTrackingUsageDescription" not in info)
+        audit.check("no App Transport Security exceptions in Info.plist",
+                    "NSAppTransportSecurity" not in info and "NSAllowsArbitraryLoads" not in info)
         audit.check("bundle id uses build setting", info.get("CFBundleIdentifier") == "$(PRODUCT_BUNDLE_IDENTIFIER)")
         audit.check("export compliance key declares exempt encryption only",
                     info.get("ITSAppUsesNonExemptEncryption") is False)
@@ -368,14 +381,17 @@ def main() -> int:
             }
             expected_types = {
                 "NSPrivacyCollectedDataTypeName", "NSPrivacyCollectedDataTypeEmailAddress",
-                "NSPrivacyCollectedDataTypePhoneNumber", "NSPrivacyCollectedDataTypeUserID",
+                "NSPrivacyCollectedDataTypeUserID",
                 "NSPrivacyCollectedDataTypeOtherFinancialInfo",
                 "NSPrivacyCollectedDataTypeEmailsOrTextMessages",
                 "NSPrivacyCollectedDataTypeOtherUserContent",
             }
-            audit.check("privacy manifest covers collected data types",
-                        expected_types.issubset(declared_types),
+            audit.check("privacy manifest declares the exact six app-collected data types",
+                        declared_types == expected_types,
                         f"{len(declared_types)} types declared")
+            audit.check("privacy manifest does not declare phone collection or tracking domains",
+                        "NSPrivacyCollectedDataTypePhoneNumber" not in declared_types
+                        and privacy.get("NSPrivacyTrackingDomains") == [])
             accessed = {
                 item.get("NSPrivacyAccessedAPIType"): set(item.get("NSPrivacyAccessedAPITypeReasons", []))
                 for item in privacy.get("NSPrivacyAccessedAPITypes", [])
@@ -433,6 +449,78 @@ def main() -> int:
     audit.check("no private credentials or signing material anywhere (including archive)",
                 not secret_hits and not forbidden, "; ".join((secret_hits + forbidden)[:5]))
 
+    view_model = (root / "Core/Auth/AuthenticationViewModel.swift").read_text(encoding="utf-8") \
+        if (root / "Core/Auth/AuthenticationViewModel.swift").is_file() else ""
+    safety = (root / "Shared/Utilities/ContentSafety.swift").read_text(encoding="utf-8") \
+        if (root / "Shared/Utilities/ContentSafety.swift").is_file() else ""
+    workspace_source = (root / "Core/Data/SharedWorkspace.swift").read_text(encoding="utf-8") \
+        if (root / "Core/Data/SharedWorkspace.swift").is_file() else ""
+    assistant_source = (root / "Features/Film/LocalAssistant.swift").read_text(encoding="utf-8") \
+        if (root / "Features/Film/LocalAssistant.swift").is_file() else ""
+    mlx_source = (root / "Features/Film/MLXQuestionEngine.swift").read_text(encoding="utf-8") \
+        if (root / "Features/Film/MLXQuestionEngine.swift").is_file() else ""
+    audit.check("content safety filter covers chat, team names and AI inputs and outputs",
+                all(marker in safety for marker in ["enum ContentSafety", "static func isUnsafe", "static func filteredAIResponse"])
+                and "ContentSafety.validate(text, field: .message)" in workspace_source
+                and "ContentSafety.validate(teamName, field: .teamName)" in view_model
+                and "ContentSafety.validate(question, field: .question)" in assistant_source
+                and "ContentSafety.filteredAIResponse(response.content)" in assistant_source
+                and "ContentSafety.filteredAIResponse(result.content)" in assistant_source
+                and "ContentSafety.validate(question, field: .question)" in mlx_source
+                and "ContentSafety.filteredAIResponse(output)" in mlx_source)
+    assistant_views = (root / "Features/Film/LocalAssistantViews.swift").read_text(encoding="utf-8") \
+        if (root / "Features/Film/LocalAssistantViews.swift").is_file() else ""
+    disclosure_views = (root / "Features/Film/AIDisclosureViews.swift").read_text(encoding="utf-8") \
+        if (root / "Features/Film/AIDisclosureViews.swift").is_file() else ""
+    audit.check("first-time AI disclosure requires explicit consent and names providers",
+                all(marker in disclosure_views for marker in [
+                    "struct AIDataDisclosureView", "I Agree", "Not Now", "interactiveDismissDisabled",
+                    "Apple Foundation Models", "Hugging Face", "AppLinks.modelDownloadOrigin",
+                    "struct AIDisclosureNotice", "struct AIReportView", "AIOutputReportStore"])
+                and all(marker in assistant_views for marker in [
+                    "aiDataDisclosureAccepted", "showingDisclosure", "AIDataDisclosureView",
+                    "pendingAction", "Report Answer", "AIReportView"]))
+    audit.check("film review gates analyze behind AI consent and reports observations",
+                all(marker in assistant_views for marker in [
+                    "pendingReview", "showingDisclosure", "Report AI Observation", "reportingObservation",
+                    "AIReportView(surface: \"Film review observation\""]))
+    chat_source = (root / "Features/Team/TeamChatView.swift").read_text(encoding="utf-8") \
+        if (root / "Features/Team/TeamChatView.swift").is_file() else ""
+    audit.check("chat messages have visible Report and Block buttons",
+                all(marker in chat_source for marker in [
+                    "Button(\"Report\", systemImage: \"flag\"", "Button(\"Block\", systemImage: \"hand.raised\"",
+                    "onReport:", "onBlock:", "Report Message", "Block Teammate"]))
+    gitignore = (root / ".gitignore").read_text(encoding="utf-8") if (root / ".gitignore").is_file() else ""
+    audit.check(".gitignore excludes env files and signing material",
+                all(pattern in gitignore.splitlines() for pattern in [".env", ".env.*", "*.p8", "*.p12", "*.mobileprovision"]))
+    placeholder_hits: list[str] = []
+    tracking_hits: list[str] = []
+    token_hits: list[str] = []
+    required_reason_hits: list[str] = []
+    for name in ["App", "Core", "Features", "Shared", "Previews"]:
+        folder = root / name
+        if not folder.is_dir():
+            continue
+        for path in folder.rglob("*.swift"):
+            source = path.read_text(encoding="utf-8")
+            relative = path.relative_to(root).as_posix()
+            for marker in ["TODO", "FIXME", "Lorem ipsum", "Coming soon"]:
+                if marker in source:
+                    placeholder_hits.append(f"{relative}:{marker}")
+            for banned in ["import AdSupport", "import AppTrackingTransparency", "ASIdentifierManager", "ATTrackingManager"]:
+                if banned in source:
+                    tracking_hits.append(f"{relative}:{banned}")
+            if re.search(r"UserDefaults[^\n]*(token|password|secret|credential)", source, re.I):
+                token_hits.append(relative)
+            for api in [".contentModificationDateKey", ".creationDateKey", ".contentAccessDateKey", "systemUptime", "mach_absolute_time"]:
+                if api in source:
+                    required_reason_hits.append(f"{relative}:{api}")
+    audit.check("no placeholder text or TODO markers in app sources", not placeholder_hits, "; ".join(placeholder_hits[:5]))
+    audit.check("no IDFA or App Tracking Transparency SDK is used", not tracking_hits, "; ".join(tracking_hits[:5]))
+    audit.check("no tokens or passwords stored in UserDefaults", not token_hits, "; ".join(token_hits[:5]))
+    audit.check("no undeclared file-timestamp or boot-time Required Reason APIs in app sources",
+                not required_reason_hits, "; ".join(required_reason_hits[:5]))
+
     rules = (root / "firebase/firestore.rules").read_text(encoding="utf-8") if (root / "firebase/firestore.rules").is_file() else ""
     for marker in ["verifiedAccount()", "workspaces/{team}", "workspaceUsers/{uid}/memberships", "invites/{address}",
                    "'apple.com'", "administrator(team)", "financeFields", "'financeEntry'", "'bomLine'", "'meeting'",
@@ -446,8 +534,6 @@ def main() -> int:
                 bool(messages_block) and "allow delete: if coordinator(team);" in messages_block.group(1)
                 and "func removeReportedMessage" in moderation)
 
-    view_model = (root / "Core/Auth/AuthenticationViewModel.swift").read_text(encoding="utf-8") \
-        if (root / "Core/Auth/AuthenticationViewModel.swift").is_file() else ""
     audit.check("Sign in with Apple implemented",
                 "func signInWithApple" in view_model and "ASAuthorizationAppleIDRequest" in view_model)
     audit.check("provider reauthentication implemented",
@@ -463,21 +549,74 @@ def main() -> int:
 
     canonical_repo = "https://github.com/absingh-code/ftc-APP-Abhi"
     old_repo = "github.com/absingh-code/ftc-engineering-portfolio"
+    app_links = (root / "Shared/AppLinks.swift").read_text(encoding="utf-8") \
+        if (root / "Shared/AppLinks.swift").is_file() else ""
+    legal_views = (root / "Shared/LegalViews.swift").read_text(encoding="utf-8") \
+        if (root / "Shared/LegalViews.swift").is_file() else ""
     team_source = (root / "Features/Team/TeamTabView.swift").read_text(encoding="utf-8") \
         if (root / "Features/Team/TeamTabView.swift").is_file() else ""
-    audit.check("Settings links use the live repository name",
-                canonical_repo in team_source and old_repo not in team_source
-                and all(path in team_source for path in [
+    auth_view = (root / "Core/Auth/AuthenticationView.swift").read_text(encoding="utf-8") \
+        if (root / "Core/Auth/AuthenticationView.swift").is_file() else ""
+    audit.check("centralized legal URLs are defined once in AppLinks.swift",
+                all(f"static let {name} = URL(" in app_links
+                    for name in ["PRIVACY_POLICY_URL", "TERMS_URL", "SUPPORT_URL", "ISSUES_URL"])
+                and canonical_repo in app_links
+                and all(path in app_links for path in [
                     "/blob/main/docs/app-store/privacy-policy.md",
-                    "/blob/main/docs/app-store/support.md", "/issues"]))
+                    "/blob/main/docs/app-store/terms-of-use.md",
+                    "/blob/main/docs/app-store/support.md"]))
+    audit.check("legal consent footer uses in-app Safari and 44 pt tap targets",
+                all(marker in legal_views for marker in [
+                    "SFSafariViewController", "struct LegalConsentFooter", "struct LegalBrowserRow",
+                    "By continuing, you agree to our", "Terms of Use", "Privacy Policy",
+                    "AppLinks.TERMS_URL", "AppLinks.PRIVACY_POLICY_URL", "minHeight: 44"]))
+    audit.check("legal footer appears below login, create-account, verification and team access actions",
+                auth_view.count("LegalConsentFooter()") >= 4, f"{auth_view.count('LegalConsentFooter()')} placements")
+    audit.check("Settings shows Privacy, Terms, Support, version and build from centralized links",
+                all(marker in team_source for marker in [
+                    "CFBundleShortVersionString", "CFBundleVersion", "LegalBrowserRow",
+                    "AppLinks.PRIVACY_POLICY_URL", "AppLinks.TERMS_URL",
+                    "AppLinks.SUPPORT_URL", "AppLinks.ISSUES_URL", "Legal & Support"])
+                and old_repo not in team_source and canonical_repo not in team_source)
     store_docs = root / "docs/app-store"
     stale_docs = [path.name for path in sorted(store_docs.glob("*.md"))
                   if old_repo in path.read_text(encoding="utf-8")] if store_docs.is_dir() else ["missing"]
     live_docs = all((store_docs / name).is_file()
                     and canonical_repo in (store_docs / name).read_text(encoding="utf-8")
-                    for name in ["privacy-policy.md", "support.md", "app-store-listing.md", "apple-developer-cider.md"])
+                    for name in ["privacy-policy.md", "terms-of-use.md", "support.md",
+                                 "app-store-listing.md", "apple-developer-cider.md"])
     audit.check("App Store docs use the live repository name", not stale_docs and live_docs,
                 "; ".join(stale_docs[:5]))
+    policy_text = (store_docs / "privacy-policy.md").read_text(encoding="utf-8") \
+        if (store_docs / "privacy-policy.md").is_file() else ""
+    terms_text = (store_docs / "terms-of-use.md").read_text(encoding="utf-8") \
+        if (store_docs / "terms-of-use.md").is_file() else ""
+    audit.check("privacy policy covers GDPR/CCPA rights, 100% free app and no phone collection",
+                all(marker in policy_text for marker in [
+                    "100% free", "do not sell", "GDPR", "CCPA", "CPRA", "legal bases",
+                    "Standard Contractual Clauses", "data protection authority", "Global Privacy Control",
+                    "Children's privacy", "Retention and deletion", "We do not ask for or store your phone number"])
+                and "Phone number** if you choose" not in policy_text)
+    audit.check("Terms of Use document covers free service, acceptable use, AI, deletion and Apple terms",
+                all(marker in terms_text for marker in [
+                    "Terms of Use", "100% free", "Acceptable use", "User-generated content",
+                    "AI features", "Account deletion", "Apple-specific terms", "Limitation of liability"]))
+    guide_text = (root / "APP_STORE_SUBMISSION_GUIDE.md").read_text(encoding="utf-8") \
+        if (root / "APP_STORE_SUBMISSION_GUIDE.md").is_file() else ""
+    audit.check("submission guide has centralized URLs, full legal text, App Privacy tables and review notes",
+                all(marker in guide_text for marker in [
+                    "Centralized URL checklist", "Shared/AppLinks.swift", "PRIVACY_POLICY_URL", "TERMS_URL",
+                    "SUPPORT_URL", "Full ready-to-host Privacy Policy and Terms of Use",
+                    "# Privacy Policy — Team Hub", "# Terms of Use — Team Hub",
+                    "App Privacy", "Data Used to Track You", "Data Linked to You", "Data Not Linked to You",
+                    "Other Diagnostic Data", "Copy-paste review notes", "Demo credentials setup"]) and len(guide_text) > 20000)
+    audit.check("no phone verification feature remains in the app",
+                not (root / "Core/Auth/PhoneVerificationView.swift").exists()
+                and all(marker not in view_model for marker in
+                        ["requestPhoneCode", "verifyPhoneCode", "isPhoneConfigured", "phoneVerified"])
+                and "Phone verification" not in team_source)
+    audit.check("local AI answer reports are removed when the account is deleted",
+                "AIOutputReportStore.storageKey" in (root / "Core/Auth/AppleSignIn.swift").read_text(encoding="utf-8"))
 
     onboarding_tests = root / "Tests/TeamOnboardingTests.swift"
     onboarding_text = onboarding_tests.read_text(encoding="utf-8") if onboarding_tests.is_file() else ""

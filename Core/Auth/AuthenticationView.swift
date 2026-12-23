@@ -169,6 +169,7 @@ struct AuthenticationView: View {
                     .font(.footnote)
                     .foregroundStyle(DS.Color.muted)
                     .fixedSize(horizontal: false, vertical: true)
+                LegalConsentFooter()
             }
         } else {
             DataNotice(title: "Sign-in unavailable",
@@ -258,6 +259,7 @@ private struct EmailAccountView: View {
                     }
                     .disabled(working)
                 }
+                LegalConsentFooter()
                 .padding(DS.Spacing.xxl)
                 .frame(maxWidth: 480)
                 .frame(maxWidth: .infinity)
@@ -440,6 +442,7 @@ struct VerifyEmailView: View {
                             .foregroundStyle(DS.Color.ready)
                     }
                     FormSaveError(message: error)
+                    LegalConsentFooter()
                 }
                 .frame(maxWidth: 460, alignment: .leading)
                 .padding(DS.Spacing.xxl)
@@ -837,6 +840,7 @@ struct MembershipView: View {
                         .disabled(busy)
                 }
             }
+            LegalConsentFooter()
         }
     }
 

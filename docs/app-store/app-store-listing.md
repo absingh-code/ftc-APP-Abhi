@@ -20,11 +20,12 @@ This is a draft for macOS / App Store Connect submission. Verify every field aga
 | Devices | iPhone and iPad (universal) |
 | Sign-in required | Yes; demo account needed for App Review |
 | Privacy Policy URL | `https://github.com/absingh-code/ftc-APP-Abhi/blob/main/docs/app-store/privacy-policy.md` |
+| Terms of Use URL (in-app and support page) | `https://github.com/absingh-code/ftc-APP-Abhi/blob/main/docs/app-store/terms-of-use.md` |
 | Support URL | `https://github.com/absingh-code/ftc-APP-Abhi/blob/main/docs/app-store/support.md` |
 | Marketing URL (optional) | `https://github.com/absingh-code/ftc-APP-Abhi` |
 | Copyright | `© 2026 Wild Circuits FTC Team 36611` |
 
-These URLs are live and verified HTTP 200 (checked 2026-12-20) under `absingh-code/ftc-APP-Abhi`. If the repository name changes, update the links in `Features/Team/TeamTabView.swift` (Settings), this file, `privacy-policy.md`, `support.md`, `README.md`/`index.html`, and the app's page links.
+All in-app legal and support links are centralized in `Shared/AppLinks.swift` as `AppLinks.PRIVACY_POLICY_URL`, `AppLinks.TERMS_URL`, `AppLinks.SUPPORT_URL`, and `AppLinks.ISSUES_URL`. Replace the URLs there before submission (see root `APP_STORE_SUBMISSION_GUIDE.md`). If the repository name changes, also update this file, `privacy-policy.md`, `terms-of-use.md`, `support.md`, `README.md`/`index.html`, and the app's page links.
 
 ## Promotional text (170 characters max)
 
@@ -58,9 +59,11 @@ Team Hub gives a FIRST Tech Challenge team one shared native workspace for the w
 - On-device assistant for questions and supported film review. No cloud AI account is required. An optional local text model downloads on supported iPhones.
 
 **Built for privacy**
-- No ads, analytics or tracking.
+- 100% free. No subscriptions, in-app purchases, ads, analytics or tracking, and we do not sell your data.
 - Coordinator-only finance records stay out of non-coordinator devices.
 - In-app account deletion with administrator handoff.
+- Clear Terms of Use and Privacy Policy links below the login buttons and in Settings.
+- AI data disclosure before Local Assistant runs; camera frames for QR scanning stay on device.
 
 Sign in with Apple, Google or email. iOS 17 or later. Team Hub is an independent project for FTC teams and is not affiliated with, sponsored by, or endorsed by FIRST. FTCScout provides public competition data; verify official results with FIRST.
 

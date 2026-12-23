@@ -20,8 +20,10 @@ Start with the release report, then use the requirement checklist to see exactly
 | [assistant.md](assistant.md) | On-device model paths, privacy, models, failure modes, evaluation gaps |
 | [app-store/README.md](app-store/README.md) | App Store readiness audit, App Review guideline cross-check, blocking work before submission |
 | [app-store/submission-runbook.md](app-store/submission-runbook.md) | Step-by-step App Store path: Apple enrollment, App Store Connect record, API-key secrets, signed workflow, TestFlight checklist, screenshots, App Review |
-| [app-store/privacy-policy.md](app-store/privacy-policy.md) | Public privacy policy draft matching the app privacy manifest |
+| [app-store/privacy-policy.md](app-store/privacy-policy.md) | Public privacy policy matching the app privacy manifest, with GDPR/CCPA rights and retention rules |
+| [app-store/terms-of-use.md](app-store/terms-of-use.md) | Public Terms of Use for the 100% free team workspace |
 | [app-store/support.md](app-store/support.md) | Support page and common questions |
+| [../APP_STORE_SUBMISSION_GUIDE.md](../APP_STORE_SUBMISSION_GUIDE.md) | Centralized URL checklist, full legal text, App Privacy nutrition label answers, review notes and demo-credential guidance |
 | [app-store/app-store-listing.md](app-store/app-store-listing.md) | App Store Connect listing, screenshot plan, privacy answers |
 | [app-store/review-notes.md](app-store/review-notes.md) | Reviewer access and test instructions template |
 | [app-store/apple-developer-cider.md](app-store/apple-developer-cider.md) | Cider grant checklist and draft submission; Apple Developer enrollment and signed-build handoff |

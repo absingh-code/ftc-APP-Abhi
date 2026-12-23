@@ -44,6 +44,7 @@ enum LocalAssistant {
 
     @MainActor
     static func ask(_ question: String, context: Context?) async throws -> String {
+        try ContentSafety.validate(question, field: .question)
         if let message = availabilityMessage(for: .questions) { throw WorkspaceError.message(message) }
         #if canImport(FoundationModels)
         if #available(iOS 26.0, *) {
@@ -54,7 +55,7 @@ enum LocalAssistant {
             try Task.checkCancellation()
             let response = try await session.respond(to: prompt, options: GenerationOptions(maximumResponseTokens: 400))
             try Task.checkCancellation()
-            return response.content
+            return ContentSafety.filteredAIResponse(response.content)
         }
         #endif
         throw WorkspaceError.message("The on-device model is unavailable.")
@@ -62,6 +63,7 @@ enum LocalAssistant {
 
     @MainActor
     static func review(file: URL, start: Double, end: Double, focus: String) async throws -> [FrameObservation] {
+        try ContentSafety.validate(focus, field: .reviewFocus)
         if let message = availabilityMessage(for: .film) { throw WorkspaceError.message(message) }
         #if compiler(>=6.4) && canImport(FoundationModels)
         if #available(iOS 27.0, *) {
@@ -90,7 +92,8 @@ enum LocalAssistant {
                     Attachment(frame.image)
                 }
                 try Task.checkCancellation()
-                observations.append(FrameObservation(seconds: frame.actualTime.seconds, text: result.content))
+                observations.append(FrameObservation(seconds: frame.actualTime.seconds,
+                                                     text: ContentSafety.filteredAIResponse(result.content)))
             }
             return observations
         }

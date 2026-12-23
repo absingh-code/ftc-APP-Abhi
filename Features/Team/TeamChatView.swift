@@ -112,11 +112,13 @@ struct TeamChatView: View {
     private func messageRow(_ message: WorkspaceMessage) -> some View {
         let mine = message.sender == workspace.uid
         let name = mine ? "You" : (workspace.members.first { $0.id == message.sender }?.name ?? "Former or unavailable member")
+        let canReport = !mine && message.delivery == .sent
         return ConversationBubble(message: message, name: name, mine: mine, retry: {
             guard let write = workspace.pending.first(where: { $0.id == message.id }) else { return }
             do { try workspace.retry(write); failure = nil }
             catch { failure = "Couldn’t retry the message." }
-        })
+        }, onReport: canReport ? { reporting = message } : nil,
+           onBlock: canReport ? { updateBlock(message.sender, active: true) } : nil)
         .contextMenu {
             if !mine, message.delivery == .sent {
                 Button("Report Message", systemImage: "flag") { reporting = message }
@@ -172,6 +174,8 @@ struct ConversationBubble: View {
     let name: String
     let mine: Bool
     var retry: (() -> Void)? = nil
+    var onReport: (() -> Void)? = nil
+    var onBlock: (() -> Void)? = nil
 
     var body: some View {
         VStack(alignment: mine ? .trailing : .leading, spacing: DS.Spacing.xs) {
@@ -190,6 +194,22 @@ struct ConversationBubble: View {
                 Label("Waiting to send", systemImage: "clock").font(.caption).foregroundStyle(.secondary)
             } else if message.delivery == .failed, let retry {
                 Button("Retry Message", systemImage: "exclamationmark.circle", action: retry).font(.footnote)
+            }
+            if onReport != nil || onBlock != nil {
+                HStack(spacing: DS.Spacing.sm) {
+                    if let onReport {
+                        Button("Report", systemImage: "flag", action: onReport)
+                            .accessibilityLabel("Report Message")
+                    }
+                    if let onBlock {
+                        Button("Block", systemImage: "hand.raised", action: onBlock)
+                            .accessibilityLabel("Block Teammate")
+                    }
+                }
+                .font(.caption.weight(.semibold))
+                .foregroundStyle(DS.Color.muted)
+                .buttonStyle(.plain)
+                .padding(.horizontal, DS.Spacing.xs)
             }
         }
         .frame(maxWidth: .infinity, alignment: mine ? .trailing : .leading)

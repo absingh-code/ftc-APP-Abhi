@@ -222,6 +222,7 @@ final class SharedWorkspace {
               link.map({ $0.count <= 500 && WorkspaceLinks.links(in: $0).first?.absoluteString == $0 }) ?? true else {
             throw WorkspaceError.message("Enter a message up to 4,000 characters and a valid HTTPS link.")
         }
+        try ContentSafety.validate(text, field: .message)
         let item = PendingWorkspaceWrite(id: UUID().uuidString, created: .now, record: nil,
                                          prior: nil, deleted: false, text: text, link: link, announcement: announcement,
                                          eventID: eventID, requiresAcknowledgement: requiresAcknowledgement ? true : nil)

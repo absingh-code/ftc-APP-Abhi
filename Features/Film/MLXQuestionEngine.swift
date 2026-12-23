@@ -116,6 +116,7 @@ final class MLXQuestionEngine {
     }
 
     func answer(_ question: String, facts: String?) async throws -> String {
+        try ContentSafety.validate(question, field: .question)
         #if !targetEnvironment(simulator) && canImport(MLXLLM)
         guard let container else { throw WorkspaceError.message("Load the model first.") }
         let prompt = """
@@ -126,7 +127,7 @@ final class MLXQuestionEngine {
         let session = ChatSession(container, generateParameters: GenerateParameters(maxTokens: 300, temperature: 0.3))
         let output = try await session.respond(to: prompt)
         try Task.checkCancellation()
-        return output
+        return ContentSafety.filteredAIResponse(output)
         #else
         throw WorkspaceError.message("MLX inference is unavailable in the simulator.")
         #endif

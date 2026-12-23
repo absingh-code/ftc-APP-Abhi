@@ -18,9 +18,16 @@ struct LocalAssistantView: View {
     @State private var error: String?
     @State private var task: Task<Void, Never>?
     @State private var availability: String?
+    @AppStorage("aiDataDisclosureAccepted") private var aiDataAccepted = false
+    @State private var showingDisclosure = false
+    @State private var pendingAction: AIAssistAction?
+    @State private var reportingAnswer = false
 
     var body: some View {
         Form {
+            if !aiDataAccepted {
+                Section { AIDisclosureNotice { showingDisclosure = true } }
+            }
             Section {
                 TextField("Ask an FTC or robotics question", text: $question, axis: .vertical)
                     .lineLimit(2...4)
@@ -70,6 +77,13 @@ struct LocalAssistantView: View {
                         if let source = usedContext.source { Link(usedContext.title, destination: source) }
                         else { Text(usedContext.title).foregroundStyle(.secondary) }
                     }
+                    if !directLookup {
+                        Button("Report Answer", systemImage: "flag") { reportingAnswer = true }
+                            .font(.footnote.weight(.semibold))
+                            .foregroundStyle(DS.Color.accent)
+                            .frame(minHeight: 44)
+                            .accessibilityLabel("Report AI Answer")
+                    }
                     Button("Clear Answer") { self.answer = nil; usedContext = nil; question = "" }
                 }
             }
@@ -78,7 +92,17 @@ struct LocalAssistantView: View {
         .background(DS.Color.background)
         .navigationTitle("Local Assistant")
         .scrollDismissesKeyboard(.interactively)
-        .onAppear { useMLX = MLXQuestionEngine.supported && prefersMLX; updateAvailability() }
+        .sheet(isPresented: $showingDisclosure) {
+            AIDataDisclosureView(onAgree: acceptDisclosure, onDecline: declineDisclosure)
+        }
+        .sheet(isPresented: $reportingAnswer) {
+            AIReportView(surface: "Local Assistant answer", excerpt: answer ?? "")
+        }
+        .onAppear {
+            useMLX = MLXQuestionEngine.supported && prefersMLX
+            updateAvailability()
+            if !aiDataAccepted { showingDisclosure = true }
+        }
         .onChange(of: useMLX) { _, value in if MLXQuestionEngine.supported { prefersMLX = value } }
         .onDisappear(perform: cancel)
         .onChange(of: scenePhase) { _, phase in
@@ -94,6 +118,7 @@ struct LocalAssistantView: View {
         error = nil
         answer = nil
         usedContext = nil
+        reportingAnswer = false
         let input = question.trimmed
         directLookup = false
         if let result = teamAnswer(input) {
@@ -101,8 +126,18 @@ struct LocalAssistantView: View {
             answer = result
             return
         }
+        if ContentSafety.isUnsafe(input) { error = ContentSafety.refusal(for: .question); return }
         if useMLX && !mlx.ready { error = "Load the local model first."; return }
         if !useMLX, let availability { error = availability; return }
+        guard aiDataAccepted else {
+            pendingAction = .ask
+            showingDisclosure = true
+            return
+        }
+        runAsk(input)
+    }
+
+    private func runAsk(_ input: String) {
         let selection = useEvent ? selectedContext : nil
         task = Task {
             defer { task = nil }
@@ -112,13 +147,23 @@ struct LocalAssistantView: View {
                 else { value = try await LocalAssistant.ask(input, context: selection) }
                 try Task.checkCancellation()
                 usedContext = selection
-                answer = value
+                answer = ContentSafety.filteredAIResponse(value)
             } catch is CancellationError { return }
             catch { self.error = (error as? WorkspaceError)?.localizedDescription ?? "The on-device model couldn’t answer. Try a shorter question." }
         }
     }
 
     private func prepareMLX() {
+        guard task == nil else { return }
+        guard aiDataAccepted else {
+            pendingAction = .downloadModel
+            showingDisclosure = true
+            return
+        }
+        runPrepareMLX()
+    }
+
+    private func runPrepareMLX() {
         guard task == nil else { return }
         error = nil
         task = Task {
@@ -130,6 +175,30 @@ struct LocalAssistantView: View {
                 self.error = "\(mlx.stage): \(error.localizedDescription) [\(e.domain), \(e.code)]. Retry or clear the model cache."
             }
         }
+    }
+
+    private func acceptDisclosure() {
+        aiDataAccepted = true
+        showingDisclosure = false
+        let action = pendingAction
+        pendingAction = nil
+        switch action {
+        case .ask:
+            let input = question.trimmed
+            if useMLX && !mlx.ready { error = "Load the local model first."; return }
+            if !useMLX, let availability { error = availability; return }
+            runAsk(input)
+        case .downloadModel:
+            runPrepareMLX()
+        case .none:
+            break
+        }
+    }
+
+    private func declineDisclosure() {
+        showingDisclosure = false
+        pendingAction = nil
+        error = "Local Assistant needs your agreement to the AI data disclosure before it can run."
     }
 
     private func cancel() { task?.cancel() }
@@ -204,6 +273,10 @@ struct FilmReviewView: View {
     @State private var task: Task<Void, Never>?
     @State private var error: String?
     @State private var availability: String?
+    @AppStorage("aiDataDisclosureAccepted") private var aiDataAccepted = false
+    @State private var showingDisclosure = false
+    @State private var pendingReview = false
+    @State private var reportingObservation: LocalAssistant.FrameObservation?
 
     var body: some View {
         NavigationStack {
@@ -240,7 +313,15 @@ struct FilmReviewView: View {
                     Section("Sampled Frames") {
                         ForEach(observations) { observation in
                             VStack(alignment: .leading, spacing: DS.Spacing.sm) {
-                                Button("Jump to \(FilmClip.timecode(observation.seconds))") { jump(observation.seconds) }
+                                HStack(spacing: DS.Spacing.sm) {
+                                    Button("Jump to \(FilmClip.timecode(observation.seconds))") { jump(observation.seconds) }
+                                    Spacer(minLength: 0)
+                                    Button("Report", systemImage: "flag") { reportingObservation = observation }
+                                        .font(.footnote.weight(.semibold))
+                                        .foregroundStyle(DS.Color.accent)
+                                        .frame(minHeight: 44)
+                                        .accessibilityLabel("Report AI Observation")
+                                }
                                 Text(observation.text)
                             }
                         }
@@ -252,6 +333,23 @@ struct FilmReviewView: View {
             .navigationTitle("Local Film Review")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Done") { dismiss() } } }
+        }
+        .sheet(isPresented: $showingDisclosure) {
+            AIDataDisclosureView(onAgree: {
+                aiDataAccepted = true
+                showingDisclosure = false
+                if pendingReview {
+                    pendingReview = false
+                    analyze()
+                }
+            }, onDecline: {
+                showingDisclosure = false
+                pendingReview = false
+                error = "Local Film Review needs your agreement to the AI data disclosure before it can run."
+            })
+        }
+        .sheet(item: $reportingObservation) { observation in
+            AIReportView(surface: "Film review observation", excerpt: observation.text)
         }
         .onChange(of: start) { _, value in length = min(length, max(1, clip.duration - value)) }
         .onAppear { availability = LocalAssistant.availabilityMessage(for: .film) }
@@ -269,10 +367,28 @@ struct FilmReviewView: View {
         let lower = start
         let upper = min(clip.duration, lower + length)
         let subject = focus.trimmed
+        if ContentSafety.isUnsafe(subject) {
+            error = ContentSafety.refusal(for: .reviewFocus)
+            return
+        }
+        guard aiDataAccepted else {
+            pendingReview = true
+            showingDisclosure = true
+            return
+        }
+        runReview(lower: lower, upper: upper, subject: subject)
+    }
+
+    private func runReview(lower: Double, upper: Double, subject: String) {
         task = Task {
             defer { task = nil }
-            do { observations = try await LocalAssistant.review(file: file, start: lower, end: upper, focus: subject) }
-            catch is CancellationError { return }
+            do {
+                let results = try await LocalAssistant.review(file: file, start: lower, end: upper, focus: subject)
+                observations = results.map {
+                    LocalAssistant.FrameObservation(seconds: $0.seconds,
+                                                    text: ContentSafety.filteredAIResponse($0.text))
+                }
+            } catch is CancellationError { return }
             catch { self.error = (error as? WorkspaceError)?.localizedDescription ?? "Couldn’t review these frames. Try a different segment." }
         }
     }

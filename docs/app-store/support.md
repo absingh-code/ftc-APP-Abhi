@@ -27,11 +27,11 @@ Only active team administrators and mentors can read or write budgets, ledger en
 
 ### How do I delete my account?
 
-Open **Settings → Delete Account**. Confirm your identity with your sign-in provider, choose a successor if you are the only active administrator, and confirm deletion. See the [Privacy Policy](privacy-policy.md) for what is deleted and what team-owned history remains.
+Open **Hub → Settings → Delete Account**. Confirm your identity with your sign-in provider, choose a successor if you are the only active administrator, and confirm deletion. Deleting your account removes your sign-in account, membership index, personal watchlists, local workspace copies, and local AI reports. Team-owned records, chat, and reports stay with the team. See the [Privacy Policy](privacy-policy.md) for what is deleted and what remains.
 
 ### What data does the Local Assistant use?
 
-The Local Assistant runs on your device. It does not send your questions or film frames to a cloud AI service. The optional MLX text model downloads about 290 MB from Hugging Face the first time and needs an iPhone with at least 5 GB RAM and 700 MB free space. Team lookups work without the model.
+The Local Assistant runs on your device. The first time you use it, an AI Data Disclosure explains the processing and requires you to tap "I Agree" before any AI answer, film review, or optional model download. Questions, selected team facts, and film frames are not sent to a cloud AI service. The optional MLX text model downloads about 290 MB from Hugging Face (`huggingface.co`) the first time; that download sends only standard network information, not your prompts or team data. It needs an iPhone with at least 5 GB RAM and 700 MB free space. Team lookups work without the model. Every AI answer and film observation has a visible Report button that stores a report on your device.
 
 ### Where does competition data come from?
 
@@ -47,8 +47,8 @@ iOS or iPadOS 17.0 or later. Sign in with Apple requires a signed build with the
 
 ## Reporting abuse or moderation concerns
 
-Team content is private to each workspace. Any member can report a chat message or block a teammate from the message menu; blocked messages are hidden on that device, and the Blocked Teammates list in Team Chat lets you unblock. Team administrators and mentors can review message reports, moderate content, revoke access, and promote or remove members. Report abuse or concerns to a team administrator or through the issue tracker. For emergencies, contact local emergency services.
+Team content is private to each workspace. Every chat message from another teammate has visible **Report** and **Block** buttons, and the same actions are in the message context menu. Blocked messages are hidden on that device, and the Blocked Teammates list in Team Chat lets you unblock. A content safety filter checks chat, announcements, team names, and on-device AI inputs and outputs for sexual, hateful, harassing, and dangerous content. Team administrators and mentors can review message reports, moderate content, revoke access, and promote or remove members. Report abuse or concerns to a team administrator or through the issue tracker. For emergencies, contact local emergency services. Do not include personal information in a public issue.
 
-## Privacy
+## Legal
 
-Read the [Privacy Policy](privacy-policy.md).
+Read the [Privacy Policy](privacy-policy.md) and [Terms of Use](terms-of-use.md). Team Hub is 100% free and does not sell your data. You can open both documents in the app from the login screen and from **Hub → Settings → Legal & Support**.
