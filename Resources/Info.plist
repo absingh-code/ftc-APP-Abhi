@@ -22,6 +22,8 @@
 	<string>$(CURRENT_PROJECT_VERSION)</string>
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
+	<key>NSHumanReadableCopyright</key>
+	<string>© 2026 Aabheer Singh. All rights reserved.</string>
 	<key>NSCameraUsageDescription</key>
 	<string>Team Hub uses the camera only to scan inventory QR labels so you can find and update parts quickly in the build room or pit. Camera frames are scanned on this device and are never stored or uploaded.</string>
 	<key>LSRequiresIPhoneOS</key>

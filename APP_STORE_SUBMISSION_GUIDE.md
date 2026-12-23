@@ -24,6 +24,7 @@ All legal and support URLs used by the app are defined in one file:
 - **Login screen** (`Core/Auth/AuthenticationView.swift` → `AuthenticationView`): directly below the Email, Sign in with Apple, and Google buttons, `LegalConsentFooter` shows "By continuing, you agree to our Terms of Use and Privacy Policy." Both links are tappable buttons with at least a 44 pt tap target in Light and Dark Mode.
 - **Create account / email sheet** (`EmailAccountView`), **email verification** (`VerifyEmailView`), and **Team Access** (`MembershipView`): the same footer is shown below the account actions.
 - **Settings → Legal & Support** (`Features/Team/TeamTabView.swift` → `AccountSettingsView`): Privacy Policy, Terms of Use, Support / Contact Us, Report an App Issue, and the app version/build string.
+- **Settings → About Team Hub** (`Features/Team/AboutView.swift` → `AboutTeamHubView`): shows the full creator credit "Made and created by Aabheer Singh", "FTC Team 36611 · Wild Circuits", "© 2026 Aabheer Singh. All rights reserved.", app details and legal/support links. `Resources/Info.plist` sets `NSHumanReadableCopyright` to "© 2026 Aabheer Singh. All rights reserved."
 - **Opening behavior** (`Shared/LegalViews.swift`): `SafariView` wraps `SFSafariViewController`, so links open in an in-app Safari sheet with a Done button.
 
 **To replace the current GitHub-hosted documents with your own live site**
@@ -47,9 +48,10 @@ The text below matches the repository copies in [`docs/app-store/privacy-policy.
 **Effective date:** December 23, 2026
 **App:** Team Hub (FTC team workspace), version 2.0
 **Operator and data controller:** Wild Circuits FTC Team 36611, a community robotics team project
+**Creator:** Aabheer Singh (FTC Team 36611 Wild Circuits)
 **Public URL:** `https://github.com/absingh-code/ftc-APP-Abhi/blob/main/docs/app-store/privacy-policy.md`
 
-Team Hub is an independent team workspace app for FIRST Tech Challenge (FTC) teams. It is not affiliated with, sponsored by, or endorsed by FIRST or its partners. This policy explains what personal data the app processes, why, how it is shared, and the choices and rights you have. It applies to the app and to the public team workspace service that the app uses.
+Team Hub is an independent team workspace app for FIRST Tech Challenge (FTC) teams, made and created by Aabheer Singh of FTC Team 36611 Wild Circuits. It is not affiliated with, sponsored by, or endorsed by FIRST or its partners. This policy explains what personal data the app processes, why, how it is shared, and the choices and rights you have. It applies to the app and to the public team workspace service that the app uses.
 
 Team Hub is **100% free**. There are no paid features, subscriptions, in-app purchases, ads, or cross-app tracking. **We do not sell your personal information, and we do not share it for cross-context behavioral advertising.**
 
@@ -188,11 +190,12 @@ Questions or requests: use the **Support** page (`docs/app-store/support.md` or 
 **Effective date:** December 23, 2026
 **App:** Team Hub (FTC team workspace), version 2.0
 **Operator:** Wild Circuits FTC Team 36611, a community robotics team project
+**Creator:** Aabheer Singh (FTC Team 36611 Wild Circuits)
 **Public URL:** `https://github.com/absingh-code/ftc-APP-Abhi/blob/main/docs/app-store/terms-of-use.md`
 
 These Terms of Use ("Terms") govern your use of the Team Hub iOS app and the team workspace service it uses (together, the "Service"). By tapping "Continue with Email", "Sign in with Apple", "Sign in with Google", creating an account, or using the Service, you agree to these Terms and to our [Privacy Policy](https://github.com/absingh-code/ftc-APP-Abhi/blob/main/docs/app-store/privacy-policy.md). If you do not agree, do not use the Service.
 
-Team Hub is an independent project for FIRST Tech Challenge (FTC) teams. It is not affiliated with, sponsored by, or endorsed by FIRST or its partners. FIRST and FTC are trademarks of their owners.
+Team Hub is an independent project for FIRST Tech Challenge (FTC) teams, made and created by Aabheer Singh of FTC Team 36611 Wild Circuits. It is not affiliated with, sponsored by, or endorsed by FIRST or its partners. FIRST and FTC are trademarks of their owners.
 
 ## 1. The Service is free
 
@@ -349,7 +352,7 @@ Use the demo administrator account (email/password sign-in is enabled). The emai
 A second demo member account (viewer role) is listed in Sign-In Information to test restricted finance access. Sign in with Apple and Sign in with Google are also available for reviewers who have their own accounts; email/password is provided so review does not depend on a third-party account.
 
 WHAT TO TEST
-1. Login and legal links: On the first screen, "By continuing, you agree to our Terms of Use and Privacy Policy." appears directly below the Email, Sign in with Apple, and Google buttons. Terms of Use and Privacy Policy open in an in-app Safari sheet. Both links are also under Hub → Settings → Legal & Support, along with Support / Contact Us, Report an App Issue, and the app version/build.
+1. Login, legal links and About: On the first screen, "By continuing, you agree to our Terms of Use and Privacy Policy." appears directly below the Email, Sign in with Apple, and Google buttons. Terms of Use and Privacy Policy open in an in-app Safari sheet. Both links are also under Hub → Settings → Legal & Support, along with Support / Contact Us, Report an App Issue, and the app version/build. Settings → About Team Hub shows the full creator credit: "Made and created by Aabheer Singh", "FTC Team 36611 · Wild Circuits", and "© 2026 Aabheer Singh. All rights reserved."
 2. Sign in with Apple: The system Sign in with Apple button is on the login screen beside Google and under Continue with Email. Sign in with Apple requires a signed build and the Sign in with Apple capability.
 3. Workspace access: After sign-in, Team Access shows the seeded team. Open it, or use Join a Team / Create a Team. Invitations are bound to the invited email address and require the workspace code.
 4. Roles and finance privacy: The administrator account can open Operations and finance screens. The member/viewer account sees a restricted-finance notice and cannot read finance records.

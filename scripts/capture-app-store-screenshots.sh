@@ -111,7 +111,7 @@ status=0
 xcodebuild -skipPackagePluginValidation -project FTCTeamHub.xcodeproj -scheme FTCTeamHub \
   -destination "platform=iOS Simulator,id=$udid" -resultBundlePath "$result" \
   -parallel-testing-enabled NO -test-timeouts-enabled YES \
-  -default-test-execution-time-allowance 180 \
+  -default-test-execution-time-allowance 420 \
   -only-testing:FTCTeamHubUITests/AppStoreScreenshotTests \
   CODE_SIGNING_ALLOWED=YES CODE_SIGN_IDENTITY=- \
   test 2>&1 | tee "$out/xcodebuild-test.log" || status=$?

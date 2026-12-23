@@ -27,7 +27,7 @@ ACCEPTED_SIZES = {
     "iphone-medium": {(1206, 2622), (1179, 2556)},
     "ipad": {(2064, 2752), (2048, 2732)},
 }
-MIN_SCREENSHOTS = 6
+MIN_SCREENSHOTS = 10
 
 
 def png_size(path: Path) -> tuple[int, int]:

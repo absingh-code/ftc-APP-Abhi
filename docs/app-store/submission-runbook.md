@@ -11,23 +11,23 @@ This runbook is the shortest path from the current repository to a Team Hub buil
 
 | Area | Status | Evidence |
 |---|---|---|
-| App source, unit tests, UI smoke tests, emulator rules | Done | CI run `51236013009` on `07595fb`: 38 unit-bundle tests, 14 UI smoke tests, 176/176 emulator tests, all four jobs passed. Commit `ffa8d20` adds the App Store release and screenshot workflows. |
+| App source, unit tests, UI smoke tests, emulator rules | Done | CI run `51397533743` on `5d0cfc9` (attempt 5): `simulator` passed the unit bundle (including the content safety test) and UI smoke tests, `firebase` passed 176/176 emulator tests, and `film-ipa` passed the Xcode 27 device build. The `ipa` job was cancelled in the GitHub macOS queue before it started. Use the signed workflow in step 5 for the release build. |
 | Live backend | Done | `wild-circuits-team-hub` has Email/Password and Google providers, Firestore rules and index override deployed. Apple provider still needs setup. |
 | Privacy manifest and export-compliance key | Done | `Resources/PrivacyInfo.xcprivacy` and `ITSAppUsesNonExemptEncryption = false` in `Resources/Info.plist`. |
-| Signed release pipeline | Added, not yet run with Apple credentials | `.github/workflows/app-store.yml` and `scripts/build-app-store-ipa.sh`. |
+| Signed release pipeline | Added, not yet run with Apple credentials | `.github/workflows/app-store.yml` and `scripts/build-app-store-ipa.sh`. Only `FTCTEAMHUB_FIREBASE_PLIST_BASE64` is set in GitHub; the four Apple secrets in step 3 are still missing. |
 | 6.9-inch iPhone, 6.3-inch iPhone and 13-inch iPad screenshots | Done and reviewed; upload in App Store Connect | Workflow run `51369198643` on commit `69a2e42` (iPhone 17 Pro Max, iPhone 17 Pro, iPad Pro 13-inch (M5); iOS 26.5, Xcode 26.6; 8 PNGs per set) in `docs/app-store/screenshots/`; provenance in [`screenshots/README.md`](screenshots/README.md). |
-| Paid Apple Developer Program membership | **Not done** | Required for Sign in with Apple, TestFlight and App Store distribution. |
+| Paid Apple Developer Program membership | **Active** | You have a paid Apple Developer account. Copy the Team ID from Membership Details and create the four GitHub secrets in step 3. |
 | App Store Connect app record, TestFlight and App Review | **Not done** | Needs the paid membership and the steps below. |
 | Physical-device and live-account testing | **Not done** | Needs a signed TestFlight build. |
 
 Do **not** submit the 1.5 (10) archives in `release/`. They do not contain Team Hub 2.0, Sign in with Apple, account deletion, the live Firebase config or the recent design pass.
 
-## 1. Enroll in the Apple Developer Program — You
+## 1. Confirm your paid Apple Developer membership and copy the Team ID — You
 
-1. Sign in at [developer.apple.com/programs/enroll](https://developer.apple.com/programs/enroll/) with an Apple ID that has two-factor authentication.
-2. Enroll as an Individual or an Organization. Enrollment costs $99 per year. An Organization enrollment needs a D-U-N-S number. If you are under 18, check Apple's age rules and ask a parent, guardian, teacher or mentor to help with the enrollment.
-3. If you need help with the fee, read [`apple-developer-cider.md`](apple-developer-cider.md) for the Hack Club Cider grant steps. Cider can take time to approve, so start early.
-4. After Apple accepts the membership, open **Membership Details** and copy the 10-character **Team ID**.
+1. Sign in at [developer.apple.com/account](https://developer.apple.com/account/) with the Apple ID that owns your paid Apple Developer Program membership.
+2. Open **Membership Details** and copy the 10-character **Team ID**. You need it for the GitHub secret `FTCTEAMHUB_APPLE_TEAM_ID` in step 3 and for the Firebase Apple provider in step 4.
+3. If Apple shows an expired or pending membership, finish renewal or the enrollment steps at [developer.apple.com/programs/enroll](https://developer.apple.com/programs/enroll/).
+4. You do **not** need to open Xcode first. GitHub Actions builds, signs and uploads the app in step 5. Xcode is optional for local simulator runs, device testing, or **Generate Privacy Report**.
 
 ## 2. Create the App Store Connect app record — You
 
@@ -66,9 +66,9 @@ On Windows PowerShell, create the base64 text for the last secret with the downl
 [Convert]::ToBase64String([IO.File]::ReadAllBytes("$HOME\Downloads\AuthKey_XXXXXXXXXX.p8")) | Set-Clipboard
 ```
 
-Paste it into `FTCTEAMHUB_ASC_PRIVATE_KEY_P8`. Delete the downloaded `.p8` from your Downloads folder after you store it safely outside the repository.
+Paste it into `FTCTEAMHUB_ASC_PRIVATE_KEY_P8`. Delete the downloaded `.p8` from your Downloads folder after you store it safely in a password manager or another safe place outside the repository.
 
-The existing secret `FTCTEAMHUB_FIREBASE_PLIST_BASE64` is optional. The tracked live Firebase client plist in `Resources/` is used when that secret is absent.
+The existing secret `FTCTEAMHUB_FIREBASE_PLIST_BASE64` is already set in GitHub and is optional. The tracked live Firebase client plist in `Resources/` is used when that secret is absent. The four Apple secrets must be added by you, the Apple account owner, because they come from your Apple login and two-factor authentication. Do not paste the `.p8` private key into chat, issues or commits. After you add all four secrets, you can trigger **App Store signed release** yourself or ask for it to be triggered and checked.
 
 Never commit a `.p8`, `.p12`, `.mobileprovision` or service-account file. `python3 scripts/static-audit.py` rejects them.
 
@@ -98,6 +98,8 @@ Without the Services ID and key, native iOS Apple sign-in still works, but accou
 No Firestore rule or index deployment is needed for this step; the current rules are already deployed on `wild-circuits-team-hub`.
 
 ## 5. Build and upload the signed build — Actions
+
+You do not need to open Xcode first. The signed workflow builds, verifies and uploads the app from GitHub. Open Xcode only if you want to test locally on a Mac or run **Generate Privacy Report**.
 
 1. Open GitHub → **Actions** → **App Store signed release** → **Run workflow**.
 2. Keep **Upload the signed build to App Store Connect / TestFlight** checked.

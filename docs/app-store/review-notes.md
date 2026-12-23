@@ -20,7 +20,7 @@ Real demo credentials are intentionally not stored in this repository. Before su
 
 ## What to test
 
-1. **Login and legal links**: The welcome screen shows "By continuing, you agree to our Terms of Use and Privacy Policy." directly below the Email, Sign in with Apple, and Google buttons. Both links open in an in-app Safari sheet with a Done button. The same links, Support / Contact Us, Report an App Issue, and version/build are in Hub → Settings → Legal & Support.
+1. **Login, legal links and About**: The welcome screen shows "By continuing, you agree to our Terms of Use and Privacy Policy." directly below the Email, Sign in with Apple, and Google buttons. Both links open in an in-app Safari sheet with a Done button. The same links, Support / Contact Us, Report an App Issue, and version/build are in Hub → Settings → Legal & Support. Settings → About Team Hub shows the full creator credit: "Made and created by Aabheer Singh", "FTC Team 36611 · Wild Circuits", and "© 2026 Aabheer Singh. All rights reserved."
 2. **Sign in**: Sign in with Apple, Google, and email/password are available. Sign in with Apple uses the system `SignInWithAppleButton`. Email/password accounts must verify their email before Team Access opens.
 3. **Workspace access**: Open the seeded workspace from Team Access. Team creation and email-bound invitation acceptance are available under Team Access; an invitation requires the workspace code shown by the administrator.
 4. **Roles and finance privacy**: The administrator/mentor (coordinator) account can open Operations and finance screens. The member or scout account sees a restricted-finance notice and cannot read finance records.

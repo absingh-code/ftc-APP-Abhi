@@ -23,7 +23,7 @@ This is a draft for macOS / App Store Connect submission. Verify every field aga
 | Terms of Use URL (in-app and support page) | `https://github.com/absingh-code/ftc-APP-Abhi/blob/main/docs/app-store/terms-of-use.md` |
 | Support URL | `https://github.com/absingh-code/ftc-APP-Abhi/blob/main/docs/app-store/support.md` |
 | Marketing URL (optional) | `https://github.com/absingh-code/ftc-APP-Abhi` |
-| Copyright | `© 2026 Wild Circuits FTC Team 36611` |
+| Copyright | `© 2026 Aabheer Singh` |
 
 All in-app legal and support links are centralized in `Shared/AppLinks.swift` as `AppLinks.PRIVACY_POLICY_URL`, `AppLinks.TERMS_URL`, `AppLinks.SUPPORT_URL`, and `AppLinks.ISSUES_URL`. Replace the URLs there before submission (see root `APP_STORE_SUBMISSION_GUIDE.md`). If the repository name changes, also update this file, `privacy-policy.md`, `terms-of-use.md`, `support.md`, `README.md`/`index.html`, and the app's page links.
 
@@ -64,6 +64,8 @@ Team Hub gives a FIRST Tech Challenge team one shared native workspace for the w
 - In-app account deletion with administrator handoff.
 - Clear Terms of Use and Privacy Policy links below the login buttons and in Settings.
 - AI data disclosure before Local Assistant runs; camera frames for QR scanning stay on device.
+
+Team Hub was made and created by Aabheer Singh of FTC Team 36611 Wild Circuits. Full credit for the app's concept, design and development goes to Aabheer Singh.
 
 Sign in with Apple, Google or email. iOS 17 or later. Team Hub is an independent project for FTC teams and is not affiliated with, sponsored by, or endorsed by FIRST. FTCScout provides public competition data; verify official results with FIRST.
 

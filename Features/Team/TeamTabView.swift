@@ -554,6 +554,19 @@ struct AccountSettingsView: View {
                     .font(.footnote)
                     .foregroundStyle(DS.Color.muted)
             }
+            Section {
+                NavigationLink { AboutTeamHubView() } label: {
+                    Label("About Team Hub", systemImage: "info.circle")
+                }
+                LabeledContent("Created by", value: "Aabheer Singh")
+                LabeledContent("Team", value: "FTC 36611 · Wild Circuits")
+            } header: {
+                ConsoleEyebrow(text: "About").textCase(nil)
+            } footer: {
+                Text("Made and created by Aabheer Singh · © 2026 Aabheer Singh. All rights reserved.")
+                    .font(.footnote)
+                    .foregroundStyle(DS.Color.muted)
+            }
             if let googleID = auth.previousGoogleID {
                 Section {
                     Button {

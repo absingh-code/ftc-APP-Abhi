@@ -1,9 +1,10 @@
 import XCTest
 
 /// Captures clean, fixture-backed product screens for the App Store listing.
-/// The capture script runs this test on an iPhone 17 Pro Max (6.9-inch) and an
-/// iPad Pro 13-inch simulator so every image matches an accepted App Store
-/// Connect size.
+/// The capture script runs this test on an iPhone 17 Pro Max (6.9-inch), an
+/// iPhone 17 Pro (6.3-inch) and an iPad Pro 13-inch simulator so every image
+/// matches an accepted App Store Connect size. Ten screens per device is the
+/// App Store Connect maximum.
 final class AppStoreScreenshotTests: XCTestCase {
     override func setUpWithError() throws {
         continueAfterFailure = false
@@ -17,6 +18,8 @@ final class AppStoreScreenshotTests: XCTestCase {
         captureScouting()
         captureTasks()
         captureTeamAccess()
+        captureLegalSignIn()
+        captureSettingsAndAbout()
     }
 
     @MainActor
@@ -95,6 +98,52 @@ final class AppStoreScreenshotTests: XCTestCase {
         XCTAssertTrue(app.navigationBars["Team Access"].waitForExistence(timeout: 15))
         XCTAssertTrue(app.staticTexts["Start with your team."].waitForExistence(timeout: 8))
         capture("08-team-access-light", from: app)
+        app.terminate()
+    }
+
+    @MainActor
+    private func captureLegalSignIn() {
+        let app = XCUIApplication()
+        app.launchArguments = ["--ui-testing-login", "-appearance", "Light"]
+        app.launch()
+        XCTAssertTrue(app.staticTexts["Team Hub"].waitForExistence(timeout: 15))
+        XCTAssertTrue(app.buttons["Continue with Email"].waitForExistence(timeout: 10))
+        let terms = app.buttons["legal-terms-link"]
+        let privacy = app.buttons["legal-privacy-link"]
+        for _ in 0..<5 where !(terms.exists && terms.isHittable && privacy.exists && privacy.isHittable) {
+            app.swipeUp()
+        }
+        XCTAssertTrue(terms.exists && terms.isHittable, "Terms of Use link must be visible")
+        XCTAssertTrue(privacy.exists && privacy.isHittable, "Privacy Policy link must be visible")
+        capture("09-sign-in-legal-light", from: app)
+        app.terminate()
+    }
+
+    @MainActor
+    private func captureSettingsAndAbout() {
+        let app = launch(["--ui-testing-workspace", "-appearance", "Light"], navigation: "Home")
+        let settings = app.buttons["Settings"].firstMatch
+        XCTAssertTrue(settings.waitForExistence(timeout: 10))
+        settings.tap()
+        XCTAssertTrue(app.navigationBars["Settings"].waitForExistence(timeout: 10))
+        let privacy = app.buttons["Privacy Policy"].firstMatch
+        let terms = app.buttons["Terms of Use"].firstMatch
+        let support = app.buttons["Support / Contact Us"].firstMatch
+        let about = app.buttons["About Team Hub"].firstMatch
+        let credit = app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", "Made and created by Aabheer Singh")).firstMatch
+        for _ in 0..<10 {
+            let rowsVisible = privacy.exists && privacy.isHittable
+                && terms.exists && terms.isHittable
+                && support.exists && support.isHittable
+            if rowsVisible, about.exists, about.isHittable, credit.exists, credit.isHittable { break }
+            app.swipeUp()
+        }
+        XCTAssertTrue(privacy.exists && privacy.isHittable, "Privacy Policy row must be visible")
+        XCTAssertTrue(terms.exists && terms.isHittable, "Terms of Use row must be visible")
+        XCTAssertTrue(support.exists && support.isHittable, "Support row must be visible")
+        XCTAssertTrue(about.exists && about.isHittable, "About Team Hub row must be visible")
+        XCTAssertTrue(credit.exists && credit.isHittable, "Creator credit must be visible")
+        capture("10-settings-about-light", from: app)
         app.terminate()
     }
 

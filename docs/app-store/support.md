@@ -3,7 +3,7 @@
 **Public URL:** `https://github.com/absingh-code/ftc-APP-Abhi/blob/main/docs/app-store/support.md`
 **Issue tracker:** `https://github.com/absingh-code/ftc-APP-Abhi/issues`
 
-Team Hub is a shared workspace for FIRST Tech Challenge teams. It is an independent project and is not affiliated with, sponsored by, or endorsed by FIRST.
+Team Hub is a shared workspace for FIRST Tech Challenge teams, made and created by Aabheer Singh of FTC Team 36611 Wild Circuits. It is an independent project and is not affiliated with, sponsored by, or endorsed by FIRST.
 
 ## Get help
 

@@ -583,6 +583,19 @@ def main() -> int:
                     "AppLinks.PRIVACY_POLICY_URL", "AppLinks.TERMS_URL",
                     "AppLinks.SUPPORT_URL", "AppLinks.ISSUES_URL", "Legal & Support"])
                 and old_repo not in team_source and canonical_repo not in team_source)
+    about_view = (root / "Features/Team/AboutView.swift").read_text(encoding="utf-8") \
+        if (root / "Features/Team/AboutView.swift").is_file() else ""
+    about_info = plistlib.loads((root / "Resources/Info.plist").read_bytes()) \
+        if (root / "Resources/Info.plist").is_file() else {}
+    audit.check("About screen shows full creator credit and copyright",
+                all(marker in about_view for marker in [
+                    "struct AboutTeamHubView", "Made and created by Aabheer Singh",
+                    "FTC Team 36611 · Wild Circuits", "© 2026 Aabheer Singh. All rights reserved.",
+                    "Full credit for the app’s concept, design and development goes to Aabheer Singh"])
+                and all(marker in team_source for marker in [
+                    "AboutTeamHubView()", "Label(\"About Team Hub\"", "Created by", "Aabheer Singh",
+                    "Made and created by Aabheer Singh"])
+                and about_info.get("NSHumanReadableCopyright") == "© 2026 Aabheer Singh. All rights reserved.")
     store_docs = root / "docs/app-store"
     stale_docs = [path.name for path in sorted(store_docs.glob("*.md"))
                   if old_repo in path.read_text(encoding="utf-8")] if store_docs.is_dir() else ["missing"]
