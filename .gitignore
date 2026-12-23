@@ -21,3 +21,7 @@ scripts/ExportOptions.plist
 *.keystore
 AuthKey_*.p8
 serviceAccount*.json
+
+# Python bytecode
+__pycache__/
+*.pyc
