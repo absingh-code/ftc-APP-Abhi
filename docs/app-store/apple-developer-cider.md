@@ -53,7 +53,7 @@ Checked against [cider.hackclub.com](https://cider.hackclub.com/) and the `hackc
 4. **Configure the Firebase Apple provider:** create an Apple Services ID and key, enable Apple in Firebase Authentication → Sign-in method, and add the OAuth code-flow fields needed for `revokeToken`. The live client plist and Google callback are already tracked in `Resources/`, so local builds need no Firebase setup.
 5. **Build, sign and upload:** follow `docs/signed-build.md`. Confirm the signed archive's entitlements include `com.apple.developer.applesignin` and that `codesign` verification passes. Upload to App Store Connect / TestFlight.
 6. **Test on a device:** interactive Google and Apple sign-in, email verification, password reset, create team, invite and join with a code, finance denial for non-coordinators, account deletion with reauthentication, offline reopen, QR scanner, film import, MLX download, VoiceOver and large text, and iPad layout.
-7. **Prepare the App Store record:** fill the remaining `[FILL IN]` placeholders in `docs/app-store/review-notes.md` with seeded demo accounts in App Store Connect (never commit credentials), complete App Privacy answers and age rating, run Xcode **Generate Privacy Report**, enable App Check, and submit the signed build for review.
+7. **Prepare the App Store record:** enter the seeded demo accounts only in App Store Connect (never commit credentials), complete App Privacy answers and age rating, run Xcode **Generate Privacy Report** if you want to compare SDK manifests, enable App Check, and submit the signed build for review.
 
 ## Current blockers owned by this repository vs. the user
 

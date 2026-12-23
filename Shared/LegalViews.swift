@@ -95,6 +95,7 @@ struct LegalBrowserRow: View {
     let title: String
     let systemImage: String
     let url: URL
+    var identifier: String? = nil
     @State private var browserLink: WebLink?
 
     var body: some View {
@@ -115,6 +116,7 @@ struct LegalBrowserRow: View {
         }
         .buttonStyle(.plain)
         .accessibilityLabel(title)
+        .accessibilityIdentifier(identifier ?? "legal-row-\(title)")
         .sheet(item: $browserLink) { link in
             SafariView(url: link.url).ignoresSafeArea()
         }

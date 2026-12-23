@@ -543,10 +543,14 @@ struct AccountSettingsView: View {
                 let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "—"
                 let build = Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? "—"
                 LabeledContent("Version", value: "\(version) (\(build))")
-                LegalBrowserRow(title: "Privacy Policy", systemImage: "hand.raised", url: AppLinks.PRIVACY_POLICY_URL)
-                LegalBrowserRow(title: "Terms of Use", systemImage: "doc.text", url: AppLinks.TERMS_URL)
-                LegalBrowserRow(title: "Support / Contact Us", systemImage: "questionmark.circle", url: AppLinks.SUPPORT_URL)
-                LegalBrowserRow(title: "Report an App Issue", systemImage: "exclamationmark.bubble", url: AppLinks.ISSUES_URL)
+                LegalBrowserRow(title: "Privacy Policy", systemImage: "hand.raised", url: AppLinks.PRIVACY_POLICY_URL,
+                                identifier: "settings-privacy-policy")
+                LegalBrowserRow(title: "Terms of Use", systemImage: "doc.text", url: AppLinks.TERMS_URL,
+                                identifier: "settings-terms")
+                LegalBrowserRow(title: "Support / Contact Us", systemImage: "questionmark.circle", url: AppLinks.SUPPORT_URL,
+                                identifier: "settings-support")
+                LegalBrowserRow(title: "Report an App Issue", systemImage: "exclamationmark.bubble", url: AppLinks.ISSUES_URL,
+                                identifier: "settings-issue")
             } header: {
                 ConsoleEyebrow(text: "Legal & Support").textCase(nil)
             } footer: {
@@ -558,6 +562,7 @@ struct AccountSettingsView: View {
                 NavigationLink { AboutTeamHubView() } label: {
                     Label("About Team Hub", systemImage: "info.circle")
                 }
+                .accessibilityIdentifier("settings-about")
                 LabeledContent("Created by", value: "Aabheer Singh")
                 LabeledContent("Team", value: "FTC 36611 · Wild Circuits")
             } header: {
@@ -566,6 +571,7 @@ struct AccountSettingsView: View {
                 Text("Made and created by Aabheer Singh · © 2026 Aabheer Singh. All rights reserved.")
                     .font(.footnote)
                     .foregroundStyle(DS.Color.muted)
+                    .accessibilityIdentifier("settings-credit")
             }
             if let googleID = auth.previousGoogleID {
                 Section {

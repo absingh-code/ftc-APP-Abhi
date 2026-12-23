@@ -126,17 +126,21 @@ final class AppStoreScreenshotTests: XCTestCase {
         XCTAssertTrue(settings.waitForExistence(timeout: 10))
         settings.tap()
         XCTAssertTrue(app.navigationBars["Settings"].waitForExistence(timeout: 10))
-        let privacy = app.buttons["Privacy Policy"].firstMatch
-        let terms = app.buttons["Terms of Use"].firstMatch
-        let support = app.buttons["Support / Contact Us"].firstMatch
-        let about = app.buttons["About Team Hub"].firstMatch
-        let credit = app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", "Made and created by Aabheer Singh")).firstMatch
-        for _ in 0..<10 {
-            let rowsVisible = privacy.exists && privacy.isHittable
-                && terms.exists && terms.isHittable
-                && support.exists && support.isHittable
-            if rowsVisible, about.exists, about.isHittable, credit.exists, credit.isHittable { break }
-            app.swipeUp()
+        let privacy = app.buttons["settings-privacy-policy"].firstMatch
+        let terms = app.buttons["settings-terms"].firstMatch
+        let support = app.buttons["settings-support"].firstMatch
+        let about = app.buttons["settings-about"].firstMatch
+        let credit = app.descendants(matching: .any)["settings-credit"].firstMatch
+        XCTAssertTrue(privacy.waitForExistence(timeout: 10))
+        // Short drags keep enough of the list on screen to show the Legal &
+        // Support rows and the About credit together. Full-page swipes can
+        // jump past that window on the shorter iPhone display.
+        for _ in 0..<16 {
+            if privacy.isHittable, terms.isHittable, support.isHittable,
+               about.exists, about.isHittable, credit.exists, credit.isHittable { break }
+            let start = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.64))
+            let end = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.54))
+            start.press(forDuration: 0.05, thenDragTo: end)
         }
         XCTAssertTrue(privacy.exists && privacy.isHittable, "Privacy Policy row must be visible")
         XCTAssertTrue(terms.exists && terms.isHittable, "Terms of Use row must be visible")
