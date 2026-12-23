@@ -35,6 +35,9 @@ extension PreviewSupport {
         db.insert(TaskItem(title: "Review autonomous starts", status: "done", tags: ["Software"]))
         db.insert(InventoryItem(name: "M3 locknuts", quantity: 2, lowStockThreshold: 6, location: "Pit case A"))
         db.insert(InventoryItem(name: "Servo extensions", quantity: 14, location: "Electrical drawer"))
+        db.insert(ScoutAssignment(remoteIdentity: "2026:FIXTURE:12:1234:fixture-member",
+                                   author: "fixture-member", team: 1234, matchKey: "2026:FIXTURE:12",
+                                   matchLabel: "Qualification 12", eventCode: "FIXTURE", scheduled: nil))
         try! db.save()
         return container
     }()
@@ -43,12 +46,40 @@ extension PreviewSupport {
 struct PreviewWorkspace: View {
     let team: TeamAccess
     @State private var competition = CompetitionWorkspace()
-    private let event = FTCEvent(season: 2026, code: "FIXTURE", name: "Southern League Meet",
-        start: "2026-11-15", end: "2026-11-15", timezone: "America/New_York", location: nil, modifiedRules: false)
-    private let example = FTCMatch(eventSeason: 2026, eventCode: "FIXTURE", id: 12, hasBeenPlayed: false,
-        scheduledStartTime: nil, actualStartTime: nil, tournamentLevel: "Quals", series: nil,
-        scores: nil, teams: [.init(teamNumber: 36611, alliance: "Red", station: "One", onField: true,
-                                  noShow: false, dq: false, surrogate: false)])
+    private let event: FTCEvent
+    private let example: FTCMatch
+
+    init(team: TeamAccess) {
+        self.team = team
+        // Keep the fixture match in the future so Home and Match Day Brief show
+        // a real scheduled start time instead of "Time pending" in captures.
+        let zone = TimeZone(identifier: "America/New_York") ?? .current
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = zone
+        let today = calendar.startOfDay(for: .now)
+        let tomorrow = calendar.date(byAdding: .day, value: 1, to: today) ?? today
+        let dayParts = calendar.dateComponents([.year, .month, .day], from: tomorrow)
+        let day = String(format: "%04d-%02d-%02d", dayParts.year ?? 2026, dayParts.month ?? 1, dayParts.day ?? 1)
+        var startParts = dayParts
+        startParts.hour = 16
+        startParts.minute = 30
+        let start = calendar.date(from: startParts) ?? tomorrow
+        let formatter = ISO8601DateFormatter()
+        formatter.formatOptions = [.withInternetDateTime]
+        formatter.timeZone = zone
+        event = FTCEvent(season: 2026, code: "FIXTURE", name: "Southern League Meet",
+            start: day, end: day, timezone: "America/New_York", location: nil, modifiedRules: false)
+        example = FTCMatch(eventSeason: 2026, eventCode: "FIXTURE", id: 12, hasBeenPlayed: false,
+            scheduledStartTime: formatter.string(from: start), actualStartTime: nil, tournamentLevel: "Quals", series: nil,
+            scores: nil, teams: [
+                .init(teamNumber: 36611, alliance: "Red", station: "One", onField: true,
+                      noShow: false, dq: false, surrogate: false),
+                .init(teamNumber: 1234, alliance: "Red", station: "Two", onField: true,
+                      noShow: false, dq: false, surrogate: false),
+                .init(teamNumber: 5678, alliance: "Blue", station: "One", onField: true,
+                      noShow: false, dq: false, surrogate: false),
+            ])
+    }
 
     var body: some View {
         switch ProcessInfo.processInfo.arguments.last(where: { $0.hasPrefix("--screen=") }) {
@@ -67,7 +98,8 @@ struct PreviewWorkspace: View {
         default:
             MainTabView(team: team, scope: "ui-testing", competition: competition)
                 .onAppear {
-                    competition.setFixture(event: event, matches: [example], names: [36611: "Wild Circuits"])
+                    competition.setFixture(event: event, matches: [example],
+                                           names: [36611: "Wild Circuits", 1234: "Riverbots", 5678: "Northside Nerds"])
                 }
         }
     }

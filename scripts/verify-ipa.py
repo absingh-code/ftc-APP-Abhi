@@ -1,12 +1,15 @@
 #!/usr/bin/env python3
-"""Verify a Wild Circuits Team Hub unsigned IPA without macOS tooling.
+"""Verify a Wild Circuits Team Hub IPA without macOS tooling.
 
 Checks the archive, app bundle, Info.plist, device executable, Mach-O platform,
-unsigned state, embedded Firebase configuration, and the published checksum.
+signed or unsigned state, embedded Firebase configuration, and the published
+checksum. `--signed` expects an App Store signed IPA and also requires the
+embedded privacy manifest and export-compliance key.
 
 Usage:
     python3 scripts/verify-ipa.py release/FTCTeamHub-1.5-10-xcode27-unsigned.ipa
     python3 scripts/verify-ipa.py release/*.ipa
+    python3 scripts/verify-ipa.py --signed --version 2.0 --build 11 --no-checksum App.ipa
 
 Exit codes: 0 all checks pass, 1 a check failed, 2 usage or unreadable input.
 """
@@ -25,6 +28,8 @@ EXPECTED_BUNDLE_ID = "com.wildcircuits36611.teamhub"
 EXPECTED_VERSION = "1.5"
 EXPECTED_BUILD = "10"
 EXPECTED_MIN_OS = "17.0"
+EXPECTED_SIGNED = False
+REQUIRE_PRIVACY_MANIFEST = False
 
 MH_MAGIC_64 = 0xFEEDFACF
 MH_EXECUTE = 2
@@ -202,9 +207,18 @@ def verify(path: Path, expected_sha: str | None) -> bool:
                 check("Mach-O executable", False, str(error))
 
         signature_entries = [name for name in names if "_CodeSignature" in name or name.endswith("CodeResources")]
-        check("unsigned app bundle", not signature_entries, ", ".join(signature_entries[:3]))
-        check("no embedded provisioning profile",
-              not any(name.endswith("embedded.mobileprovision") for name in names))
+        profile_entries = [name for name in names if name.endswith("embedded.mobileprovision")]
+        if EXPECTED_SIGNED:
+            check("signed app bundle", bool(signature_entries), f"{len(signature_entries)} signature entries")
+            check("embedded provisioning profile", bool(profile_entries), ", ".join(profile_entries[:2]))
+        else:
+            check("unsigned app bundle", not signature_entries, ", ".join(signature_entries[:3]))
+            check("no embedded provisioning profile", not profile_entries, ", ".join(profile_entries[:2]))
+        if EXPECTED_SIGNED or REQUIRE_PRIVACY_MANIFEST:
+            check("privacy manifest embedded", app_prefix + "PrivacyInfo.xcprivacy" in names)
+            check("export compliance key declares exempt encryption",
+                  info.get("ITSAppUsesNonExemptEncryption") is False,
+                  str(info.get("ITSAppUsesNonExemptEncryption")))
 
         google_name = app_prefix + "GoogleService-Info.plist"
         if google_name in names:
@@ -255,6 +269,7 @@ def read_expected_checksums(directory: Path) -> dict[str, str]:
 
 def main() -> int:
     global EXPECTED_BUNDLE_ID, EXPECTED_VERSION, EXPECTED_BUILD, EXPECTED_MIN_OS
+    global EXPECTED_SIGNED, REQUIRE_PRIVACY_MANIFEST
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("ipa", nargs="+", type=Path)
     parser.add_argument("--bundle-id", default="com.wildcircuits36611.teamhub")
@@ -262,12 +277,18 @@ def main() -> int:
     parser.add_argument("--build", default="10")
     parser.add_argument("--min-os", default="17.0")
     parser.add_argument("--no-checksum", action="store_true", help="skip SHA256SUMS.txt comparison")
+    parser.add_argument("--signed", action="store_true",
+                        help="expect an App Store signed IPA with a provisioning profile, privacy manifest and export key")
+    parser.add_argument("--require-privacy-manifest", action="store_true",
+                        help="require the embedded privacy manifest and export-compliance key")
     args = parser.parse_args()
 
     EXPECTED_BUNDLE_ID = args.bundle_id
     EXPECTED_VERSION = args.version
     EXPECTED_BUILD = args.build
     EXPECTED_MIN_OS = args.min_os
+    EXPECTED_SIGNED = args.signed
+    REQUIRE_PRIVACY_MANIFEST = args.require_privacy_manifest
 
     results = []
     for ipa in args.ipa:

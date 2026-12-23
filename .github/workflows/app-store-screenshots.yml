@@ -1,0 +1,34 @@
+name: App Store screenshots
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  screenshots:
+    runs-on: macos-26
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        device: [iphone, ipad]
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install XcodeGen
+        run: command -v xcodegen >/dev/null || brew install xcodegen
+
+      - name: Capture App Store screenshots
+        run: bash scripts/capture-app-store-screenshots.sh "${{ matrix.device }}"
+
+      - name: Upload screenshots and test log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: FTCTeamHub-app-store-screenshots-${{ matrix.device }}
+          path: |
+            build/appstore-screens/${{ matrix.device }}/exported
+            build/appstore-screens/${{ matrix.device }}/xcodebuild-test.log
+          if-no-files-found: warn

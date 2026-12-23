@@ -1,0 +1,111 @@
+name: App Store signed release
+
+on:
+  workflow_dispatch:
+    inputs:
+      upload:
+        description: "Upload the signed build to App Store Connect / TestFlight"
+        type: boolean
+        default: true
+      build_number:
+        description: "Optional build number override (default: 10 + workflow run number)"
+        required: false
+        default: ""
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: app-store-release
+  cancel-in-progress: false
+
+jobs:
+  signed:
+    runs-on: macos-26
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check App Store credentials
+        env:
+          APPLE_TEAM_ID: ${{ secrets.FTCTEAMHUB_APPLE_TEAM_ID }}
+          ASC_KEY_ID: ${{ secrets.FTCTEAMHUB_ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.FTCTEAMHUB_ASC_ISSUER_ID }}
+          ASC_PRIVATE_KEY_P8: ${{ secrets.FTCTEAMHUB_ASC_PRIVATE_KEY_P8 }}
+        run: |
+          missing=""
+          [[ -n "$APPLE_TEAM_ID" ]] || missing+=" FTCTEAMHUB_APPLE_TEAM_ID"
+          [[ -n "$ASC_KEY_ID" ]] || missing+=" FTCTEAMHUB_ASC_KEY_ID"
+          [[ -n "$ASC_ISSUER_ID" ]] || missing+=" FTCTEAMHUB_ASC_ISSUER_ID"
+          [[ -n "$ASC_PRIVATE_KEY_P8" ]] || missing+=" FTCTEAMHUB_ASC_PRIVATE_KEY_P8"
+          if [[ -n "$missing" ]]; then
+            echo "::error::Missing GitHub Actions secrets:$missing. Follow docs/app-store/submission-runbook.md."
+            exit 1
+          fi
+          [[ "$APPLE_TEAM_ID" =~ ^[A-Z0-9]{10}$ ]] || { echo "::error::FTCTEAMHUB_APPLE_TEAM_ID must be 10 uppercase letters or digits."; exit 1; }
+          [[ "$ASC_KEY_ID" =~ ^[A-Z0-9]{10}$ ]] || { echo "::error::FTCTEAMHUB_ASC_KEY_ID must be 10 uppercase letters or digits."; exit 1; }
+          [[ "$ASC_ISSUER_ID" =~ ^[0-9A-Fa-f]{8}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{12}$ ]] || { echo "::error::FTCTEAMHUB_ASC_ISSUER_ID must be the issuer UUID from App Store Connect."; exit 1; }
+
+      - name: Install XcodeGen
+        run: command -v xcodegen >/dev/null || brew install xcodegen
+
+      - name: Prepare App Store Connect API key
+        env:
+          ASC_KEY_ID: ${{ secrets.FTCTEAMHUB_ASC_KEY_ID }}
+          ASC_PRIVATE_KEY_P8: ${{ secrets.FTCTEAMHUB_ASC_PRIVATE_KEY_P8 }}
+        run: |
+          umask 077
+          mkdir -p "$RUNNER_TEMP/asc" "$HOME/.appstoreconnect/private_keys"
+          key_path="$RUNNER_TEMP/asc/AuthKey_${ASC_KEY_ID}.p8"
+          if [[ "$ASC_PRIVATE_KEY_P8" == *"PRIVATE KEY"* ]]; then
+            printf '%s\n' "$ASC_PRIVATE_KEY_P8" > "$key_path"
+          else
+            printf '%s' "$ASC_PRIVATE_KEY_P8" | python3 -c 'import base64, sys; sys.stdout.buffer.write(base64.b64decode("".join(sys.stdin.read().split())))' > "$key_path"
+          fi
+          chmod 600 "$key_path"
+          grep -q "PRIVATE KEY" "$key_path" || { echo "::error::FTCTEAMHUB_ASC_PRIVATE_KEY_P8 is not a valid .p8 key (use base64 or the raw file content)."; exit 1; }
+          cp "$key_path" "$HOME/.appstoreconnect/private_keys/AuthKey_${ASC_KEY_ID}.p8"
+          echo "FTCTEAMHUB_ASC_KEY_PATH=$key_path" >> "$GITHUB_ENV"
+
+      - name: Archive, sign, verify and upload
+        env:
+          FTCTEAMHUB_APPLE_TEAM_ID: ${{ secrets.FTCTEAMHUB_APPLE_TEAM_ID }}
+          FTCTEAMHUB_ASC_KEY_ID: ${{ secrets.FTCTEAMHUB_ASC_KEY_ID }}
+          FTCTEAMHUB_ASC_ISSUER_ID: ${{ secrets.FTCTEAMHUB_ASC_ISSUER_ID }}
+          INPUT_BUILD_NUMBER: ${{ inputs.build_number }}
+          INPUT_UPLOAD: ${{ inputs.upload }}
+        run: |
+          if [[ -z "$INPUT_BUILD_NUMBER" ]]; then
+            build_number=$((10 + GITHUB_RUN_NUMBER))
+          else
+            build_number="$INPUT_BUILD_NUMBER"
+          fi
+          [[ "$build_number" =~ ^[1-9][0-9]*$ ]] || { echo "::error::build_number must be a positive whole number."; exit 1; }
+          echo "Building version 2.0 ($build_number); upload=$INPUT_UPLOAD"
+          export FTCTEAMHUB_BUILD_NUMBER="$build_number"
+          if [[ "$INPUT_UPLOAD" == "true" ]]; then export FTCTEAMHUB_UPLOAD=1; else export FTCTEAMHUB_UPLOAD=0; fi
+          bash scripts/build-app-store-ipa.sh
+
+      - name: Upload signed build and logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: FTCTeamHub-app-store-${{ github.run_number }}
+          path: |
+            build/app-store/*/*.ipa
+            build/app-store/*/sha256.txt
+            build/app-store/*/commit.txt
+            build/app-store/*/release.txt
+            build/app-store/*/*.log
+            build/app-store/*/*.txt
+            build/app-store/*/*.plist
+          if-no-files-found: warn
+
+      - name: Remove App Store Connect API key
+        if: always()
+        env:
+          ASC_KEY_ID: ${{ secrets.FTCTEAMHUB_ASC_KEY_ID }}
+        run: |
+          rm -f "$RUNNER_TEMP/asc/AuthKey_${ASC_KEY_ID}.p8" || true
+          rm -f "$HOME/.appstoreconnect/private_keys/AuthKey_${ASC_KEY_ID}.p8" || true
