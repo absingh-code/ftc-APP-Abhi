@@ -34,6 +34,7 @@ Real demo credentials are intentionally not stored in this repository. Before su
 ## Important notes
 
 - The app is an independent FTC team workspace. It is not affiliated with, sponsored by, or endorsed by FIRST.
+- Account requirement: Team Hub's core features are private team workspaces whose records are restricted to invited members by Firestore role rules. Public FTC event, team, and scouting data is supporting context inside a workspace; there is no anonymous standalone public section, so a verified account is required before Team Access.
 - 100% free: no ads, in-app purchases, subscriptions, or tracking. There are no external purchase links. No App Tracking Transparency prompt is used.
 - Film files stay on the device; the app does not upload them.
 - Film assistant features require iOS 26/27 and Apple Intelligence and are optional. The app is fully usable without them.

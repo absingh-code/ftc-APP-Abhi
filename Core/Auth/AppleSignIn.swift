@@ -192,7 +192,13 @@ enum AccountLocalData {
 
         let defaults = UserDefaults.standard
         defaults.removeObject(forKey: "last-team-" + uid)
-        defaults.removeObject(forKey: AIOutputReportStore.storageKey)
+        defaults.removeObject(forKey: "pending-invite-code")
+        AIPrivacy.clear(uid: uid)
+        for key in defaults.dictionaryRepresentation().keys where key.contains(uid) {
+            if key.hasPrefix("season-") || key.hasPrefix("followed-events-") || key.hasPrefix("event-") {
+                defaults.removeObject(forKey: key)
+            }
+        }
         if let owner = defaults.string(forKey: "legacyWorkspaceOwner"), accountIDs.contains(owner) {
             let legacy = ModelConfiguration(schema: WorkspaceStore.legacy, isStoredInMemoryOnly: false,
                                             cloudKitDatabase: .none)

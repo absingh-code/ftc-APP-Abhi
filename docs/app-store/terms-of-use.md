@@ -5,7 +5,7 @@
 **Operator:** Wild Circuits FTC Team 36611, a community robotics team project
 **Public URL:** `https://github.com/absingh-code/ftc-APP-Abhi/blob/main/docs/app-store/terms-of-use.md`
 
-These Terms of Use ("Terms") govern your use of the Team Hub iOS app and the team workspace service it uses (together, the "Service"). By tapping "Continue with Email", "Sign in with Apple", "Sign in with Google", creating an account, or using the Service, you agree to these Terms and to our [Privacy Policy](privacy-policy.md). If you do not agree, do not use the Service.
+These Terms of Use ("Terms") govern your use of the Team Hub iOS app and the team workspace service it uses (together, the "Service"). By tapping "Continue with Email", "Sign in with Apple", "Sign in with Google", creating an account, or using the Service, you agree to these Terms and to our [Privacy Policy](https://github.com/absingh-code/ftc-APP-Abhi/blob/main/docs/app-store/privacy-policy.md). If you do not agree, do not use the Service.
 
 Team Hub is an independent project for FIRST Tech Challenge (FTC) teams. It is not affiliated with, sponsored by, or endorsed by FIRST or its partners. FIRST and FTC are trademarks of their owners.
 

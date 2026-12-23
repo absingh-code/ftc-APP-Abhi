@@ -128,44 +128,12 @@ struct AIDataDisclosureView: View {
     }
 }
 
-/// Local, on-device record of a flagged AI answer. No report text is sent to a
-/// server. Deleted with the account's local data.
-struct AIOutputReport: Codable, Identifiable {
-    let id: UUID
-    let surface: String
-    let reason: String
-    let excerpt: String
-    let date: Date
-}
-
-enum AIOutputReportStore {
-    static let storageKey = "aiOutputReports"
-    private static let limit = 100
-
-    @MainActor
-    static func record(surface: String, reason: String, excerpt: String) {
-        var reports = load()
-        reports.append(AIOutputReport(id: UUID(), surface: surface, reason: reason,
-                                      excerpt: String(excerpt.prefix(500)), date: .now))
-        if reports.count > limit { reports = Array(reports.suffix(limit)) }
-        if let data = try? JSONEncoder().encode(reports) {
-            UserDefaults.standard.set(data, forKey: storageKey)
-        }
-    }
-
-    @MainActor
-    static func load() -> [AIOutputReport] {
-        guard let data = UserDefaults.standard.data(forKey: storageKey),
-              let reports = try? JSONDecoder().decode([AIOutputReport].self, from: data) else { return [] }
-        return reports
-    }
-}
-
 /// Visible Report / Flag action for an AI output. Saves a local report and
 /// offers the Support page for follow-up.
 struct AIReportView: View {
     let surface: String
     let excerpt: String
+    @Environment(AuthenticationViewModel.self) private var auth
     @Environment(\.dismiss) private var dismiss
     @State private var reason = "Unsafe or harmful content"
     @State private var sent = false
@@ -214,7 +182,8 @@ struct AIReportView: View {
                     }
                     Section {
                         Button("Submit Report") {
-                            AIOutputReportStore.record(surface: surface, reason: reason, excerpt: excerpt)
+                            AIOutputReportStore.record(uid: auth.currentUser?.id ?? "",
+                                                       surface: surface, reason: reason, excerpt: excerpt)
                             sent = true
                         }
                         .buttonStyle(HubPrimaryAction())

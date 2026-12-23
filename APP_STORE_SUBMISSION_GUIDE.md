@@ -79,7 +79,7 @@ The app requests public team, event, match, and ranking data from FTCScout. Thos
 
 ### Diagnostics and device data
 
-The app does not include advertising, analytics, or crash-reporting SDKs. Apple may collect crash or diagnostic information if you choose to share it with developers in iOS settings. The app stores preferences, cached public data, offline workspace data, an invite code you opened, the last team you opened, and the optional local model on your device. Firebase Authentication and Firestore send standard service requests, including the Firebase user agent (device model, OS version, app bundle ID, and platform) and technical diagnostics, to operate authentication, database sync, and security.
+The app does not include advertising, analytics, or crash-reporting SDKs. Apple may collect crash or diagnostic information if you choose to share it with developers in iOS settings. Some bundled SDKs (Google Sign-In, Firebase Authentication, and Firestore) include vendor privacy manifests that declare “Analytics” as a purpose for SDK diagnostic or identifier data; those vendor declarations are reflected in the App Privacy answers in the submission guide. The app does not use them for behavioral analytics, advertising, or tracking. The app stores preferences, cached public data, offline workspace data, an invite code you opened, the last team you opened, and the optional local model on your device. Firebase Authentication and Firestore send standard service requests, including the Firebase user agent (device model, OS version, app bundle ID, and platform) and technical diagnostics, to operate authentication, database sync, and security.
 
 ### Third-party SDK disclosures
 
@@ -190,7 +190,7 @@ Questions or requests: use the **Support** page (`docs/app-store/support.md` or 
 **Operator:** Wild Circuits FTC Team 36611, a community robotics team project
 **Public URL:** `https://github.com/absingh-code/ftc-APP-Abhi/blob/main/docs/app-store/terms-of-use.md`
 
-These Terms of Use ("Terms") govern your use of the Team Hub iOS app and the team workspace service it uses (together, the "Service"). By tapping "Continue with Email", "Sign in with Apple", "Sign in with Google", creating an account, or using the Service, you agree to these Terms and to our [Privacy Policy](privacy-policy.md). If you do not agree, do not use the Service.
+These Terms of Use ("Terms") govern your use of the Team Hub iOS app and the team workspace service it uses (together, the "Service"). By tapping "Continue with Email", "Sign in with Apple", "Sign in with Google", creating an account, or using the Service, you agree to these Terms and to our [Privacy Policy](https://github.com/absingh-code/ftc-APP-Abhi/blob/main/docs/app-store/privacy-policy.md). If you do not agree, do not use the Service.
 
 Team Hub is an independent project for FIRST Tech Challenge (FTC) teams. It is not affiliated with, sponsored by, or endorsed by FIRST or its partners. FIRST and FTC are trademarks of their owners.
 
@@ -328,7 +328,8 @@ Do **not** add any of these unless you later add a feature and update `PrivacyIn
 
 ### Notes that keep the label accurate
 
-- **No tracking / no ATT:** No `AdSupport`, `AppTrackingTransparency`, IDFA, analytics SDK, or ad SDK is linked. Do not enable "Used for Tracking" on any row.
+- **No tracking / no ATT:** No `AdSupport`, `AppTrackingTransparency`, IDFA, analytics SDK, or ad SDK is linked. Do not enable "Used for Tracking" on any row. The Analytics purpose on SDK-declared rows comes from vendor privacy manifests (GoogleSignIn, FirebaseAuth, Firestore), not from app analytics code; the Privacy Policy explains this.
+- **Account requirement (Guideline 5.1.1(ii)):** Team Hub's core features are shared team workspaces. Every workspace record is private to invited members and protected by Firestore role rules, and public FTC event/team/scouting data is supporting context inside a workspace rather than a standalone anonymous app. The app therefore requires a verified account before Team Access; no account-free section is advertised. Keep this explanation in App Review Notes.
 - **100% free:** Price is Free in App Store Connect; there are no in-app purchases, subscriptions, ads, or external purchase links.
 - **SDK manifests are conservative:** GoogleSignIn's manifest lists categories that the app code never requests (Phone Number, Coarse Location, Device ID, Other Usage Data, Other Data Types). Apple expects the App Privacy label and the Privacy Report to agree, so the rows marked SDK-declared are included for parity. Verify the generated Privacy Report on the signed archive; if the pinned GoogleSignIn version in that archive lists fewer types, remove the corresponding SDK-only rows. Never remove an app-collected row: Name, Email Address, Other Financial Info, Emails or Text Messages, Other User Content, User ID.
 - **Firebase API key:** `Resources/GoogleService-Info.plist` contains the public Firebase iOS client configuration, not a server secret. Server-side secrets must never be added to the app; there are none in this repository. If you later add a backend proxy or AI provider, put keys in `.env` on the server (`.env` and `*.p8` are already in `.gitignore`) and update this label and the policy.
@@ -395,6 +396,6 @@ The repository template in [`docs/app-store/review-notes.md`](docs/app-store/rev
 - [ ] Run `python scripts/static-audit.py --write-manifest` after any app-target source change, then `python scripts/swift-sanity.py` and `python scripts/static-audit.py`; both must pass.
 - [ ] Confirm CI passes on the commit you submit (unit, UI, emulator, static audit, unsigned IPAs).
 - [ ] Build the signed 2.0 (11) archive with the four Apple secrets, generate the Xcode Privacy Report, and compare it with Section 3.
-- [ ] Upload the App Store screenshots from `docs/app-store/screenshots/` (6.3-inch iPhone medium required, 13-inch iPad required, 6.9-inch iPhone optional).
+- [ ] Re-run the **App Store screenshots** workflow after UI changes (the login footer, Settings legal rows, and Team Access footer changed in this pass) and upload the refreshed sets from `docs/app-store/screenshots/` (6.3-inch iPhone medium required, 13-inch iPad required, 6.9-inch iPhone optional).
 - [ ] Complete App Privacy answers from Section 3, pricing Free, no in-app purchases, no ads, age rating, export compliance, and the review notes and demo accounts from Section 4.
 - [ ] Complete a clean-device TestFlight walkthrough before submitting for review.

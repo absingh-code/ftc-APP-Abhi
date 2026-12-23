@@ -158,6 +158,7 @@ struct AuthenticationView: View {
                     .accessibilityIdentifier("google-sign-in")
                     .disabled(auth.isSigningIn)
                 }
+                LegalConsentFooter()
                 if auth.isSigningIn {
                     HStack(spacing: DS.Spacing.sm) {
                         ProgressView()
@@ -169,7 +170,6 @@ struct AuthenticationView: View {
                     .font(.footnote)
                     .foregroundStyle(DS.Color.muted)
                     .fixedSize(horizontal: false, vertical: true)
-                LegalConsentFooter()
             }
         } else {
             DataNotice(title: "Sign-in unavailable",
@@ -258,8 +258,8 @@ private struct EmailAccountView: View {
                             .strokeBorder(DS.Color.hairline, lineWidth: 1)
                     }
                     .disabled(working)
+                    LegalConsentFooter()
                 }
-                LegalConsentFooter()
                 .padding(DS.Spacing.xxl)
                 .frame(maxWidth: 480)
                 .frame(maxWidth: .infinity)

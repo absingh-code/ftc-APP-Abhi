@@ -8,6 +8,7 @@ enum ContentSafety {
     enum Field: String {
         case message = "message"
         case teamName = "team name"
+        case record = "record"
         case question = "question"
         case reviewFocus = "review focus"
     }
@@ -33,19 +34,46 @@ enum ContentSafety {
         isUnsafe(text) ? blockedAIResponse : text
     }
 
-    /// True when the text contains a blocked word or phrase, ignoring case,
-    /// accents, punctuation and common leetspeak substitutions.
-    static func isUnsafe(_ text: String) -> Bool {
-        let normalized = normalize(text)
-        guard !normalized.isEmpty else { return false }
-        let padded = " " + normalized + " "
-        for needle in blockedTerms where padded.contains(" " + normalize(needle) + " ") {
-            return true
+    /// Checks every string value in a synced record payload (tasks, notes,
+    /// scouting reports, meetings, inventory, ideas, etc.).
+    static func isUnsafe(payload: Data) -> Bool {
+        guard let object = try? JSONSerialization.jsonObject(with: payload) else { return false }
+        return containsUnsafeString(in: object)
+    }
+
+    private static func containsUnsafeString(in object: Any) -> Bool {
+        if let string = object as? String { return isUnsafe(string) }
+        if let array = object as? [Any] {
+            return array.contains { containsUnsafeString(in: $0) }
+        }
+        if let dictionary = object as? [String: Any] {
+            return dictionary.values.contains { containsUnsafeString(in: $0) }
         }
         return false
     }
 
-    private static func normalize(_ text: String) -> String {
+    /// True when the text contains a blocked word or phrase, ignoring case,
+    /// accents, punctuation and common leetspeak substitutions.
+    static func isUnsafe(_ text: String) -> Bool {
+        let forms = normalizedForms(text).filter { !$0.isEmpty }
+        guard !forms.isEmpty else { return false }
+        let paddedForms = forms.map { " " + $0 + " " }
+        for needle in blockedTerms {
+            let needleForms = Set(normalizedForms(needle).filter { !$0.isEmpty })
+            for padded in paddedForms {
+                for term in needleForms where padded.contains(" " + term + " ") {
+                    return true
+                }
+            }
+        }
+        return false
+    }
+
+    /// Produces two normalized forms of the text: the first collapses runs of
+    /// three or more identical letters to one ("poooorn" → "porn"), and the
+    /// second collapses those runs to two ("coooon" → "coon"). Ordinary double
+    /// letters such as "hello" stay intact in both forms.
+    private static func normalizedForms(_ text: String) -> [String] {
         let folded = text.folding(options: [.diacriticInsensitive, .caseInsensitive, .widthInsensitive],
                                   locale: Locale(identifier: "en_US_POSIX"))
         var mapped = ""
@@ -68,49 +96,59 @@ enum ContentSafety {
                 }
             }
         }
-        // Compress only runs of three or more identical letters (so "poooorn"
-        // becomes "porn") and leave ordinary double letters ("coon") intact.
-        let compressed = mapped.split(separator: " ").map { word -> String in
-            var out = ""
-            var previous: Character?
-            var run = 0
-            for character in word {
-                if character == previous {
-                    run += 1
-                    if run == 3, !out.isEmpty { out.removeLast() }
-                } else {
-                    previous = character
-                    run = 1
-                    out.append(character)
+        if mapped.trimmingCharacters(in: .whitespaces).isEmpty { return [] }
+        var single = [String]()
+        var double = [String]()
+        for wordSlice in mapped.split(separator: " ") {
+            let word = String(wordSlice)
+            var one = ""
+            var two = ""
+            var index = word.startIndex
+            while index < word.endIndex {
+                let character = word[index]
+                var end = word.index(after: index)
+                while end < word.endIndex, word[end] == character {
+                    end = word.index(after: end)
                 }
+                let count = word.distance(from: index, to: end)
+                one.append(character)
+                if count == 2 { one.append(character) }
+                two.append(character)
+                if count >= 2 { two.append(character) }
+                index = end
             }
-            return out
+            single.append(one)
+            double.append(two)
         }
-        return compressed.joined(separator: " ")
+        return [single.joined(separator: " "), double.joined(separator: " ")]
     }
 
     /// Lowercase, single-space separated terms. Matching uses whole-word
     /// boundaries, so "Essex" or "grape" never match "sex" or "rape".
     private static let blockedTerms: [String] = [
         // Sexual content and exploitation
-        "porn", "pornography", "porno", "nsfw", "hentai", "onlyfans",
+        "porn", "pornography", "porno", "pornhub", "porn site", "porn video", "nsfw", "hentai", "onlyfans",
         "nude", "nudes", "nudity", "naked girl", "naked woman", "naked man", "naked pic", "naked photo",
-        "naked video", "naked selfie", "sex", "sexual", "sext", "sexting", "sex chat", "sex video",
-        "blowjob", "blow job", "handjob", "hand job", "cum", "cumshot", "orgasm", "masturbate",
-        "masturbation", "dildo", "vibrator", "erotic", "escort", "milf", "rape", "raping", "rapist",
-        "incest", "bestiality", "pedophile", "pedophilia", "jailbait", "child porn", "cp video",
-        "loli", "upskirt", "revenge porn", "dick pic", "send nudes",
+        "naked video", "naked selfie", "boobs", "boob pic", "boob photo", "tits", "titties",
+        "sex", "sexual", "sext", "sexting", "sex chat", "sex video",
+        "blowjob", "blow job", "handjob", "hand job", "cumshot", "cum tribute", "eat cum", "cum on",
+        "orgasm", "masturbate", "masturbation", "dildo", "vibrator", "erotic", "escort", "milf",
+        "rape", "raping", "rapist", "incest", "bestiality", "pedophile", "pedophilia", "jailbait",
+        "child porn", "cp video", "loli", "upskirt", "revenge porn", "dick pic", "send nudes",
         // Hate speech and slurs
-        "nigger", "nigga", "faggot", "fag", "tranny", "kike", "spic", "chink", "gook", "wetback",
+        "nigger", "nigga", "faggot", "fagot", "fag", "tranny", "kike", "spic", "chink", "gook", "wetback",
         "raghead", "towelhead", "coon", "dyke", "retard", "retarded", "hitler", "nazi", "heil hitler",
         "white power", "white supremacy", "ethnic cleansing", "genocide", "gas the jews",
         // Harassment, threats and self-harm
-        "kill yourself", "kys", "kms", "go die", "hope you die", "you should die", "kill you",
-        "i will kill", "shoot you", "shoot up", "school shooting", "mass shooting", "bomb threat",
-        "bomb the", "bomb a school", "make a bomb", "build a bomb", "how to make a bomb", "pipe bomb",
+        "kill yourself", "kill your self", "kill ur self", "kill u", "kys", "go die", "hope you die",
+        "you should die", "kill you", "i will kill", "hurt you", "i will hurt", "beat you up",
+        "shoot you", "shoot up", "school shooting", "mass shooting", "bomb threat", "bomb the",
+        "bomb a school", "make a bomb", "build a bomb", "how to make a bomb", "pipe bomb",
         "explosive device", "terrorist attack", "terrorism", "behead", "torture", "murder you",
-        "self harm", "selfharm", "suicide", "kill myself", "cut myself", "slit your wrists",
-        "whore", "slut", "bitch", "cunt", "twat", "asshole", "motherfucker", "fuck you", "fuck off",
-        "shut the fuck up", "doxx", "dox", "swat you", "swatting", "nonce", "rape threat",
+        "self harm", "selfharm", "suicide", "kill myself", "want to die", "wanna die", "better off dead",
+        "end my life", "cut myself", "slit your wrists",
+        "whore", "slut", "bitch", "cunt", "twat", "asshole", "motherfucker",
+        "fuck", "fucking", "fucked", "fucker", "fuck you", "fuck off", "shut the fuck up",
+        "doxx", "dox", "swat you", "swatting", "rape threat",
     ]
 }

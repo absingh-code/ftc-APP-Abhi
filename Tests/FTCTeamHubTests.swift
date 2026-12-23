@@ -4,6 +4,25 @@ import XCTest
 @testable import FTCTeamHub
 
 final class FTCTeamHubTests: XCTestCase {
+    func testContentSafetyBlocksUnsafeContentWithoutFalsePositives() {
+        XCTAssertTrue(ContentSafety.isUnsafe("you are a fucking idiot"))
+        XCTAssertTrue(ContentSafety.isUnsafe("pornhub link"))
+        XCTAssertTrue(ContentSafety.isUnsafe("poooorn"))
+        XCTAssertTrue(ContentSafety.isUnsafe("coooon"))
+        XCTAssertTrue(ContentSafety.isUnsafe("kill ur self"))
+        XCTAssertTrue(ContentSafety.isUnsafe("I will hurt you"))
+        XCTAssertTrue(ContentSafety.isUnsafe("p0rn"))
+        XCTAssertFalse(ContentSafety.isUnsafe("Essex Robotics"))
+        XCTAssertFalse(ContentSafety.isUnsafe("magna cum laude"))
+        XCTAssertFalse(ContentSafety.isUnsafe("2 KMS servers"))
+        XCTAssertFalse(ContentSafety.isUnsafe("send a nonce"))
+        XCTAssertFalse(ContentSafety.isUnsafe("hello world"))
+        XCTAssertEqual(ContentSafety.filteredAIResponse("pornhub"), ContentSafety.blockedAIResponse)
+        XCTAssertEqual(ContentSafety.filteredAIResponse("Check the official rules."), "Check the official rules.")
+        XCTAssertTrue(ContentSafety.isUnsafe(payload: Data(#"{"title":"Parts","notes":"buy porn"}"#.utf8)))
+        XCTAssertFalse(ContentSafety.isUnsafe(payload: Data(#"{"title":"Essex Robotics","notes":"hello"}"#.utf8)))
+    }
+
     func testOperationsTagsAndBatteryInput() {
         XCTAssertTrue(OperationsProjection.matches([" Subsystem: Intake "], category: "subsystem: intake"))
         XCTAssertFalse(OperationsProjection.matches(["Intake"], category: OperationsProjection.subsystemTag("Intake")))

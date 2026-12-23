@@ -3,6 +3,7 @@ import SwiftData
 
 struct LocalAssistantView: View {
     @Environment(CompetitionWorkspace.self) private var competition
+    @Environment(AuthenticationViewModel.self) private var auth
     @Environment(\.scenePhase) private var scenePhase
     @State private var question = ""
     @Query private var inventory: [InventoryItem]
@@ -18,7 +19,7 @@ struct LocalAssistantView: View {
     @State private var error: String?
     @State private var task: Task<Void, Never>?
     @State private var availability: String?
-    @AppStorage("aiDataDisclosureAccepted") private var aiDataAccepted = false
+    @State private var aiDataAccepted = false
     @State private var showingDisclosure = false
     @State private var pendingAction: AIAssistAction?
     @State private var reportingAnswer = false
@@ -101,6 +102,7 @@ struct LocalAssistantView: View {
         .onAppear {
             useMLX = MLXQuestionEngine.supported && prefersMLX
             updateAvailability()
+            aiDataAccepted = AIPrivacy.isAccepted(uid: auth.currentUser?.id ?? "")
             if !aiDataAccepted { showingDisclosure = true }
         }
         .onChange(of: useMLX) { _, value in if MLXQuestionEngine.supported { prefersMLX = value } }
@@ -178,6 +180,7 @@ struct LocalAssistantView: View {
     }
 
     private func acceptDisclosure() {
+        AIPrivacy.accept(uid: auth.currentUser?.id ?? "")
         aiDataAccepted = true
         showingDisclosure = false
         let action = pendingAction
@@ -264,6 +267,7 @@ struct FilmReviewView: View {
     let clip: FilmClip
     let file: URL
     let jump: (Double) -> Void
+    @Environment(AuthenticationViewModel.self) private var auth
     @Environment(\.dismiss) private var dismiss
     @Environment(\.scenePhase) private var scenePhase
     @State private var start = 0.0
@@ -273,7 +277,7 @@ struct FilmReviewView: View {
     @State private var task: Task<Void, Never>?
     @State private var error: String?
     @State private var availability: String?
-    @AppStorage("aiDataDisclosureAccepted") private var aiDataAccepted = false
+    @State private var aiDataAccepted = false
     @State private var showingDisclosure = false
     @State private var pendingReview = false
     @State private var reportingObservation: LocalAssistant.FrameObservation?
@@ -336,6 +340,7 @@ struct FilmReviewView: View {
         }
         .sheet(isPresented: $showingDisclosure) {
             AIDataDisclosureView(onAgree: {
+                AIPrivacy.accept(uid: auth.currentUser?.id ?? "")
                 aiDataAccepted = true
                 showingDisclosure = false
                 if pendingReview {
@@ -352,7 +357,10 @@ struct FilmReviewView: View {
             AIReportView(surface: "Film review observation", excerpt: observation.text)
         }
         .onChange(of: start) { _, value in length = min(length, max(1, clip.duration - value)) }
-        .onAppear { availability = LocalAssistant.availabilityMessage(for: .film) }
+        .onAppear {
+            availability = LocalAssistant.availabilityMessage(for: .film)
+            aiDataAccepted = AIPrivacy.isAccepted(uid: auth.currentUser?.id ?? "")
+        }
         .onDisappear { task?.cancel() }
         .onChange(of: scenePhase) { _, phase in
             if phase == .active { availability = LocalAssistant.availabilityMessage(for: .film) }

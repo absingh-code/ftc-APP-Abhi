@@ -23,14 +23,17 @@ struct SafariView: UIViewControllerRepresentable {
 }
 
 /// Tappable legal link with a minimum 44 × 44 pt hit area and readable color in
-/// both Light and Dark Mode.
+/// both Light and Dark Mode. Each link opens in an in-app Safari sheet.
 struct LegalLinkButton: View {
     let title: String
     let url: URL
     var identifier: String? = nil
+    @State private var browserLink: WebLink?
 
     var body: some View {
-        Link(destination: url) {
+        Button {
+            browserLink = WebLink(url: url)
+        } label: {
             Text(title)
                 .font(.footnote.weight(.semibold))
                 .underline()
@@ -43,6 +46,9 @@ struct LegalLinkButton: View {
         .accessibilityLabel(title)
         .accessibilityHint("Opens in the app")
         .accessibilityIdentifier(identifier ?? "legal-link-\(title)")
+        .sheet(item: $browserLink) { link in
+            SafariView(url: link.url).ignoresSafeArea()
+        }
     }
 }
 
@@ -50,7 +56,6 @@ struct LegalLinkButton: View {
 /// buttons. Each link opens in an in-app Safari sheet.
 struct LegalConsentFooter: View {
     @Environment(\.dynamicTypeSize) private var textSize
-    @State private var browserLink: WebLink?
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -82,9 +87,6 @@ struct LegalConsentFooter: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityElement(children: .contain)
-        .sheet(item: $browserLink) { link in
-            SafariView(url: link.url).ignoresSafeArea()
-        }
     }
 }
 

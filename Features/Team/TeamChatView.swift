@@ -199,10 +199,14 @@ struct ConversationBubble: View {
                 HStack(spacing: DS.Spacing.sm) {
                     if let onReport {
                         Button("Report", systemImage: "flag", action: onReport)
+                            .frame(minHeight: 44)
+                            .contentShape(Rectangle())
                             .accessibilityLabel("Report Message")
                     }
                     if let onBlock {
                         Button("Block", systemImage: "hand.raised", action: onBlock)
+                            .frame(minHeight: 44)
+                            .contentShape(Rectangle())
                             .accessibilityLabel("Block Teammate")
                     }
                 }

@@ -223,7 +223,7 @@ def main() -> int:
         "docs/app-store/terms-of-use.md", "docs/app-store/support.md", "docs/app-store/app-store-listing.md",
         "docs/app-store/review-notes.md", "docs/app-store/submission-runbook.md",
         "APP_STORE_SUBMISSION_GUIDE.md",
-        "Shared/AppLinks.swift", "Shared/LegalViews.swift",
+        "Shared/AppLinks.swift", "Shared/LegalViews.swift", "Shared/AIPrivacy.swift",
         "Shared/Utilities/ContentSafety.swift", "Features/Film/AIDisclosureViews.swift",
         ".github/workflows/app-store.yml", ".github/workflows/app-store-screenshots.yml",
         "scripts/build-app-store-ipa.sh", "scripts/ExportOptions.app-store.plist.example",
@@ -440,7 +440,7 @@ def main() -> int:
             for match in CLOUD_AI_PATTERN.finditer(text):
                 line = text.count("\n", 0, match.start()) + 1
                 ai_hits.append(f"{relative}:{line}:{match.group(0)}")
-        if path.suffix in {".swift", ".plist", ".yml", ".json", ".mjs", ".sh"}:
+        if path.suffix in {".swift", ".plist", ".yml", ".yaml", ".json", ".mjs", ".js", ".py", ".sh"}:
             for label, pattern in SECRET_PATTERNS.items():
                 if pattern.search(text):
                     secret_hits.append(f"{relative}:{label}")
@@ -459,9 +459,11 @@ def main() -> int:
         if (root / "Features/Film/LocalAssistant.swift").is_file() else ""
     mlx_source = (root / "Features/Film/MLXQuestionEngine.swift").read_text(encoding="utf-8") \
         if (root / "Features/Film/MLXQuestionEngine.swift").is_file() else ""
-    audit.check("content safety filter covers chat, team names and AI inputs and outputs",
-                all(marker in safety for marker in ["enum ContentSafety", "static func isUnsafe", "static func filteredAIResponse"])
+    audit.check("content safety filter covers chat, records, team names and AI inputs and outputs",
+                all(marker in safety for marker in ["enum ContentSafety", "static func isUnsafe", "static func isUnsafe(payload: Data)",
+                                                    "static func filteredAIResponse", "case record = \"record\""])
                 and "ContentSafety.validate(text, field: .message)" in workspace_source
+                and "ContentSafety.isUnsafe(payload: record.payload)" in workspace_source
                 and "ContentSafety.validate(teamName, field: .teamName)" in view_model
                 and "ContentSafety.validate(question, field: .question)" in assistant_source
                 and "ContentSafety.filteredAIResponse(response.content)" in assistant_source
@@ -476,10 +478,10 @@ def main() -> int:
                 all(marker in disclosure_views for marker in [
                     "struct AIDataDisclosureView", "I Agree", "Not Now", "interactiveDismissDisabled",
                     "Apple Foundation Models", "Hugging Face", "AppLinks.modelDownloadOrigin",
-                    "struct AIDisclosureNotice", "struct AIReportView", "AIOutputReportStore"])
+                    "struct AIDisclosureNotice", "struct AIReportView"])
                 and all(marker in assistant_views for marker in [
-                    "aiDataDisclosureAccepted", "showingDisclosure", "AIDataDisclosureView",
-                    "pendingAction", "Report Answer", "AIReportView"]))
+                    "showingDisclosure", "AIDataDisclosureView", "AIPrivacy.accept(uid:",
+                    "AIPrivacy.isAccepted(uid:", "pendingAction", "Report Answer", "AIReportView"]))
     audit.check("film review gates analyze behind AI consent and reports observations",
                 all(marker in assistant_views for marker in [
                     "pendingReview", "showingDisclosure", "Report AI Observation", "reportingObservation",
@@ -565,11 +567,14 @@ def main() -> int:
                     "/blob/main/docs/app-store/privacy-policy.md",
                     "/blob/main/docs/app-store/terms-of-use.md",
                     "/blob/main/docs/app-store/support.md"]))
-    audit.check("legal consent footer uses in-app Safari and 44 pt tap targets",
+    audit.check("legal consent footer uses in-app Safari buttons and 44 pt tap targets",
                 all(marker in legal_views for marker in [
                     "SFSafariViewController", "struct LegalConsentFooter", "struct LegalBrowserRow",
                     "By continuing, you agree to our", "Terms of Use", "Privacy Policy",
-                    "AppLinks.TERMS_URL", "AppLinks.PRIVACY_POLICY_URL", "minHeight: 44"]))
+                    "AppLinks.TERMS_URL", "AppLinks.PRIVACY_POLICY_URL", "minHeight: 44",
+                    "browserLink = WebLink(url: url)"])
+                and "Link(destination: url)" not in legal_views
+                and "@State private var browserLink: WebLink?" in legal_views)
     audit.check("legal footer appears below login, create-account, verification and team access actions",
                 auth_view.count("LegalConsentFooter()") >= 4, f"{auth_view.count('LegalConsentFooter()')} placements")
     audit.check("Settings shows Privacy, Terms, Support, version and build from centralized links",
@@ -609,14 +614,27 @@ def main() -> int:
                     "SUPPORT_URL", "Full ready-to-host Privacy Policy and Terms of Use",
                     "# Privacy Policy — Team Hub", "# Terms of Use — Team Hub",
                     "App Privacy", "Data Used to Track You", "Data Linked to You", "Data Not Linked to You",
-                    "Other Diagnostic Data", "Copy-paste review notes", "Demo credentials setup"]) and len(guide_text) > 20000)
+                    "Other Diagnostic Data", "Copy-paste review notes", "Demo credentials setup",
+                    "Account requirement (Guideline 5.1.1(ii))", "no account-free section is advertised"])
+                and "](privacy-policy.md)" not in guide_text and len(guide_text) > 20000)
+    runbook_text = (store_docs / "submission-runbook.md").read_text(encoding="utf-8") \
+        if (store_docs / "submission-runbook.md").is_file() else ""
+    audit.check("submission runbook points to the guide's App Privacy tables",
+                "APP_STORE_SUBMISSION_GUIDE.md" in runbook_text and "seven data types" not in runbook_text)
     audit.check("no phone verification feature remains in the app",
                 not (root / "Core/Auth/PhoneVerificationView.swift").exists()
                 and all(marker not in view_model for marker in
                         ["requestPhoneCode", "verifyPhoneCode", "isPhoneConfigured", "phoneVerified"])
                 and "Phone verification" not in team_source)
-    audit.check("local AI answer reports are removed when the account is deleted",
-                "AIOutputReportStore.storageKey" in (root / "Core/Auth/AppleSignIn.swift").read_text(encoding="utf-8"))
+    ai_privacy = (root / "Shared/AIPrivacy.swift").read_text(encoding="utf-8") \
+        if (root / "Shared/AIPrivacy.swift").is_file() else ""
+    audit.check("AI consent and reports are account-scoped and cleared on deletion",
+                all(marker in ai_privacy for marker in [
+                    "enum AIPrivacy", "consentKey(uid:", "reportsKey(uid:", "static func clear(uid:",
+                    "legacyReportsKey", "enum AIOutputReportStore"])
+                and "AIPrivacy.clear(uid: uid)" in (root / "Core/Auth/AppleSignIn.swift").read_text(encoding="utf-8")
+                and "AIOutputReportStore.record(uid: auth.currentUser?.id ?? \"\"" in
+                    (root / "Features/Film/AIDisclosureViews.swift").read_text(encoding="utf-8"))
 
     onboarding_tests = root / "Tests/TeamOnboardingTests.swift"
     onboarding_text = onboarding_tests.read_text(encoding="utf-8") if onboarding_tests.is_file() else ""

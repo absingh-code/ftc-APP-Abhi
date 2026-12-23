@@ -163,7 +163,7 @@ The captures use the labeled fixture workspace (`--ui-testing-workspace`, `--ui-
 
 ### App Privacy, rating and pricing
 
-- **App Privacy:** declare the seven data types under **Data Linked to You**, purpose **App Functionality**, not used for tracking: Name, Email Address, Phone Number, Other Financial Info, Emails or Text Messages, Other User Content, User ID. No ads, analytics or tracking SDKs. Film and Local Assistant processing stays on device.
+- **App Privacy:** follow section 3 of the root [`APP_STORE_SUBMISSION_GUIDE.md`](../../APP_STORE_SUBMISSION_GUIDE.md). The app manifest declares six types under **Data Linked to You**, purpose **App Functionality**, not used for tracking: Name, Email Address, Other Financial Info, Emails or Text Messages, Other User Content, User ID. The app has no phone feature. Bundled SDK manifests (FirebaseAuth 12.6.0, Firestore, GoogleSignIn 9.0.0) add SDK-declared rows (including Phone Number, Coarse Location, Device ID, Other Usage Data, Other Data Types for GoogleSignIn, and Other Diagnostic Data for Firebase) that are listed in the guide; confirm them with the Xcode Privacy Report. No ads or tracking SDKs. Film and Local Assistant processing stays on device.
 - **Age rating:** complete the current questionnaire. Expect a teen rating (13+ in the current system) because the app includes private team chat and user-generated content. Do not choose the Kids Category. The app has no gambling, contests, medical information or unrestricted web browsing.
 - **Pricing:** Free; no in-app purchases; no ads.
 - **Category:** Primary Productivity; Secondary Education is optional.

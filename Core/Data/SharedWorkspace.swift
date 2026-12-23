@@ -176,7 +176,12 @@ final class SharedWorkspace {
         let deleted = context.deletedModelsArray
         var writes: [String: (SharedRecord, Bool)] = [:]
         for item in changed {
-            if let record = try SharedRecord.capture(item) { writes[record.id] = (record, false) }
+            if let record = try SharedRecord.capture(item) {
+                if ContentSafety.isUnsafe(payload: record.payload) {
+                    throw WorkspaceError.message(ContentSafety.refusal(for: .record))
+                }
+                writes[record.id] = (record, false)
+            }
         }
         for item in deleted {
             if let record = try SharedRecord.capture(item) { writes[record.id] = (record, true) }

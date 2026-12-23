@@ -18,7 +18,7 @@ This is a draft for macOS / App Store Connect submission. Verify every field aga
 | Tracking | None |
 | Minimum iOS | 17.0 |
 | Devices | iPhone and iPad (universal) |
-| Sign-in required | Yes; demo account needed for App Review |
+| Sign-in required | Yes for the team workspace; public FTC data is supporting context inside a workspace and there is no anonymous standalone section. Demo account needed for App Review |
 | Privacy Policy URL | `https://github.com/absingh-code/ftc-APP-Abhi/blob/main/docs/app-store/privacy-policy.md` |
 | Terms of Use URL (in-app and support page) | `https://github.com/absingh-code/ftc-APP-Abhi/blob/main/docs/app-store/terms-of-use.md` |
 | Support URL | `https://github.com/absingh-code/ftc-APP-Abhi/blob/main/docs/app-store/support.md` |
@@ -107,7 +107,7 @@ The 24 captures in `docs/screenshots/` are internal iPhone 17 Pro (1206×2622, i
 
 ## App Privacy answers
 
-Use the table in `docs/app-store/README.md` under "App Privacy answers draft". All listed data is linked to the user, used for App Functionality, and not used for tracking. Verify the Xcode privacy report after archiving.
+Use section 3 of the root [`APP_STORE_SUBMISSION_GUIDE.md`](../../APP_STORE_SUBMISSION_GUIDE.md) for the exact App Privacy tables, including SDK-declared rows from FirebaseAuth, Firestore, and GoogleSignIn. No data is used for tracking. Verify the Xcode privacy report after archiving.
 
 ## App Review information
 
