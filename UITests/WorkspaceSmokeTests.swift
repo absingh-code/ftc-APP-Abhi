@@ -20,6 +20,17 @@ final class WorkspaceSmokeTests: XCTestCase {
     }
 
     @MainActor
+    func testLaunchSplash() {
+        // `--ui-testing-splash` holds the splash still for eight seconds and
+        // renders the orb at rest, so the launch art can be captured without
+        // relying on simulator timing.
+        let app = XCUIApplication()
+        app.launchArguments = ["--ui-testing-splash", "--ui-testing-login", "-appearance", "Dark"]
+        app.launch()
+        capture("Launch-splash-dark", from: app)
+    }
+
+    @MainActor
     func testEmailVerificationScreenDoesNotCrash() {
         let app = XCUIApplication()
         app.launchArguments = ["--ui-testing-verification", "-appearance", "Dark"]

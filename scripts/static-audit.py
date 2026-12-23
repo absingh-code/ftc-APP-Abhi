@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import json
 import plistlib
 import re
 import subprocess
@@ -268,6 +269,25 @@ def main() -> int:
     if info_path.is_file():
         info = plistlib.loads(info_path.read_bytes())
         audit.check("launch screen key present", "UILaunchScreen" in info)
+        launch_screen = info.get("UILaunchScreen")
+        audit.check("launch screen is obsidian with no stretched logo",
+                    isinstance(launch_screen, dict)
+                    and launch_screen.get("UIColorName") == "LaunchBackground"
+                    and "UIImageName" not in launch_screen)
+        launch_colors_path = root / "Resources/Assets.xcassets/LaunchBackground.colorset/Contents.json"
+        try:
+            launch_colors = json.loads(launch_colors_path.read_text(encoding="utf-8"))
+            components = [item.get("color", {}).get("components", {})
+                          for item in launch_colors.get("colors", [])]
+            obsidian_launch = bool(components) and all(
+                abs(float(component.get("red", -1)) - 7 / 255) < 0.002
+                and abs(float(component.get("green", -1)) - 7 / 255) < 0.002
+                and abs(float(component.get("blue", -1)) - 10 / 255) < 0.002
+                for component in components
+            )
+        except (OSError, ValueError, TypeError, AttributeError):
+            obsidian_launch = False
+        audit.check("launch background color is deep obsidian", obsidian_launch)
         audit.check("camera purpose string present", bool(info.get("NSCameraUsageDescription")))
         audit.check("bundle id uses build setting", info.get("CFBundleIdentifier") == "$(PRODUCT_BUNDLE_IDENTIFIER)")
         audit.check("export compliance key declares exempt encryption only",
@@ -412,9 +432,14 @@ def main() -> int:
                 and ".handleInviteLink(" in onboarding_text,
                 f"{onboarding_count} onboarding test functions")
     audit.check("native integration test present", native >= 2, f"{native} test functions")
-    audit.check("UI smoke tests present", ui_tests >= 13, f"{ui_tests} test functions")
+    audit.check("UI smoke tests present", ui_tests >= 14, f"{ui_tests} test functions")
     ui_test_text = (root / "UITests/WorkspaceSmokeTests.swift").read_text(encoding="utf-8") \
         if (root / "UITests/WorkspaceSmokeTests.swift").is_file() else ""
+    audit.check("launch splash capture test fixture is present",
+                "func testLaunchSplash()" in ui_test_text
+                and "Launch-splash-dark" in ui_test_text
+                and "--ui-testing-splash" in ((root / "App/ContentView.swift").read_text(encoding="utf-8")
+                                               if (root / "App/ContentView.swift").is_file() else ""))
     audit.check("simulator fixtures cover Hub, Team Access, invite sheet and appearance studio",
                 "--ui-testing-membership" in view_model
                 and "--ui-testing-invite" in (root / "Features/Team/TeamTabView.swift").read_text(encoding="utf-8")
@@ -448,15 +473,30 @@ def main() -> int:
 
     design = (root / "Core/DesignSystem/DS.swift").read_text(encoding="utf-8") \
         if (root / "Core/DesignSystem/DS.swift").is_file() else ""
-    audit.check("custom vector brand mark replaces the old logo in app views",
+    launch_path = root / "App/WildCircuitsLaunchView.swift"
+    launch_text = launch_path.read_text(encoding="utf-8") if launch_path.is_file() else ""
+    content_path = root / "App/ContentView.swift"
+    content_text = content_path.read_text(encoding="utf-8") if content_path.is_file() else ""
+    audit.check("minimal vector HubMark replaces the old logo in app views",
                 "struct HubMark: Shape" in design and "struct HubMarkView" in design
-                and "HubMarkView" in (root / "App/WildCircuitsLaunchView.swift").read_text(encoding="utf-8")
+                and "[(14, 15), (20, 9), (20, 55), (14, 55)]" in design
+                and not (root / "Resources/Assets.xcassets/TeamHubMark.imageset").exists()
                 and all("TeamHubMark" not in path.read_text(encoding="utf-8")
                         for name in ["App", "Core", "Features", "Shared", "Previews"]
                         for path in (root / name).rglob("*.swift")))
-    audit.check("editorial stone/obsidian tokens and curated accents exist",
-                all(token in design for token in ["0xF4F4F5", "0x0A0A0C", "0x141416", "0xF26419", "0x2563EB"])
+    audit.check("splash is a full-bleed obsidian orb with no text",
+                "struct FrostedOrbView" in launch_text and "RadialGradient" in launch_text
+                and "LinearGradient" in launch_text and "Text(" not in launch_text
+                and "HubMark" not in launch_text and "LaunchPalette.obsidian" in launch_text)
+    audit.check("splash holds briefly then crossfades into the app and skips UI tests",
+                "WildCircuitsLaunchView(animated:" in content_text and "dismissSplash" in content_text
+                and "hasPrefix(\"--ui-testing\")" in content_text
+                and "Restoring session" not in content_text
+                and ".transition(.opacity)" in content_text)
+    audit.check("alabaster/obsidian tokens and curated accents exist",
+                all(token in design for token in ["0xF5F5F7", "0x07070A", "0x111114", "0xF26419", "0x2563EB"])
                 and "case signal, cobalt, emerald, mono" in design
+                and "else { return .mono }" in design
                 and "struct HubSegmentedPill" in design and "struct HubCopyPill" in design)
     audit.check("primary and secondary actions show a disabled state",
                 design.count("@Environment(\\.isEnabled)") >= 2
@@ -495,11 +535,12 @@ def main() -> int:
                 and 'studio.buttons["24-hour"]' in ui_test_text)
     ui_sources = "\n".join(path.read_text(encoding="utf-8")
                            for name in ["App", "Core", "Features", "Shared"]
-                           for path in (root / name).rglob("*.swift"))
-    audit.check("no decorative gradients, glows or sparkle icons in app views",
+                           for path in (root / name).rglob("*.swift")
+                           if path.name != "WildCircuitsLaunchView.swift")
+    audit.check("gradients and glows live only in the launch screen",
                 all(token not in ui_sources for token in
                     ["LinearGradient", "RadialGradient", "AngularGradient", "sparkles",
-                     ".shadow(", "Color.purple", "Color.cyan"]))
+                     ".blur(", ".shadow(", "Color.purple", "Color.cyan"]))
     today_path = root / "Features/Today/TodayTabView.swift"
     workspace_path = root / "Features/Competition/CompetitionWorkspace.swift"
     competition_path = root / "Features/Competition/CompetitionTabView.swift"

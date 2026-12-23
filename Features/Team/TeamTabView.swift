@@ -497,7 +497,7 @@ private struct InviteView: View {
 struct AccountSettingsView: View {
     @Environment(AuthenticationViewModel.self) private var auth
     @AppStorage("appearance") private var appearance = Appearance.dark.rawValue
-    @AppStorage("accentChoice") private var accentChoice = AccentChoice.signal.rawValue
+    @AppStorage("accentChoice") private var accentChoice = AccentChoice.mono.rawValue
     @AppStorage("localAssistantEnabled") private var localAssistantEnabled = true
     @State private var signOut = false
     @State private var showingDeletion = false
@@ -507,7 +507,7 @@ struct AccountSettingsView: View {
 
     private var styleSummary: String {
         let mode = Appearance(rawValue: appearance)?.rawValue ?? "Dark"
-        let accent = (AccentChoice(rawValue: accentChoice) ?? .signal).title
+        let accent = (AccentChoice(rawValue: accentChoice) ?? .mono).title
         return "\(mode) · \(accent)"
     }
 

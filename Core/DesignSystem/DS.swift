@@ -3,23 +3,25 @@ import UIKit
 
 /// The design system for Team Hub 2.0.
 ///
-/// Light mode is "Editorial Stone & Alabaster": a soft matte stone canvas,
-/// crisp white modular cards, obsidian ink, muted slate labels and 1px
-/// hairlines. Dark mode is "Tactile Obsidian": deep matte charcoal, raised
-/// graphite surfaces and crisp monochrome contrast. Accent colors theme
-/// primary actions, links and selection without breaking text contrast.
+/// Light mode is "Alabaster & Titanium": a cool alabaster canvas, crisp white
+/// modular cards, obsidian ink, muted slate labels and 1px hairlines. Dark
+/// mode is "Obsidian & Titanium": a deep obsidian field, cool graphite
+/// surfaces and chalk ink. The default accent is monochrome Obsidian, with
+/// Signal, Cobalt and Emerald available in the Appearance studio. Accent
+/// colors theme primary actions, links and selection without breaking text
+/// contrast.
 enum DS {
     enum Color {
         // Core surfaces
-        static let background = adaptive(0xF4F4F5, 0x0A0A0C)
-        static let canvas = adaptive(0xF4F4F5, 0x0A0A0C)
-        static let surface = adaptive(0xFFFFFF, 0x141416)
-        static let raised = adaptive(0xECECEF, 0x1D1D20)
-        static let stroke = adaptive(0xE4E4E7, 0x27272A)
-        static let hairline = adaptive(0xE4E4E7, 0x27272A)
-        static let detail = adaptive(0x71717A, 0xA1A1AA)
-        static let muted = adaptive(0x71717A, 0xA1A1AA)
-        static let ink = adaptive(0x09090B, 0xF4F4F5)
+        static let background = adaptive(0xF5F5F7, 0x07070A)
+        static let canvas = adaptive(0xF5F5F7, 0x07070A)
+        static let surface = adaptive(0xFFFFFF, 0x111114)
+        static let raised = adaptive(0xECECF0, 0x1A1A1F)
+        static let stroke = adaptive(0xE3E3E8, 0x24242B)
+        static let hairline = adaptive(0xE3E3E8, 0x24242B)
+        static let detail = adaptive(0x6E6E78, 0x9A9AA4)
+        static let muted = adaptive(0x6E6E78, 0x9A9AA4)
+        static let ink = adaptive(0x0B0B0F, 0xF5F5F7)
         static let labelPrimary = SwiftUI.Color.primary
         static let labelSecondary = SwiftUI.Color.secondary
         static let labelTertiary = SwiftUI.Color.secondary
@@ -129,7 +131,7 @@ enum AccentChoice: String, CaseIterable, Identifiable {
         case .signal: 0xF26419
         case .cobalt: 0x2563EB
         case .emerald: 0x047857
-        case .mono: 0x09090B
+        case .mono: 0x0B0B0F
         }
     }
     var actionDark: UInt32 {
@@ -137,19 +139,19 @@ enum AccentChoice: String, CaseIterable, Identifiable {
         case .signal: 0xF26419
         case .cobalt: 0x2563EB
         case .emerald: 0x34D399
-        case .mono: 0xF4F4F5
+        case .mono: 0xF5F5F7
         }
     }
     var onActionLight: UInt32 {
         switch self {
-        case .signal: 0x09090B
+        case .signal: 0x0B0B0F
         case .cobalt, .emerald: 0xFFFFFF
         case .mono: 0xFFFFFF
         }
     }
     var onActionDark: UInt32 {
         switch self {
-        case .signal, .emerald, .mono: 0x09090B
+        case .signal, .emerald, .mono: 0x0B0B0F
         case .cobalt: 0xFFFFFF
         }
     }
@@ -160,7 +162,7 @@ enum AccentChoice: String, CaseIterable, Identifiable {
         case .signal: 0xC2410C
         case .cobalt: 0x1D4ED8
         case .emerald: 0x047857
-        case .mono: 0x09090B
+        case .mono: 0x0B0B0F
         }
     }
     var accentDark: UInt32 {
@@ -168,25 +170,28 @@ enum AccentChoice: String, CaseIterable, Identifiable {
         case .signal: 0xFB7C3C
         case .cobalt: 0x60A5FA
         case .emerald: 0x34D399
-        case .mono: 0xF4F4F5
+        case .mono: 0xF5F5F7
         }
     }
 
     var swatchFill: SwiftUI.Color { DS.Color.opaque(actionLight) }
     var swatchInk: SwiftUI.Color { DS.Color.opaque(onActionLight) }
 
+    /// Obsidian (monochrome) is the default: it keeps the workspace calm and
+    /// lets status colors carry meaning. Color accents are one tap away.
     static var selected: AccentChoice {
         guard let raw = UserDefaults.standard.string(forKey: storageKey),
-              let choice = AccentChoice(rawValue: raw) else { return .signal }
+              let choice = AccentChoice(rawValue: raw) else { return .mono }
         return choice
     }
 }
 
 // MARK: - Brand mark
 
-/// The Team Hub mark: two chamfered obsidian pillars joined by a rising beam.
-/// It reads as an architectural "H" for Hub and as a step upward for progress.
-/// Pure geometry so it scales cleanly from a 16-point icon to a hero mark.
+/// The Team Hub mark: two slim chamfered monoliths joined by a rising beam.
+/// It reads as an architectural "H" for Hub and as a step upward for progress,
+/// with generous negative space so it stays light at small sizes. Pure
+/// geometry so it scales cleanly from a 16-point icon to a hero mark.
 struct HubMark: Shape {
     func path(in rect: CGRect) -> Path {
         let side = min(rect.width, rect.height)
@@ -204,12 +209,12 @@ struct HubMark: Shape {
             return path
         }
         var mark = Path()
-        // Left pillar with a chamfered top-left corner.
-        mark.addPath(polygon([(8, 17), (16, 9), (22, 9), (22, 55), (8, 55)]))
-        // Right pillar with a chamfered bottom-right corner.
-        mark.addPath(polygon([(42, 9), (56, 9), (56, 47), (48, 55), (42, 55)]))
+        // Left monolith, chamfered at the top-left corner.
+        mark.addPath(polygon([(14, 15), (20, 9), (20, 55), (14, 55)]))
+        // Right monolith, chamfered at the bottom-right corner.
+        mark.addPath(polygon([(44, 9), (50, 9), (50, 49), (44, 55)]))
         // Rising bridge: the crossbar of the H climbs left to right.
-        mark.addPath(polygon([(22, 31), (42, 17), (42, 33), (22, 47)]))
+        mark.addPath(polygon([(20, 38), (44, 23), (44, 29), (20, 44)]))
         return mark
     }
 }
@@ -351,9 +356,9 @@ struct HubPressStyle: ButtonStyle {
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .scaleEffect(reduceMotion || !configuration.isPressed ? 1 : 0.97)
-            .opacity(configuration.isPressed ? 0.86 : 1)
-            .animation(reduceMotion ? nil : .easeOut(duration: 0.2), value: configuration.isPressed)
+            .scaleEffect(reduceMotion || !configuration.isPressed ? 1 : 0.975)
+            .opacity(configuration.isPressed ? 0.9 : 1)
+            .animation(reduceMotion ? nil : .easeOut(duration: 0.18), value: configuration.isPressed)
     }
 }
 
@@ -380,8 +385,8 @@ struct HubPrimaryAction: ButtonStyle {
                         .allowsHitTesting(false)
                 }
             }
-            .scaleEffect(reduceMotion || !configuration.isPressed || !isEnabled ? 1 : 0.97)
-            .animation(reduceMotion ? nil : .easeOut(duration: 0.2), value: configuration.isPressed)
+            .scaleEffect(reduceMotion || !configuration.isPressed || !isEnabled ? 1 : 0.975)
+            .animation(reduceMotion ? nil : .easeOut(duration: 0.18), value: configuration.isPressed)
     }
 }
 
@@ -404,8 +409,8 @@ struct HubSecondaryAction: ButtonStyle {
                     .strokeBorder(DS.Color.hairline, lineWidth: 1)
                     .allowsHitTesting(false)
             }
-            .scaleEffect(reduceMotion || !configuration.isPressed ? 1 : 0.97)
-            .animation(reduceMotion ? nil : .easeOut(duration: 0.2), value: configuration.isPressed)
+            .scaleEffect(reduceMotion || !configuration.isPressed ? 1 : 0.975)
+            .animation(reduceMotion ? nil : .easeOut(duration: 0.18), value: configuration.isPressed)
     }
 }
 
@@ -431,7 +436,7 @@ struct HubSegmentedPill<Value: Hashable>: View {
                 let selected = option.value == selection
                 Button {
                     guard !selected else { return }
-                    withAnimation(reduceMotion ? nil : .easeOut(duration: 0.2)) { selection = option.value }
+                    withAnimation(reduceMotion ? nil : .snappy(duration: 0.26)) { selection = option.value }
                 } label: {
                     Text(option.title)
                         .font(.subheadline.weight(selected ? .semibold : .medium))

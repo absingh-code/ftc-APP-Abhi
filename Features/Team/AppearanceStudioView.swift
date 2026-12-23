@@ -5,10 +5,10 @@ import SwiftUI
 /// screen immediately (the accent tokens are computed from the stored choice).
 struct AppearanceStudioView: View {
     @AppStorage("appearance") private var appearance = Appearance.dark.rawValue
-    @AppStorage("accentChoice") private var accentChoice = AccentChoice.signal.rawValue
+    @AppStorage("accentChoice") private var accentChoice = AccentChoice.mono.rawValue
     @AppStorage("clock24Hour") private var clock24Hour = false
 
-    private var accent: AccentChoice { AccentChoice(rawValue: accentChoice) ?? .signal }
+    private var accent: AccentChoice { AccentChoice(rawValue: accentChoice) ?? .mono }
 
     var body: some View {
         ScrollView {
@@ -57,8 +57,8 @@ struct AppearanceStudioView: View {
 
     private var surfaceDetail: String {
         switch Appearance(rawValue: appearance) ?? .dark {
-        case .light: "Stone canvas, white cards and dark ink."
-        case .dark: "Charcoal canvas, graphite cards and light ink."
+        case .light: "Alabaster canvas, white cards and obsidian ink."
+        case .dark: "Obsidian canvas, graphite cards and chalk ink."
         case .system: "Follows the device appearance."
         }
     }
@@ -132,11 +132,11 @@ private struct StudioPreview: View {
     }
 
     var body: some View {
-        let background = DS.Color.opaque(dark ? 0x0A0A0C : 0xF4F4F5)
-        let card = DS.Color.opaque(dark ? 0x141416 : 0xFFFFFF)
-        let ink = DS.Color.opaque(dark ? 0xF4F4F5 : 0x09090B)
-        let muted = DS.Color.opaque(dark ? 0xA1A1AA : 0x71717A)
-        let line = DS.Color.opaque(dark ? 0x27272A : 0xE4E4E7)
+        let background = DS.Color.opaque(dark ? 0x07070A : 0xF5F5F7)
+        let card = DS.Color.opaque(dark ? 0x111114 : 0xFFFFFF)
+        let ink = DS.Color.opaque(dark ? 0xF5F5F7 : 0x0B0B0F)
+        let muted = DS.Color.opaque(dark ? 0x9A9AA4 : 0x6E6E78)
+        let line = DS.Color.opaque(dark ? 0x24242B : 0xE3E3E8)
         let fill = DS.Color.opaque(dark ? accent.actionDark : accent.actionLight)
         let onFill = DS.Color.opaque(dark ? accent.onActionDark : accent.onActionLight)
 

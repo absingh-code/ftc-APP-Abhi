@@ -1,15 +1,71 @@
 import SwiftUI
 import SwiftData
 
+@MainActor
 struct ContentView: View {
     @Environment(AuthenticationViewModel.self) private var auth
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var splashVisible: Bool
+    @State private var splashStart = Date()
+
+    /// The splash holds just long enough for the orb to register, then
+    /// crossfades into the first screen. UI-test launches skip both the splash
+    /// and the root crossfade, except `--ui-testing-splash`, which holds the
+    /// splash still so the UI suite can capture it. That fixture skips splash
+    /// motion too, so its capture shows the settled orb.
+    private static let holdsSplashForCapture = ProcessInfo.processInfo.arguments.contains("--ui-testing-splash")
+    private static let splashMinimum: TimeInterval = holdsSplashForCapture ? 8 : 1.2
+    private static let skipsLaunchMotion = ProcessInfo.processInfo.arguments.contains {
+        $0.hasPrefix("--ui-testing")
+    }
+
+    init() {
+        _splashVisible = State(initialValue: !Self.skipsLaunchMotion || Self.holdsSplashForCapture)
+    }
 
     var body: some View {
+        ZStack {
+            DS.Color.background.ignoresSafeArea()
+            if isRestoring {
+                Color.clear
+            } else {
+                destination
+                    .transition(.opacity)
+            }
+            if splashVisible {
+                WildCircuitsLaunchView(animated: !Self.skipsLaunchMotion)
+                    .transition(.opacity)
+                    .zIndex(1)
+            }
+        }
+        .animation(reduceMotion || Self.skipsLaunchMotion ? nil : .easeInOut(duration: 0.28), value: stage)
+        .task { await dismissSplash() }
+    }
+
+    private var isRestoring: Bool {
+        if case .checking = auth.authState { true } else { false }
+    }
+
+    /// A stable key for the root screen, so a sign-in, email verification or
+    /// workspace load crossfades instead of snapping. It stays constant while
+    /// a sheet or form changes state on the same screen.
+    private var stage: String {
+        switch auth.authState {
+        case .checking: "checking"
+        case .signedOut: "signedOut"
+        case .signingIn: "signingIn"
+        case .error: "error"
+        case .verifyEmail: "verifyEmail"
+        case .membership: "membership"
+        case .signedIn(let user):
+            "signedIn:" + user.id + ":" + (auth.team?.id ?? "none")
+        }
+    }
+
+    @ViewBuilder private var destination: some View {
         switch auth.authState {
         case .checking:
-            ProgressView("Restoring session")
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
-                .background(DS.Color.background)
+            EmptyView()
         case .signedOut, .signingIn, .error:
             AuthenticationView()
         case .verifyEmail(let address):
@@ -44,6 +100,23 @@ struct ContentView: View {
                 }
                 #endif
             }
+        }
+    }
+
+    /// Wait for the session check, then hold the obsidian orb until the
+    /// minimum splash time has passed and crossfade into the app.
+    private func dismissSplash() async {
+        guard splashVisible else { return }
+        while isRestoring && !Task.isCancelled {
+            try? await Task.sleep(for: .milliseconds(30))
+        }
+        let remaining = Self.splashMinimum - Date().timeIntervalSince(splashStart)
+        if remaining > 0 {
+            try? await Task.sleep(for: .seconds(remaining))
+        }
+        guard !Task.isCancelled, splashVisible else { return }
+        withAnimation(reduceMotion ? .linear(duration: 0.05) : .easeInOut(duration: 0.6)) {
+            splashVisible = false
         }
     }
 }

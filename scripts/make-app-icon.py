@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
-"""Rasterize the HubMark geometry into the opaque 1024x1024 app icon PNG.
+"""Rasterize the minimal HubMark geometry into the opaque 1024x1024 app icon PNG.
 
-The polygons mirror `HubMark` in Core/DesignSystem/DS.swift so the app icon,
-the launch image and the in-app vector mark share one shape. No third-party
-imaging library is needed on any host.
+The polygons mirror `HubMark` in Core/DesignSystem/DS.swift. The icon is a
+deep obsidian field with a whisper-soft titanium sheen and a small alabaster
+mark in the center, so the brand stays minimal and crisp at every size. No
+third-party imaging library is needed on any host.
 
 Usage:
     python3 scripts/make-app-icon.py
@@ -13,26 +14,32 @@ Usage:
 from __future__ import annotations
 
 import argparse
+import math
 import struct
 import zlib
 from pathlib import Path
 
 SIZE = 1024
 SUPERSAMPLE = 4
-BACKGROUND = (10, 10, 12)   # obsidian #0A0A0C
-FOREGROUND = (244, 244, 245)  # alabaster #F4F4F5
+MARK_SCALE = 0.46   # mark box relative to the icon edge
+MARK_INSET = (1.0 - MARK_SCALE) / 2.0
 
-# 64-unit mark box: two chamfered pillars joined by a rising beam.
+# Obsidian field with a soft titanium sheen that fades to near black at the edges.
+SHEEN_CENTER = (20, 21, 27)
+SHEEN_EDGE = (6, 6, 9)
+MARK_COLOR = (243, 243, 246)
+
+# 64-unit mark box: two slim chamfered monoliths joined by a rising beam.
 POLYGONS = [
-    [(8, 17), (16, 9), (22, 9), (22, 55), (8, 55)],
-    [(42, 9), (56, 9), (56, 47), (48, 55), (42, 55)],
-    [(22, 31), (42, 17), (42, 33), (22, 47)],
+    [(14, 15), (20, 9), (20, 55), (14, 55)],
+    [(44, 9), (50, 9), (50, 49), (44, 55)],
+    [(20, 38), (44, 23), (44, 29), (20, 44)],
 ]
 
 
 def scaled_polygons(canvas: int, supersample: int) -> list[list[tuple[float, float]]]:
-    scale = canvas / 64.0 * supersample
-    offset = (canvas * supersample - 64.0 * scale) / 2.0
+    scale = canvas * MARK_SCALE / 64.0 * supersample
+    offset = canvas * MARK_INSET * supersample
     return [[(offset + x * scale, offset + y * scale) for x, y in polygon] for polygon in POLYGONS]
 
 
@@ -60,6 +67,24 @@ def fill_mask(canvas: int, supersample: int) -> bytearray:
     return mask
 
 
+def background_rows() -> list[list[tuple[int, int, int]]]:
+    """Per-row background field: a soft top-centered titanium sheen."""
+    rows: list[list[tuple[int, int, int]]] = []
+    for y in range(SIZE):
+        v = (y + 0.5) / SIZE - 0.42
+        row: list[tuple[int, int, int]] = []
+        for x in range(SIZE):
+            u = (x + 0.5) / SIZE - 0.5
+            t = min(1.0, math.sqrt(u * u + v * v) / 0.78)
+            t = t * t * (3 - 2 * t)
+            row.append(tuple(
+                round(SHEEN_CENTER[channel] + (SHEEN_EDGE[channel] - SHEEN_CENTER[channel]) * t)
+                for channel in range(3)
+            ))
+        rows.append(row)
+    return rows
+
+
 def render() -> bytes:
     side = SIZE * SUPERSAMPLE
     mask = fill_mask(SIZE, SUPERSAMPLE)
@@ -72,14 +97,19 @@ def render() -> bytes:
             for x in range(SIZE):
                 start = row_start + x * SUPERSAMPLE
                 coverage[out_row + x] += mask[start:start + SUPERSAMPLE].count(1)
+    background = background_rows()
     raw = bytearray()
+    full = SUPERSAMPLE * SUPERSAMPLE
     for y in range(SIZE):
         raw.append(0)
         for x in range(SIZE):
             count = coverage[y * SIZE + x]
-            for channel in range(3):
-                value = BACKGROUND[channel] + (FOREGROUND[channel] - BACKGROUND[channel]) * count // (SUPERSAMPLE * SUPERSAMPLE)
-                raw.append(value)
+            base = background[y][x]
+            if count:
+                for channel in range(3):
+                    raw.append(base[channel] + (MARK_COLOR[channel] - base[channel]) * count // full)
+            else:
+                raw.extend(base)
     return bytes(raw)
 
 
@@ -122,13 +152,9 @@ def main() -> int:
         return 0
     root = Path(__file__).resolve().parents[1]
     png = encode_png(render())
-    targets = [
-        root / "Resources/Assets.xcassets/AppIcon.appiconset/ftc-team-hub-app-icon.png",
-        root / "Resources/Assets.xcassets/TeamHubMark.imageset/ftc-team-hub-app-icon.png",
-    ]
-    for target in targets:
-        target.write_bytes(png)
-        print(f"Wrote {target.relative_to(root)} ({len(png)} bytes)")
+    target = root / "Resources/Assets.xcassets/AppIcon.appiconset/ftc-team-hub-app-icon.png"
+    target.write_bytes(png)
+    print(f"Wrote {target.relative_to(root)} ({len(png)} bytes)")
     return 0
 
 

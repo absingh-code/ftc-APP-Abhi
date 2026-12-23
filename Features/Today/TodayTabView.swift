@@ -257,9 +257,9 @@ struct TodayTabView: View {
             }
             .padding(DS.Spacing.md)
             .frame(maxWidth: .infinity, minHeight: 86, alignment: .leading)
-            .background(DS.Color.surface, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+            .background(DS.Color.surface, in: RoundedRectangle(cornerRadius: DS.Radius.row, style: .continuous))
             .overlay {
-                RoundedRectangle(cornerRadius: 18, style: .continuous)
+                RoundedRectangle(cornerRadius: DS.Radius.row, style: .continuous)
                     .strokeBorder(DS.Color.hairline, lineWidth: 1)
             }
             .contentShape(Rectangle())
