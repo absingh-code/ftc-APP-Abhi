@@ -350,7 +350,13 @@ final class SharedWorkspace {
     }
 
     func revoke(_ member: AppUser) async throws {
-        try await tenant.collection("members").document(member.id).updateData(["active": false])
+        guard running, team.canCoordinate, member.id != uid,
+              !TeamRoles.isAdministrator(member.role), TeamRoles.invitable.contains(member.role) else {
+            throw WorkspaceError.message("Only a coordinator can revoke an active teammate.")
+        }
+        try await tenant.collection("members").document(member.id).updateData([
+            "active": false, "revokedAt": FieldValue.serverTimestamp()
+        ])
     }
 
     func promote(_ member: AppUser) async throws {
@@ -394,6 +400,14 @@ final class SharedWorkspace {
         flush()
     }
 
+    /// Coordinators can read every shared record, including legacy finance
+    /// documents that remain in `records`. Other roles only query non-finance
+    /// kinds so Firestore rules never expose legacy finance documents.
+    private var recordsQuery: FirebaseFirestore.Query {
+        let records: FirebaseFirestore.Query = tenant.collection("records")
+        return team.canCoordinate ? records : records.whereField("kind", in: SharedRecordKind.memberVisibleKinds)
+    }
+
     private var messageQuery: FirebaseFirestore.Query {
         tenant.collection("messages").order(by: "createdAt", descending: true)
             .order(by: FieldPath.documentID(), descending: true)
@@ -407,7 +421,7 @@ final class SharedWorkspace {
                 self.activeSeason = snapshot.get("active") as? Int ?? 2026
             }
         })
-        listeners.append(tenant.collection("records").addSnapshotListener(includeMetadataChanges: true) { [weak self] snap, error in
+        listeners.append(recordsQuery.addSnapshotListener(includeMetadataChanges: true) { [weak self] snap, error in
             Task { @MainActor in self?.receiveRecords(snap, error, collection: "records") }
         })
         if team.canCoordinate {

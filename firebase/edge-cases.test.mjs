@@ -459,10 +459,12 @@ for (const role of ['member', 'scout', 'viewer', 'mentor', 'coach']) {
     const member = `revoked-${role}`;
     const { team, db } = await createWorkspace(admin);
     const memberDb = await addMember(team, admin, member, role);
-    await updateDoc(doc(db, memberPath(team, member)), { active: false });
+    await updateDoc(doc(db, memberPath(team, member)), { active: false, revokedAt: serverTimestamp() });
     await assertFails(getDoc(doc(memberDb, 'workspaces', team)));
-    await assertFails(setDoc(doc(memberDb, recordPath(team, 'task', id())), record({
-      kind: 'task', key: id(), actor: member, fields: { id: id(), title: 'Revoked', status: 'todo', priority: 'low' }
+    const key = id();
+    await assertFails(setDoc(doc(memberDb, recordPath(team, 'task', key)), record({
+      kind: 'task', key, actor: member,
+      fields: { id: key, title: 'Revoked', status: 'todo', priority: 'low', tags: [], dateCreated: Date.now() }
     })));
   });
 }
@@ -473,7 +475,7 @@ for (const role of ['admin']) {
     const member = `revoke-high-${role}`;
     const { team, db } = await createWorkspace(admin);
     await seedMember(team, member, role);
-    await assertFails(updateDoc(doc(db, memberPath(team, member)), { active: false }));
+    await assertFails(updateDoc(doc(db, memberPath(team, member)), { active: false, revokedAt: serverTimestamp() }));
   });
 }
 
@@ -525,7 +527,7 @@ test('a large invited team can join, read the workspace and write their own reco
       const key = id();
       await setDoc(doc(session.db, recordPath(team, 'task', key)), record({
         kind: 'task', key, actor: session.member,
-        fields: { id: key, title: 'Bulk task ' + session.member, status: 'todo', priority: 'low' }
+        fields: { id: key, title: 'Bulk task ' + session.member, status: 'todo', priority: 'low', tags: [], dateCreated: Date.now() }
       }));
     }
   }
@@ -829,7 +831,7 @@ test('a coordinator who leaves loses all workspace and finance reads', async () 
   const key = id();
   const seeded = await seedFinance(team, admin, 'budget', key, budgetFields(key));
   await getDoc(doc(mentorDb, seeded.path));
-  await updateDoc(doc(mentorDb, memberPath(team, mentor)), { active: false, role: 'member' });
+  await updateDoc(doc(mentorDb, memberPath(team, mentor)), { active: false, role: 'member', revokedAt: serverTimestamp() });
   await assertFails(getDoc(doc(mentorDb, seeded.path)));
   await assertFails(getDoc(doc(mentorDb, 'workspaces', team)));
 });
@@ -988,11 +990,11 @@ test('a task cannot be assigned to an inactive member', async () => {
   const member = 'assign-member';
   const { team, db } = await createWorkspace(admin);
   await addMember(team, admin, member, 'member');
-  await updateDoc(doc(db, memberPath(team, member)), { active: false });
+  await updateDoc(doc(db, memberPath(team, member)), { active: false, revokedAt: serverTimestamp() });
   const key = id();
   await assertFails(setDoc(doc(db, recordPath(team, 'task', key)), record({
     kind: 'task', key, actor: admin,
-    fields: { id: key, title: 'Orphan task', assignedToID: member, status: 'todo', priority: 'medium' }
+    fields: { id: key, title: 'Orphan task', assignedToID: member, status: 'todo', priority: 'medium', tags: [], dateCreated: Date.now() }
   })));
 });
 
@@ -1232,7 +1234,7 @@ test('real email/password accounts can create a team, join by invite, and rejoin
     assert.equal((await getDoc(doc(member.db, memberPath(team, member.uid)))).data().role, 'member');
 
     // Revocation removes access; a fresh invitation lets the same account rejoin with a new role.
-    await updateDoc(doc(admin.db, memberPath(team, member.uid)), { active: false });
+    await updateDoc(doc(admin.db, memberPath(team, member.uid)), { active: false, revokedAt: serverTimestamp() });
     await assertFails(getDoc(doc(member.db, 'workspaces', team)));
     await setDoc(doc(admin.db, invitePath(team, memberEmail)), {
       role: 'scout', active: true, invitedBy: admin.uid, invitedAt: serverTimestamp()
@@ -1268,4 +1270,172 @@ test('mixed-case verified email claims match a lowercase invitation document', a
   batch.update(doc(memberDb, invitePath(team, address)), { active: false, acceptedBy: member });
   await batch.commit();
   assert.equal((await getDoc(doc(memberDb, 'workspaces', team))).data().name, 'Edge Team');
+});
+
+test('non-coordinators cannot list legacy finance documents from records', async () => {
+  const admin = 'legacy-finance-admin';
+  const member = 'legacy-finance-member';
+  const { team, db } = await createWorkspace(admin);
+  const memberDb = await addMember(team, admin, member, 'member');
+  const key = id();
+  await environment.withSecurityRulesDisabled(async (ctx) => {
+    const legacy = ctx.firestore();
+    await setDoc(doc(legacy, recordPath(team, 'purchase', key)), record({
+      kind: 'purchase', key, actor: admin, fields: purchaseFields(key, admin)
+    }));
+  });
+  const nonFinanceKinds = ['task', 'note', 'idea', 'inventory', 'teamEvent', 'matchReport', 'pitReport',
+    'scoutAssignment', 'issue', 'checklistTemplate', 'checklistRun', 'matchPlan', 'practiceSession',
+    'practiceTrial', 'shortlist', 'scrimmage', 'scrimmageRound', 'bomLine', 'meeting'];
+  await assertFails(getDocs(collection(memberDb, 'workspaces', team, 'records')));
+  await assertFails(getDoc(doc(memberDb, recordPath(team, 'purchase', key))));
+  const visible = await getDocs(query(collection(memberDb, 'workspaces', team, 'records'),
+    where('kind', 'in', nonFinanceKinds)));
+  assert.equal(visible.size, 0);
+  const all = await getDocs(collection(db, 'workspaces', team, 'records'));
+  assert.equal(all.size, 1);
+});
+
+test('practice session readiness requires a coordinator to set both fields together', async () => {
+  const admin = 'ready-admin';
+  const member = 'ready-member';
+  const { team, db } = await createWorkspace(admin);
+  const memberDb = await addMember(team, admin, member, 'member');
+  const session = id();
+  const base = { id: session, title: 'Intake repeatability', season: 2026, robotRevision: 'Rev B',
+    conditions: 'Three starts from the mark', targetPercent: 80, created: Date.now() };
+  const path = recordPath(team, 'practiceSession', session);
+  await assertFails(setDoc(doc(memberDb, path), record({ kind: 'practiceSession', key: session,
+    actor: member, fields: { ...base, readyAt: Date.now() } })));
+  await assertFails(setDoc(doc(memberDb, path), record({ kind: 'practiceSession', key: session,
+    actor: member, fields: { ...base, readyBy: member } })));
+  await assertFails(setDoc(doc(db, path), record({ kind: 'practiceSession', key: session,
+    actor: admin, fields: { ...base, readyAt: Date.now() } })));
+  const created = record({ kind: 'practiceSession', key: session, actor: admin, fields: base });
+  await setDoc(doc(db, path), created);
+  await setDoc(doc(db, path), record({ kind: 'practiceSession', key: session, actor: admin,
+    prior: created.revision, fields: { ...base, readyBy: admin, readyAt: Date.now() } }));
+  assert.equal((await getDoc(doc(memberDb, path))).data().data.readyBy, admin);
+});
+
+test('a signed-off checklist run keeps its contents after completion', async () => {
+  const admin = 'checklist-admin';
+  const member = 'checklist-member';
+  const other = 'checklist-other';
+  const { team } = await createWorkspace(admin);
+  const memberDb = await addMember(team, admin, member, 'member');
+  const otherDb = await addMember(team, admin, other, 'member');
+  const key = id();
+  const path = recordPath(team, 'checklistRun', key);
+  const base = { id: key, templateKey: 'pre-match', title: 'Pre-match',
+    items: ['Secure a charged battery', 'Check connectors'], completedIndices: [0, 1], started: Date.now() };
+  const created = record({ kind: 'checklistRun', key, actor: member, fields: base });
+  await setDoc(doc(memberDb, path), created);
+  const completedAt = Date.now();
+  const signed = record({ kind: 'checklistRun', key, actor: member, prior: created.revision,
+    fields: { ...base, completed: completedAt, completedBy: member } });
+  await setDoc(doc(memberDb, path), signed);
+  assert.equal((await getDoc(doc(otherDb, path))).data().data.completedBy, member);
+  await assertFails(setDoc(doc(otherDb, path), record({ kind: 'checklistRun', key, actor: other,
+    prior: signed.revision, fields: { ...base, items: ['Changed item', 'Check connectors'],
+      completedIndices: [0, 1], completed: completedAt, completedBy: member } })));
+  await assertFails(setDoc(doc(otherDb, path), record({ kind: 'checklistRun', key, actor: other,
+    prior: signed.revision, fields: { ...base, completed: completedAt, completedBy: other } })));
+  await assertFails(setDoc(doc(otherDb, path), record({ kind: 'checklistRun', key, actor: other,
+    prior: signed.revision, fields: base })));
+  const second = id();
+  const secondBase = { ...base, id: second, completedIndices: [], started: Date.now() };
+  const secondPath = recordPath(team, 'checklistRun', second);
+  const secondCreated = record({ kind: 'checklistRun', key: second, actor: member, fields: secondBase });
+  await setDoc(doc(memberDb, secondPath), secondCreated);
+  await assertFails(setDoc(doc(memberDb, secondPath), record({ kind: 'checklistRun', key: second,
+    actor: member, prior: secondCreated.revision, fields: { ...secondBase,
+      completedIndices: [0, 1], completed: Date.now(), completedBy: admin } })));
+});
+
+test('revoking a member invalidates a pre-existing invitation', async () => {
+  const admin = 'revoke-invite-admin';
+  const member = 'revoke-invite-member';
+  const email = emailOf(member);
+  const { team, db } = await createWorkspace(admin);
+  const memberDb = await addMember(team, admin, member, 'member');
+  await setDoc(doc(db, invitePath(team, email)), {
+    role: 'viewer', active: true, invitedBy: admin, invitedAt: serverTimestamp()
+  });
+  await updateDoc(doc(db, memberPath(team, member)), { active: false, revokedAt: serverTimestamp() });
+  await assertFails(getDoc(doc(memberDb, 'workspaces', team)));
+  const stale = writeBatch(memberDb);
+  stale.set(doc(memberDb, memberPath(team, member)), { name: member, role: 'viewer',
+    active: true, joinedAt: serverTimestamp() });
+  stale.set(indexDoc(memberDb, member, team), { joinedAt: serverTimestamp() });
+  stale.update(doc(memberDb, invitePath(team, email)), { active: false, acceptedBy: member });
+  await assertFails(stale.commit());
+  await setDoc(doc(db, invitePath(team, email)), {
+    role: 'scout', active: true, invitedBy: admin, invitedAt: serverTimestamp()
+  });
+  const fresh = writeBatch(memberDb);
+  fresh.set(doc(memberDb, memberPath(team, member)), { name: member, role: 'scout',
+    active: true, joinedAt: serverTimestamp() });
+  fresh.set(indexDoc(memberDb, member, team), { joinedAt: serverTimestamp() });
+  fresh.update(doc(memberDb, invitePath(team, email)), { active: false, acceptedBy: member });
+  await fresh.commit();
+  assert.equal((await getDoc(doc(memberDb, memberPath(team, member)))).data().role, 'scout');
+});
+
+test('a coordinator cannot approve finance under another coordinator name', async () => {
+  const admin = 'approve-admin';
+  const mentor = 'approve-mentor';
+  const { team } = await createWorkspace(admin);
+  const mentorDb = await seedMember(team, mentor, 'mentor');
+  const key = id();
+  const base = entryFields(key, admin);
+  const submitted = await seedFinance(team, admin, 'financeEntry', key, base);
+  await assertFails(setDoc(doc(mentorDb, financePath(team, 'financeEntry', key)),
+    record({ kind: 'financeEntry', key, actor: mentor, author: admin, prior: submitted.value.revision,
+      fields: { ...base, status: 'approved', approvedBy: admin } })));
+  const approved = record({ kind: 'financeEntry', key, actor: mentor, author: admin,
+    prior: submitted.value.revision, fields: { ...base, status: 'approved', approvedBy: mentor } });
+  await setDoc(doc(mentorDb, financePath(team, 'financeEntry', key)), approved);
+  assert.equal((await getDoc(doc(mentorDb, financePath(team, 'financeEntry', key)))).data().data.approvedBy, mentor);
+  await assertFails(setDoc(doc(mentorDb, financePath(team, 'financeEntry', key)),
+    record({ kind: 'financeEntry', key, actor: mentor, author: admin, prior: approved.revision,
+      fields: { ...base, status: 'paid', paidCents: 5000, approvedBy: admin } })));
+});
+
+test('task writes require the fields the app needs to decode a task', async () => {
+  const admin = 'task-schema-admin';
+  const member = 'task-schema-member';
+  const { team, db } = await createWorkspace(admin);
+  const memberDb = await addMember(team, admin, member, 'member');
+  const key = id();
+  const path = recordPath(team, 'task', key);
+  const complete = { id: key, title: 'Check drivetrain', assignedToID: member, status: 'todo',
+    priority: 'medium', tags: ['Mechanical'], dateCreated: Date.now() };
+  await assertFails(setDoc(doc(memberDb, path), record({ kind: 'task', key, actor: member,
+    fields: { id: key, title: 'Check drivetrain', status: 'todo', priority: 'medium' } })));
+  await assertFails(setDoc(doc(memberDb, path), record({ kind: 'task', key, actor: member,
+    fields: { ...complete, tags: 'Mechanical' } })));
+  const created = record({ kind: 'task', key, actor: admin, fields: complete });
+  await setDoc(doc(db, path), created);
+  await setDoc(doc(memberDb, path), record({ kind: 'task', key, actor: member,
+    prior: created.revision, fields: { ...complete, status: 'done' } }));
+  assert.equal((await getDoc(doc(db, path))).data().data.status, 'done');
+});
+
+test('notebook entries must use the author roster name', async () => {
+  const admin = 'note-admin';
+  const member = 'note-member';
+  const { team, db } = await createWorkspace(admin);
+  const memberDb = await addMember(team, admin, member, 'member');
+  const key = id();
+  const path = recordPath(team, 'note', key);
+  const base = { id: key, authorID: member, authorName: admin,
+    content: 'Use the outside lane', tags: [], timestamp: Date.now() };
+  await assertFails(setDoc(doc(memberDb, path), record({ kind: 'note', key, actor: member, fields: base })));
+  const created = record({ kind: 'note', key, actor: member,
+    fields: { ...base, authorName: member } });
+  await setDoc(doc(memberDb, path), created);
+  await assertFails(setDoc(doc(memberDb, path), record({ kind: 'note', key, actor: member,
+    prior: created.revision, fields: { ...base, authorName: 'Spoofed name', content: 'Changed decision' } })));
+  assert.equal((await getDoc(doc(db, path))).data().data.authorName, member);
 });

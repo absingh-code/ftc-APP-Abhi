@@ -36,6 +36,10 @@ service cloud.firestore {
         && get(invite).data.active == true
         && getAfter(invite).data.active == false && getAfter(invite).data.acceptedBy == uid
         && data.active == true && data.joinedAt == request.time
+        && (!exists(memberPath(team, uid))
+          || get(memberPath(team, uid)).data.active == true
+          || !('revokedAt' in get(memberPath(team, uid)).data)
+          || get(invite).data.invitedAt > get(memberPath(team, uid)).data.revokedAt)
         && getAfter(indexPath(team, uid)).data.joinedAt == request.time;
     }
     // A verified account may create one brand-new workspace and become its first
@@ -117,10 +121,11 @@ service cloud.firestore {
     function validApprover(team, value) {
       return value is string && shortText(value, 1, 128)
         && (value == request.auth.uid
-          || (exists(memberPath(team, value))
+          || (resource != null
+            && resource.data.data.get('approvedBy', '') == value
+            && exists(memberPath(team, value))
             && get(memberPath(team, value)).data.active == true
-            && get(memberPath(team, value)).data.role in ['admin', 'mentor', 'coach'])
-          || (resource != null && resource.data.data.get('approvedBy', '') == value));
+            && get(memberPath(team, value)).data.role in ['admin', 'mentor', 'coach']));
     }
     function budgetFields(key, data) {
       return uuid(key) && data.id == key
@@ -189,10 +194,22 @@ service cloud.firestore {
     }
     function recordFields(team, kind, key, data, author) {
       return kind == 'task' ? (uuid(key) && data.id == key && shortText(data.title, 1, 300)
+          && data.keys().hasOnly(['id', 'title', 'assignedToID', 'status', 'priority', 'deadline', 'tags', 'dateCreated', 'notes'])
           && data.status in ['todo', 'inProgress', 'blocked', 'done']
-          && data.priority in ['low', 'medium', 'high'] && assigned(team, data))
-        : kind == 'note' ? (uuid(key) && data.id == key && data.authorID == author
-          && shortText(data.authorName, 1, 120) && shortText(data.content, 0, 20000))
+          && data.priority in ['low', 'medium', 'high']
+          && data.tags is list && data.tags.size() <= 20
+          && data.dateCreated is number
+          && (!('deadline' in data) || data.deadline is number)
+          && (!('notes' in data) || shortText(data.notes, 0, 20000))
+          && assigned(team, data))
+        : kind == 'note' ? (uuid(key) && data.id == key
+          && data.keys().hasOnly(['id', 'authorID', 'authorName', 'content', 'tags', 'hardwareConfigLinked', 'timestamp'])
+          && data.authorID == author
+          && data.authorName == get(memberPath(team, author)).data.name
+          && shortText(data.content, 0, 20000)
+          && data.tags is list && data.tags.size() <= 20
+          && data.timestamp is number
+          && (!('hardwareConfigLinked' in data) || shortText(data.hardwareConfigLinked, 0, 300)))
         : kind == 'idea' ? (uuid(key) && data.id == key && data.authorID == author
           && shortText(data.title, 1, 300) && shortText(data.body, 0, 20000) && data.upvotes == 0)
         : kind == 'inventory' ? (uuid(key) && data.id == key && shortText(data.name, 1, 300)
@@ -219,14 +236,33 @@ service cloud.firestore {
           && (data.status != 'Resolved' || shortText(data.resolution, 1, 10000)))
         : kind == 'checklistTemplate' ? (data.key == key && shortText(data.title, 1, 300)
           && data.items is list && data.items.size() in [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20])
-        : kind == 'checklistRun' ? (uuid(key) && data.id == key && data.completedIndices is list
-          && data.items is list && data.items.size() <= 20
+        : kind == 'checklistRun' ? (uuid(key) && data.id == key
+          && data.keys().hasOnly(['id', 'templateKey', 'title', 'items', 'completedIndices',
+                                  'matchKey', 'matchLabel', 'eventID', 'started', 'completed', 'completedBy'])
+          && shortText(data.templateKey, 1, 240) && shortText(data.title, 1, 300)
+          && data.items is list && data.items.size() >= 1 && data.items.size() <= 20
+          && data.completedIndices is list
+          && data.started is number
+          && (!('matchKey' in data) || shortText(data.matchKey, 1, 240))
+          && (!('matchLabel' in data) || shortText(data.matchLabel, 0, 200))
+          && (!('eventID' in data) || shortText(data.eventID, 1, 64))
           && data.completedIndices.toSet().size() == data.completedIndices.size()
           && data.completedIndices.size() <= data.items.size()
-          && (!('completed' in data) || (data.completedIndices.size() == data.items.size()
-            && (data.completedBy == request.auth.uid
-              || (resource != null && resource.data.data.get('completedBy', '') == data.completedBy
-                && resource.data.data.get('completed', 0) == data.completed)))))
+          && ((('completed' in data) && ('completedBy' in data) && data.completed is number
+              && shortText(data.completedBy, 1, 128) && data.completedIndices.size() == data.items.size())
+            || (!('completed' in data) && !('completedBy' in data)))
+          && (!('completed' in data)
+            || data.completedBy == request.auth.uid
+            || (resource != null && resource.data.data.get('completedBy', '') == data.completedBy
+              && resource.data.data.get('completed', 0) == data.completed
+              && data.items == resource.data.data.items
+              && data.completedIndices == resource.data.data.completedIndices
+              && data.title == resource.data.data.title
+              && data.templateKey == resource.data.data.templateKey))
+          && (resource == null
+            || resource.data.data.get('completedBy', '') == ''
+            || resource.data.data.get('completedBy', '') == request.auth.uid
+            || data == resource.data.data))
         : kind == 'matchPlan' ? (data.matchKey == key && shortText(data.strategy, 0, 20000) && matchLogistics(team, data))
         : kind == 'practiceSession' ? (uuid(key) && data.id == key
           && data.keys().hasOnly(['id', 'season', 'title', 'robotRevision', 'conditions', 'targetPercent', 'created', 'readyBy', 'readyAt'])
@@ -234,7 +270,8 @@ service cloud.firestore {
           && shortText(data.title, 1, 160) && shortText(data.robotRevision, 1, 100)
           && shortText(data.conditions, 0, 1200) && data.created is number
           && data.targetPercent is int && data.targetPercent >= 1 && data.targetPercent <= 100
-          && (!('readyBy' in data) || (coordinator(team) && data.readyBy == request.auth.uid && data.readyAt is number)))
+          && ((!('readyBy' in data) && !('readyAt' in data))
+            || (coordinator(team) && data.readyBy == request.auth.uid && data.readyAt is number)))
         : kind == 'practiceTrial' ? (uuid(key) && data.id == key && uuid(data.sessionID)
           && data.keys().hasOnly(['id', 'sessionID', 'outcome', 'duration', 'note', 'author', 'created'])
           && data.author == author && data.created is number && shortText(data.note, 0, 600)
@@ -345,15 +382,18 @@ service cloud.firestore {
           || (own(uid) && resource.data.active == true
             && request.resource.data.active == false
             && request.resource.data.role == 'member'
-            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['active', 'role']))
+            && request.resource.data.revokedAt == request.time
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['active', 'role', 'revokedAt']))
           || (own(uid) && resource.data.active == true
             && request.resource.data.active == true
             && request.resource.data.role == resource.data.role
             && shortText(request.resource.data.name, 1, 120)
             && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name']))
           || (coordinator(team) && !own(uid) && invitationRole(resource.data.role)
+            && resource.data.active == true
             && request.resource.data.active == false
-            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['active']))
+            && request.resource.data.revokedAt == request.time
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['active', 'revokedAt']))
           || (administrator(team) && !own(uid) && resource.data.active == true
             && request.resource.data.active == true
             && resource.data.role in ['mentor', 'coach', 'member', 'scout', 'viewer']
@@ -415,7 +455,11 @@ service cloud.firestore {
         // are readable only by coordinators. Legacy finance documents in this
         // collection stay coordinator-only too.
         allow get: if member(team) && (resource == null || coordinator(team) || !financeKind(resource.data.kind));
-        allow list: if member(team);
+        allow list: if coordinator(team)
+          || (member(team) && resource.data.kind in ['task', 'note', 'idea', 'inventory', 'teamEvent',
+            'matchReport', 'pitReport', 'scoutAssignment', 'issue', 'checklistTemplate', 'checklistRun',
+            'matchPlan', 'practiceSession', 'practiceTrial', 'shortlist', 'scrimmage', 'scrimmageRound',
+            'bomLine', 'meeting']);
         allow create: if writer(team) && record(team, id)
           && !financeKind(request.resource.data.kind)
           && request.resource.data.prior == '' && request.resource.data.deleted == false

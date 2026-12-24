@@ -1,4 +1,7 @@
-allowBuilds:
-  '@firebase/util': false
-  protobufjs: false
-  re2: false
+minimumReleaseAgeExclude:
+  - tar@8.2.0
+overrides:
+  cross-spawn: 7.1.2
+  "glob@>=9.0.0 <14.0.0": 14.0.9
+  tar: 8.2.0
+  websocket-driver: 0.8.3

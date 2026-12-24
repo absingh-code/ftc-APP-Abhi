@@ -123,7 +123,7 @@ test('isolated Google identities accept email invitations without client-side pr
   const departing = environment.authenticatedContext('departing', google('departing@example.test')).firestore();
   await inviteAndJoin('departing@example.test', 'departing', 'scout', departing);
   await assertFails(updateDoc(doc(departing, memberPath(team, 'departing')), { active: false }));
-  await updateDoc(doc(departing, memberPath(team, 'departing')), { active: false, role: 'member' });
+  await updateDoc(doc(departing, memberPath(team, 'departing')), { active: false, role: 'member', revokedAt: serverTimestamp() });
   await assertFails(getDoc(doc(departing, 'workspaces', team)));
 });
 
@@ -154,7 +154,7 @@ test('two Auth emulator sessions receive chat and tasks live and replay an offli
 
   const key = id();
   const first = record({ kind: 'task', key, actor: sender.uid,
-    fields: { id: key, title: 'Check the drivetrain', assignedToID: scoutSession.uid, status: 'todo', priority: 'medium' } });
+    fields: { id: key, title: 'Check the drivetrain', assignedToID: scoutSession.uid, status: 'todo', priority: 'medium', tags: [], dateCreated: Date.now() } });
   const created = observed(doc(scoutSession.db, taskPath(key)), (snapshot) => snapshot.exists());
   await setDoc(doc(sender.db, taskPath(key)), first);
   assert.equal((await created).data().data.status, 'todo');
@@ -234,7 +234,7 @@ test('email verification gates workspace access and personal watchlists stay acc
   await assertFails(setDoc(doc(db, `workspaceUsers/${uid}/watchlists/${otherTeam}/teams/36611`), saved));
   await updateDoc(doc(db, path), { active: false, operation: id(), updatedAt: serverTimestamp() });
   assert.equal((await getDoc(doc(db, path))).data().active, false);
-  await updateDoc(doc(leader, memberPath(team, uid)), { active: false });
+  await updateDoc(doc(leader, memberPath(team, uid)), { active: false, revokedAt: serverTimestamp() });
   await assertFails(getDoc(doc(db, 'workspaces', team)));
   assert.equal((await getDoc(doc(db, path))).data().active, false);
   await assertFails(updateDoc(doc(db, path), { active: true, operation: id(), updatedAt: serverTimestamp() }));
@@ -264,7 +264,7 @@ test('scouting keys, votes and revocation remain enforced', async () => {
   await assertFails(setDoc(doc(scout, votePath + ':mentor'), { ...vote, uid: 'mentor' }));
   await setDoc(doc(scout, votePath + ':scout'), { ...vote, active: false });
 
-  await updateDoc(doc(leader, memberPath(team, 'scout')), { active: false });
+  await updateDoc(doc(leader, memberPath(team, 'scout')), { active: false, revokedAt: serverTimestamp() });
   await assertFails(getDocs(collection(scout, 'workspaces', team, 'records')));
   await assertFails(setDoc(doc(scout, messagePath(id())), { text: 'Revoked', sender: 'scout', createdAt: serverTimestamp() }));
 });
@@ -444,7 +444,7 @@ test('administrator handoff is role-scoped and a departing member can remove the
   await updateDoc(doc(handoff, memberPath(team, 'viewer')), { role: 'admin' });
   await assertFails(deleteDoc(doc(handoff, membershipPath(uid))));
   const leave = writeBatch(handoff);
-  leave.update(doc(handoff, memberPath(team, uid)), { active: false, role: 'member' });
+  leave.update(doc(handoff, memberPath(team, uid)), { active: false, role: 'member', revokedAt: serverTimestamp() });
   leave.delete(doc(handoff, membershipPath(uid)));
   await leave.commit();
   await assertFails(getDoc(doc(handoff, 'workspaces', team)));
@@ -473,7 +473,7 @@ test('a sole administrator can cancel pending invitations and remove a personal 
   assert.equal(activeInvites.size, 2);
   await assertFails(deleteDoc(doc(sole, 'workspaceUsers', 'mentor', 'memberships', team)));
   const leave = writeBatch(sole);
-  leave.update(doc(sole, memberPath('sole-team', uid)), { active: false, role: 'member' });
+  leave.update(doc(sole, memberPath('sole-team', uid)), { active: false, role: 'member', revokedAt: serverTimestamp() });
   leave.delete(doc(sole, 'workspaceUsers', uid, 'memberships', 'sole-team'));
   leave.delete(doc(sole, 'workspaces', 'sole-team', 'invites', inviteEmail));
   leave.delete(doc(sole, 'workspaces', 'sole-team', 'invites', selfEmail));

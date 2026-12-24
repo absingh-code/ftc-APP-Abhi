@@ -5,6 +5,11 @@ enum SharedRecordKind: String, Codable {
     case task, note, idea, inventory, teamEvent, matchReport, pitReport, scoutAssignment, issue, checklistTemplate, checklistRun, matchPlan
     case practiceSession, practiceTrial, shortlist, scrimmage, scrimmageRound
     case budget, financeEntry, purchase, bomLine, meeting
+
+    /// Non-finance kinds that every active member can list from `records`.
+    static var memberVisibleKinds: [String] {
+        allCases.filter { !SharedRecord.isFinance($0) }.map(\.rawValue)
+    }
 }
 
 struct SharedRecord: Codable {
@@ -267,6 +272,25 @@ private struct TaskItemPayload: Codable {
     let dateCreated: Date
     let notes: String?
 
+    enum CodingKeys: String, CodingKey {
+        case id, title, assignedToID, status, priority, deadline, tags, dateCreated, notes
+    }
+
+    /// Decode older or partial remote task payloads with safe defaults so one
+    /// malformed field cannot make a shared task impossible to display or edit.
+    init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        id = try container.decode(UUID.self, forKey: .id)
+        title = try container.decode(String.self, forKey: .title)
+        assignedToID = try? container.decode(String.self, forKey: .assignedToID)
+        status = (try? container.decode(String.self, forKey: .status)) ?? "todo"
+        priority = (try? container.decode(String.self, forKey: .priority)) ?? "medium"
+        deadline = try? container.decode(Date.self, forKey: .deadline)
+        tags = (try? container.decode([String].self, forKey: .tags)) ?? []
+        dateCreated = (try? container.decode(Date.self, forKey: .dateCreated)) ?? Date(timeIntervalSinceReferenceDate: 0)
+        notes = try? container.decode(String.self, forKey: .notes)
+    }
+
     init(_ row: TaskItem) {
         id = row.id
         title = row.title
@@ -312,6 +336,21 @@ private struct NotebookEntryPayload: Codable {
     let tags: [String]
     let hardwareConfigLinked: String?
     let timestamp: Date
+
+    enum CodingKeys: String, CodingKey {
+        case id, authorID, authorName, content, tags, hardwareConfigLinked, timestamp
+    }
+
+    init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        id = try container.decode(UUID.self, forKey: .id)
+        authorID = try container.decode(String.self, forKey: .authorID)
+        authorName = try container.decode(String.self, forKey: .authorName)
+        content = (try? container.decode(String.self, forKey: .content)) ?? ""
+        tags = (try? container.decode([String].self, forKey: .tags)) ?? []
+        hardwareConfigLinked = try? container.decode(String.self, forKey: .hardwareConfigLinked)
+        timestamp = (try? container.decode(Date.self, forKey: .timestamp)) ?? Date(timeIntervalSinceReferenceDate: 0)
+    }
 
     init(_ row: NotebookEntry) {
         id = row.id

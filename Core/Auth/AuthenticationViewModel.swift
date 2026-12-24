@@ -641,7 +641,7 @@ final class AuthenticationViewModel {
                                  forDocument: team.collection("members").document(successor))
             }
             // Every departing member becomes an inactive member-role roster entry.
-            batch.updateData(["active": false, "role": "member"], forDocument: member)
+            batch.updateData(["active": false, "role": "member", "revokedAt": FieldValue.serverTimestamp()], forDocument: member)
 
             // An administrator can remove the invite record that carries their own email.
             // A team left with no administrator also cancels every pending invitation, so a

@@ -217,6 +217,7 @@ def main() -> int:
         "Features/Operations/ProcurementViews.swift", "Features/Operations/MeetingViews.swift",
         "Features/Film/LocalAssistant.swift", "Features/Film/FilmLibrary.swift",
         "firebase/firestore.rules", "firebase/firestore.indexes.json", "project.yml",
+        "firebase/package.json", "firebase/pnpm-lock.yaml", "firebase/pnpm-workspace.yaml",
         "firebase/edge-cases.test.mjs", "Resources/PrivacyInfo.xcprivacy",
         "Resources/GoogleService-Info.plist",
         "docs/app-store/README.md", "docs/app-store/privacy-policy.md",
@@ -545,6 +546,69 @@ def main() -> int:
     audit.check("team leads can remove reported chat messages",
                 bool(messages_block) and "allow delete: if coordinator(team);" in messages_block.group(1)
                 and "func removeReportedMessage" in moderation)
+
+    shared_workspace = (root / "Core/Data/SharedWorkspace.swift").read_text(encoding="utf-8") \
+        if (root / "Core/Data/SharedWorkspace.swift").is_file() else ""
+    shared_record = (root / "Core/Data/SharedRecord.swift").read_text(encoding="utf-8") \
+        if (root / "Core/Data/SharedRecord.swift").is_file() else ""
+    edge_test_text = (root / "firebase/edge-cases.test.mjs").read_text(encoding="utf-8") \
+        if (root / "firebase/edge-cases.test.mjs").is_file() else ""
+    audit.check("non-coordinators cannot list legacy finance documents from records",
+                "allow list: if coordinator(team)\n          || (member(team) && resource.data.kind in ['task', 'note', 'idea', 'inventory'" in rules
+                and "static var memberVisibleKinds: [String]" in shared_record
+                and "team.canCoordinate ? records : records.whereField(\"kind\", in: SharedRecordKind.memberVisibleKinds)" in shared_workspace)
+    audit.check("finance approvers must be the acting coordinator or preserve the recorded approver",
+                "resource.data.data.get('approvedBy', '') == value" in rules
+                and "get(memberPath(team, value)).data.role in ['admin', 'mentor', 'coach']" in rules)
+    audit.check("task rules require every field the app decodes and the client falls back safely",
+                "data.tags is list && data.tags.size() <= 20\n          && data.dateCreated is number" in rules
+                and "data.keys().hasOnly(['id', 'title', 'assignedToID', 'status', 'priority', 'deadline', 'tags', 'dateCreated', 'notes'])" in rules
+                and "tags = (try? container.decode([String].self, forKey: .tags)) ?? []" in shared_record
+                and "dateCreated = (try? container.decode(Date.self, forKey: .dateCreated))" in shared_record)
+    audit.check("notebook author names must match the author's roster name",
+                "data.authorName == get(memberPath(team, author)).data.name" in rules
+                and "authorName = try container.decode(String.self, forKey: .authorName)" in shared_record)
+    audit.check("signed-off checklist runs stay immutable and cannot borrow another member's name",
+                "data.items == resource.data.data.items" in rules
+                and "|| data == resource.data.data))" in rules
+                and "data.completedBy == request.auth.uid" in rules)
+    audit.check("practice readiness needs both readyBy and readyAt from the acting coordinator",
+                "(!('readyBy' in data) && !('readyAt' in data))" in rules
+                and "data.readyBy == request.auth.uid && data.readyAt is number" in rules)
+    audit.check("revocation invalidates older invitations and records revokedAt",
+                "get(invite).data.invitedAt > get(memberPath(team, uid)).data.revokedAt" in rules
+                and "request.resource.data.revokedAt == request.time" in rules
+                and "!TeamRoles.isAdministrator(member.role), TeamRoles.invitable.contains(member.role)" in shared_workspace
+                and '"active": false, "revokedAt": FieldValue.serverTimestamp()' in shared_workspace
+                and '"active": false, "role": "member", "revokedAt": FieldValue.serverTimestamp()' in view_model)
+    audit.check("emulator tests cover every security hardening case",
+                all(name in edge_test_text for name in [
+                    "non-coordinators cannot list legacy finance documents from records",
+                    "practice session readiness requires a coordinator to set both fields together",
+                    "a signed-off checklist run keeps its contents after completion",
+                    "revoking a member invalidates a pre-existing invitation",
+                    "a coordinator cannot approve finance under another coordinator name",
+                    "task writes require the fields the app needs to decode a task",
+                    "notebook entries must use the author roster name"]))
+    deps_text = (root / "firebase/package.json").read_text(encoding="utf-8") \
+        if (root / "firebase/package.json").is_file() else ""
+    workspace_yaml = (root / "firebase/pnpm-workspace.yaml").read_text(encoding="utf-8") \
+        if (root / "firebase/pnpm-workspace.yaml").is_file() else ""
+    ios_workflow = (root / ".github/workflows/ios.yml").read_text(encoding="utf-8") \
+        if (root / ".github/workflows/ios.yml").is_file() else ""
+    audit.check("Firebase dev dependencies and pnpm overrides are pinned to patched versions",
+                '"@firebase/rules-unit-testing": "6.0.0"' in deps_text
+                and '"firebase": "13.5.1"' in deps_text
+                and '"firebase-tools": "16.0.1"' in deps_text
+                and "cross-spawn: 7.1.2" in workspace_yaml
+                and "tar: 8.2.0" in workspace_yaml
+                and "websocket-driver: 0.8.3" in workspace_yaml
+                and '"glob@>=9.0.0 <14.0.0": 14.0.9' in workspace_yaml)
+    audit.check("CI uses Node 24 and Java 25 for the patched Firebase emulator toolchain",
+                ios_workflow.count("node-version: '24'") >= 2
+                and ios_workflow.count("java-version: '25'") >= 2
+                and "node-version: '22'" not in ios_workflow
+                and "java-version: '21'" not in ios_workflow)
 
     audit.check("Sign in with Apple implemented",
                 "func signInWithApple" in view_model and "ASAuthorizationAppleIDRequest" in view_model)
