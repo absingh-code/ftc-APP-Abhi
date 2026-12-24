@@ -103,6 +103,8 @@ struct ConsoleStatus: View {
         Text(title)
             .font(.caption.weight(.semibold))
             .foregroundStyle(tone)
+            .lineLimit(1)
+            .fixedSize(horizontal: true, vertical: false)
             .padding(.horizontal, DS.Spacing.sm + 2)
             .padding(.vertical, 4)
             .overlay {

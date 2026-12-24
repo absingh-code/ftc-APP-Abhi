@@ -135,9 +135,9 @@ struct AIReportView: View {
     let excerpt: String
     @Environment(AuthenticationViewModel.self) private var auth
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.openURL) private var openURL
     @State private var reason = "Unsafe or harmful content"
     @State private var sent = false
-    @State private var supportLink: WebLink?
 
     private let reasons = [
         "Unsafe or harmful content",
@@ -158,9 +158,9 @@ struct AIReportView: View {
                             .font(.footnote)
                     }
                     Section {
-                        Button("Open Support") { supportLink = WebLink(url: AppLinks.SUPPORT_URL) }
+                        Button("Email Support") { openURL(AppLinks.supportMailURL) }
                     } footer: {
-                        Text("Use Support if you need a reply from the team. Do not include personal information in a public report.")
+                        Text("Email \(AppLinks.CONTACT_EMAIL) if you need a reply from the team. The report stays on this device unless you send it.")
                     }
                     Section {
                         Button("Done") { dismiss() }.buttonStyle(HubPrimaryAction())
@@ -200,9 +200,6 @@ struct AIReportView: View {
                 ToolbarItem(placement: .cancellationAction) {
                     Button(sent ? "Done" : "Cancel") { dismiss() }
                 }
-            }
-            .sheet(item: $supportLink) { link in
-                SafariView(url: link.url).ignoresSafeArea()
             }
         }
     }

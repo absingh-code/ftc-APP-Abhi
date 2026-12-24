@@ -7,6 +7,13 @@ struct ContentView: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var splashVisible: Bool
     @State private var splashStart = Date()
+    @AppStorage("legalConsentVersion") private var legalConsentVersion = 0
+
+    /// Real launches must accept the bundled Privacy Policy and Terms of Use
+    /// once per install. UI-testing launches use fixture accounts and skip it.
+    private var needsLegalConsent: Bool {
+        legalConsentVersion < AppLinks.legalConsentVersion && !Self.skipsLaunchMotion
+    }
 
     /// The splash holds just long enough for the orb to register, then
     /// crossfades into the first screen. UI-test launches skip both the splash
@@ -30,6 +37,12 @@ struct ContentView: View {
                 Color.clear
             } else {
                 destination
+                    .transition(.opacity)
+            }
+            if needsLegalConsent {
+                LegalConsentGateView(accepted: Binding(
+                    get: { legalConsentVersion >= AppLinks.legalConsentVersion },
+                    set: { if $0 { legalConsentVersion = AppLinks.legalConsentVersion } }))
                     .transition(.opacity)
             }
             if splashVisible {

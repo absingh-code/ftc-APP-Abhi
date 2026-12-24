@@ -15,8 +15,8 @@ service cloud.firestore {
       return verifiedAccount() && get(memberPath(team, request.auth.uid)).data.active == true;
     }
     function role(team) { return get(memberPath(team, request.auth.uid)).data.role; }
-    function writer(team) { return member(team) && role(team) in ['admin', 'mentor', 'member', 'scout']; }
-    function coordinator(team) { return member(team) && role(team) in ['admin', 'mentor']; }
+    function writer(team) { return member(team) && role(team) in ['admin', 'mentor', 'coach', 'member', 'scout']; }
+    function coordinator(team) { return member(team) && role(team) in ['admin', 'mentor', 'coach']; }
     function administrator(team) { return member(team) && role(team) == 'admin'; }
     function invitePath(team, email) {
       return /databases/$(database)/documents/workspaces/$(team)/invites/$(email);
@@ -26,7 +26,7 @@ service cloud.firestore {
     }
     function email() { return request.auth.token.email.lower(); }
     function shortText(value, min, max) { return value is string && value.size() >= min && value.size() <= max; }
-    function invitationRole(value) { return value in ['member', 'scout', 'viewer']; }
+    function invitationRole(value) { return value in ['member', 'scout', 'viewer', 'mentor', 'coach']; }
     function acceptsInvite(team, uid) {
       let data = request.resource.data;
       let invite = invitePath(team, email());
@@ -119,7 +119,7 @@ service cloud.firestore {
         && (value == request.auth.uid
           || (exists(memberPath(team, value))
             && get(memberPath(team, value)).data.active == true
-            && get(memberPath(team, value)).data.role in ['admin', 'mentor'])
+            && get(memberPath(team, value)).data.role in ['admin', 'mentor', 'coach'])
           || (resource != null && resource.data.data.get('approvedBy', '') == value));
     }
     function budgetFields(key, data) {
@@ -351,7 +351,7 @@ service cloud.firestore {
             && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['active']))
           || (administrator(team) && !own(uid) && resource.data.active == true
             && request.resource.data.active == true
-            && resource.data.role in ['mentor', 'member', 'scout', 'viewer']
+            && resource.data.role in ['mentor', 'coach', 'member', 'scout', 'viewer']
             && request.resource.data.role == 'admin'
             && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['role']));
       }
@@ -444,8 +444,8 @@ service cloud.firestore {
             && request.resource.data.after == stockQuantity(getAfter(recordPath(team, id)).data);
         }
       }
-      // Finance domain: readable and writable only by administrators and
-      // mentors. The records listener never queries this collection for other
+      // Finance domain: readable and writable only by coordinators
+      // (administrators, coaches and mentors). The records listener never queries this collection for other
       // roles, so Firestore rules and the client query agree.
       match /financeRecords/{id} {
         allow read: if coordinator(team);

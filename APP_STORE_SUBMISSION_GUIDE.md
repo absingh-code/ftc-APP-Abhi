@@ -1,65 +1,65 @@
 # Team Hub — App Store Submission Guide
 
 **App:** FTC Workspace (`com.wildcircuits36611.teamhub`), version 2.0 (11)
-**Guide date:** December 23, 2026
+**Guide date:** December 24, 2026
 **App status:** 100% free. No subscriptions, in-app purchases, ads, or tracking. We do not sell personal information.
 
-This guide is the single checklist for the App Store Connect submission. It covers the centralized legal URLs, full ready-to-host Privacy Policy and Terms of Use, the App Privacy nutrition-label answers for the app code and bundled SDKs, and copy-pasteable App Review notes with demo-account guidance. It does not replace the signed build, App Store Connect record, or live device testing described in [`docs/app-store/submission-runbook.md`](docs/app-store/submission-runbook.md).
+This guide is the single checklist for the App Store Connect submission. It covers the bundled in-app legal documents and mailto contact, the App Privacy nutrition-label answers for the app code and bundled SDKs, and copy-pasteable App Review notes with demo-account guidance. It does not replace the signed build, App Store Connect record, or live device testing described in [`docs/app-store/submission-runbook.md`](docs/app-store/submission-runbook.md).
 
 ---
 
-## 1. Centralized URL checklist
+## 1. In-app legal documents and contact checklist
 
-All legal and support URLs used by the app are defined in one file:
+The app does not open GitHub, Safari, or any web page for legal or support content. The legal documents are bundled in the app and read locally:
 
-| Constant | File and declaration | Current value | Used by |
+| Constant | File and declaration | Value / behavior | Used by |
 |---|---|---|---|
-| `PRIVACY_POLICY_URL` | `Shared/AppLinks.swift` → `AppLinks.PRIVACY_POLICY_URL` | `https://github.com/absingh-code/ftc-APP-Abhi/blob/main/docs/app-store/privacy-policy.md` | Legal consent footer on login/create-account, Settings → Privacy Policy, AI disclosure and review docs |
-| `TERMS_URL` | `Shared/AppLinks.swift` → `AppLinks.TERMS_URL` | `https://github.com/absingh-code/ftc-APP-Abhi/blob/main/docs/app-store/terms-of-use.md` | Legal consent footer on login/create-account, Settings → Terms of Use |
-| `SUPPORT_URL` | `Shared/AppLinks.swift` → `AppLinks.SUPPORT_URL` | `https://github.com/absingh-code/ftc-APP-Abhi/blob/main/docs/app-store/support.md` | Settings → Support / Contact Us, AI report sheet, docs |
-| `ISSUES_URL` | `Shared/AppLinks.swift` → `AppLinks.ISSUES_URL` | `https://github.com/absingh-code/ftc-APP-Abhi/issues` | Settings → Report an App Issue |
+| `LegalDocument.privacy` | `Shared/AppLinks.swift` → `PRIVACY_RESOURCE = "legal-privacy-policy"` | `Resources/legal-privacy-policy.md`, bundled and rendered in-app | First-launch consent gate, Legal consent footer, Create Account agreement, Settings → Privacy Policy, About |
+| `LegalDocument.terms` | `Shared/AppLinks.swift` → `TERMS_RESOURCE = "legal-terms-of-use"` | `Resources/legal-terms-of-use.md`, bundled and rendered in-app | First-launch consent gate, Legal consent footer, Create Account agreement, Settings → Terms of Use, About |
+| `LegalDocument.support` | `Shared/AppLinks.swift` → `SUPPORT_RESOURCE = "legal-support"` | `Resources/legal-support.md`, bundled and rendered in-app | In-app support reader |
+| `CONTACT_EMAIL` | `Shared/AppLinks.swift` → `AppLinks.CONTACT_EMAIL` | `ftc36611@gmail.com`; contact rows open Mail with `mailto:` | Settings → Support / Contact Us, Report an App Issue, About, AI report sheet, bundled docs |
 
-**Where the links appear**
+**Where the documents and contact appear**
 
-- **Login screen** (`Core/Auth/AuthenticationView.swift` → `AuthenticationView`): directly below the Email, Sign in with Apple, and Google buttons, `LegalConsentFooter` shows "By continuing, you agree to our Terms of Use and Privacy Policy." Both links are tappable buttons with at least a 44 pt tap target in Light and Dark Mode.
-- **Create account / email sheet** (`EmailAccountView`), **email verification** (`VerifyEmailView`), and **Team Access** (`MembershipView`): the same footer is shown below the account actions.
-- **Settings → Legal & Support** (`Features/Team/TeamTabView.swift` → `AccountSettingsView`): Privacy Policy, Terms of Use, Support / Contact Us, Report an App Issue, and the app version/build string.
-- **Settings → About Team Hub** (`Features/Team/AboutView.swift` → `AboutTeamHubView`): shows the full creator credit "Made and created by Aabheer Singh", "FTC Team 36611 · Wild Circuits", "© 2026 Aabheer Singh. All rights reserved.", app details and legal/support links. `Resources/Info.plist` sets `NSHumanReadableCopyright` to "© 2026 Aabheer Singh. All rights reserved."
-- **Opening behavior** (`Shared/LegalViews.swift`): `SafariView` wraps `SFSafariViewController`, so links open in an in-app Safari sheet with a Done button.
+- **First launch** (`App/ContentView.swift` → `LegalConsentGateView`): before the app opens, a full-screen gate asks the user to agree to the Privacy Policy and Terms of Use. "Agree & Continue" stores `legalConsentVersion` in AppStorage; "Decline & Exit" leaves the app. The gate is skipped for `--ui-testing-*` launches. Both documents are readable from the gate without leaving the app.
+- **Sign-in screen** (`Core/Auth/AuthenticationView.swift` → `AuthenticationView`): directly below the Email, Sign in with Apple, and Google buttons, `LegalConsentFooter` shows "By continuing, you agree to our Terms of Use and Privacy Policy." Both links open the bundled documents in an in-app sheet with a Done button and at least a 44 pt tap target.
+- **Create Account** (`EmailAccountView`): the create step asks for "Your name" and shows `LegalAgreementToggle`. The Create Account button stays disabled until the name is entered and the Terms of Use and Privacy Policy are agreed to. The email verification and Team Access screens keep the same consent footer.
+- **Settings → Legal & Support** (`Features/Team/TeamTabView.swift` → `AccountSettingsView`): Privacy Policy and Terms of Use open the bundled documents in-app via `LegalDocumentRow`. Support / Contact Us and Report an App Issue open Mail to `ftc36611@gmail.com` via `ContactSupportRow`. Version/build are shown below.
+- **Settings → About Team Hub** (`Features/Team/AboutView.swift` → `AboutTeamHubView`): shows the full creator credit "Made and created by Aabheer Singh", "FTC Team 36611 · Wild Circuits", "© 2026 Aabheer Singh. All rights reserved.", app details, in-app legal rows, and the mailto contact row. `Resources/Info.plist` sets `NSHumanReadableCopyright` to "© 2026 Aabheer Singh. All rights reserved."
+- **Opening behavior** (`Shared/LegalViews.swift`): `LegalDocumentSheet` renders the bundled Markdown locally with a small SwiftUI reader. No `SFSafariViewController`, `WKWebView`, or external legal URL exists in app source.
+- **AI report sheet** (`Features/Film/AIDisclosureViews.swift`): "Email Support" opens Mail to `AppLinks.supportMailURL` (`ftc36611@gmail.com`).
 
-**To replace the current GitHub-hosted documents with your own live site**
+**App Store Connect URLs (separate from the app)**
 
-1. Host the Privacy Policy and Terms of Use text from Section 2 (and the Support page from `docs/app-store/support.md`) at your public HTTPS URLs. The text is ready to paste into GitHub Pages, a static site, or any web host.
-2. Edit only `Shared/AppLinks.swift`. Replace the three URL strings for `PRIVACY_POLICY_URL`, `TERMS_URL`, and `SUPPORT_URL` (and optionally `ISSUES_URL`).
-3. Build and test the app; check that Settings → Legal & Support opens each new URL in the in-app Safari sheet and that the login footer opens Terms and Privacy.
-4. In App Store Connect → **App Information**, update **Privacy Policy URL** and **Support URL** to the same live URLs.
-5. Update `docs/app-store/privacy-policy.md` line 6, `docs/app-store/terms-of-use.md` line 6, `docs/app-store/support.md` line 3, and the URL rows in `docs/app-store/app-store-listing.md` if your new host replaces the GitHub URLs. Run `python scripts/static-audit.py` after the change and regenerate `release/app-source-manifest.2.0.txt` with `python scripts/static-audit.py --write-manifest` because `Shared/AppLinks.swift` is in the app-target manifest.
-
-> The current URLs are GitHub file pages. Replace them with ordinary rendered web pages before submission if you want Apple reviewers and users to see a clean policy page without GitHub navigation. GitHub Pages is acceptable for a free app; the URLs must stay reachable without login.
+App Store Connect still requires a public HTTPS **Privacy Policy URL** and **Support URL**. The app never opens these URLs. Host `docs/app-store/privacy-policy.md` and `docs/app-store/support.md` on any public web host (for example a static site or GitHub Pages used only as a public web page) before submission, then paste those URLs only in App Store Connect → App Information. No app source edit or rebuild is needed to change those listing URLs. If the documents change, update both `Resources/legal-*.md` and the copies in `docs/app-store/`, then regenerate `release/app-source-manifest.2.0.txt` with `python scripts/static-audit.py --write-manifest` because the bundled Markdown files are in the app-target manifest.
 
 ---
 
-## 2. Full ready-to-host Privacy Policy and Terms of Use
+## 2. Bundled in-app Privacy Policy and Terms of Use
 
-The text below matches the repository copies in [`docs/app-store/privacy-policy.md`](docs/app-store/privacy-policy.md) and [`docs/app-store/terms-of-use.md`](docs/app-store/terms-of-use.md). Paste each document at your public URL (for example, `/privacy` and `/terms`) and keep the effective date and operator details current. Replace the operator/contact description if your team incorporates or appoints a different data controller before submission.
+The app ships the legal text inside the bundle as `Resources/legal-privacy-policy.md`, `Resources/legal-terms-of-use.md`, and `Resources/legal-support.md`. `Shared/LegalViews.swift` renders the Markdown locally in an in-app reader; no web view, browser, or GitHub link is used. Contact rows open Mail to `ftc36611@gmail.com`.
+
+The text below matches `docs/app-store/privacy-policy.md` and `docs/app-store/terms-of-use.md`. App Store Connect still requires a public HTTPS URL for the Privacy Policy and Support pages: host these copies on any public web host and paste those URLs only in App Store Connect. The app never opens them.
 
 # Privacy Policy — Team Hub
 
-**Effective date:** December 23, 2026
+**Effective date:** December 24, 2026
 **App:** Team Hub (FTC team workspace), version 2.0
 **Operator and data controller:** Wild Circuits FTC Team 36611, a community robotics team project
 **Creator:** Aabheer Singh (FTC Team 36611 Wild Circuits)
-**Public URL:** `https://github.com/absingh-code/ftc-APP-Abhi/blob/main/docs/app-store/privacy-policy.md`
+**Contact:** ftc36611@gmail.com
 
 Team Hub is an independent team workspace app for FIRST Tech Challenge (FTC) teams, made and created by Aabheer Singh of FTC Team 36611 Wild Circuits. It is not affiliated with, sponsored by, or endorsed by FIRST or its partners. This policy explains what personal data the app processes, why, how it is shared, and the choices and rights you have. It applies to the app and to the public team workspace service that the app uses.
 
 Team Hub is **100% free**. There are no paid features, subscriptions, in-app purchases, ads, or cross-app tracking. **We do not sell your personal information, and we do not share it for cross-context behavioral advertising.**
 
+The app shows this policy inside the app from **Settings → Legal & Support**. On first launch, the app asks you to agree to this Privacy Policy and the Terms of Use before you can continue. When you create an account, you also confirm your agreement. You can read this policy at any time without leaving the app.
+
 ## 1. Data we collect
 
 ### Account and membership data
 
-- **Name and display name.** Sign in with Apple or Google can provide your display name, or you may enter it with your account. If no name is provided, the app uses "Team member". Your name is shown to teammates in the roster, chat, and authorship records.
+- **Name and display name.** You enter your name when you create an email account. Sign in with Apple or Google can provide your display name, or the app derives a display name from your email address. A generic "Team member" label is used only when no safe name is available. Your name is shown to teammates in the roster, chat, and authorship records.
 - **Email address.** Required from your sign-in provider (including an Apple private relay address) or email/password sign-up. Team invitations are bound to the invited email address. If a team administrator invites someone, the app stores that invited email address in the team workspace.
 - **User ID and authentication data.** A Firebase Authentication user ID (UID), sign-in provider type, team membership and role, active or inactive status, and a workspace membership index. Authentication tokens are kept in the iOS Keychain by the Firebase Authentication SDK. The app does not store passwords or tokens in UserDefaults.
 - **Workspace details.** Team name, FTC team number, workspace code, invitations (invited email, role, active status, inviter UID, timestamps), membership promotions, and administrator handoff records.
@@ -67,7 +67,7 @@ Team Hub is **100% free**. There are no paid features, subscriptions, in-app pur
 
 ### Team content
 
-When you or your teammates use a workspace, the app stores the content you enter in Google Cloud Firestore so the team can sync it across devices: chat messages and announcements, message reports, tasks, engineering notes, scouting reports, robot and readiness records, issue and repair histories, practice trials, scrimmage and meeting records, part plans, robot revision and CAD references, battery logs, budgets, ledger entries and purchase records, and saved team watchlists. The app also stores authorship identifiers (your Firebase UID), revision identifiers, and timestamps for synchronization, attribution, and audit history. Team administrators and mentors can read finance records; other roles cannot.
+When you or your teammates use a workspace, the app stores the content you enter in Google Cloud Firestore so the team can sync it across devices: chat messages and announcements, message reports, tasks, engineering notes, scouting reports, robot and readiness records, issue and repair histories, practice trials, scrimmage and meeting records, part plans, robot revision and CAD references, battery logs, budgets, ledger entries and purchase records, and saved team watchlists. The app also stores authorship identifiers (your Firebase UID), revision identifiers, and timestamps for synchronization, attribution, and audit history. Team administrators, coaches, and mentors can read finance records; other roles cannot.
 
 ### Film and local assistant
 
@@ -81,7 +81,7 @@ The app requests public team, event, match, and ranking data from FTCScout. Thos
 
 ### Diagnostics and device data
 
-The app does not include advertising, analytics, or crash-reporting SDKs. Apple may collect crash or diagnostic information if you choose to share it with developers in iOS settings. Some bundled SDKs (Google Sign-In, Firebase Authentication, and Firestore) include vendor privacy manifests that declare “Analytics” as a purpose for SDK diagnostic or identifier data; those vendor declarations are reflected in the App Privacy answers in the submission guide. The app does not use them for behavioral analytics, advertising, or tracking. The app stores preferences, cached public data, offline workspace data, an invite code you opened, the last team you opened, and the optional local model on your device. Firebase Authentication and Firestore send standard service requests, including the Firebase user agent (device model, OS version, app bundle ID, and platform) and technical diagnostics, to operate authentication, database sync, and security.
+The app does not include advertising, analytics, or crash-reporting SDKs. Apple may collect crash or diagnostic information if you choose to share it with developers in iOS settings. Some bundled SDKs (Google Sign-In, Firebase Authentication, and Firestore) include vendor privacy manifests that declare "Analytics" as a purpose for SDK diagnostic or identifier data; those vendor declarations are reflected in the App Privacy answers in the submission guide. The app does not use them for behavioral analytics, advertising, or tracking. The app stores preferences, cached public data, offline workspace data, an invite code you opened, the last team you opened, and the optional local model on your device. Firebase Authentication and Firestore send standard service requests, including the Firebase user agent (device model, OS version, app bundle ID, and platform) and technical diagnostics, to operate authentication, database sync, and security.
 
 ### Third-party SDK disclosures
 
@@ -116,7 +116,7 @@ For users in the European Economic Area (EEA), the United Kingdom, or Switzerlan
 
 ## 3. How data is shared
 
-- **Your team:** active members of your workspace can see team content allowed by their role. Team administrators and mentors can see finance records; members, scouts, and viewers cannot. Team administrators can see roster and invitation records.
+- **Your team:** active members of your workspace can see team content allowed by their role. Team administrators, coaches, and mentors can see finance records; members, scouts, and viewers cannot. Team administrators can see roster and invitation records.
 - **Service providers:** Google Firebase (Authentication, Cloud Firestore) and Google Sign-In provide authentication, database storage, and sync for the `wild-circuits-team-hub` Firebase project. Apple provides Sign in with Apple, Apple Intelligence on-device processing, and app distribution. FTCScout provides public FTC data. Hugging Face hosts optional local model files. These providers process data to provide their services, under their own privacy policies and terms. We do not authorize any provider to sell your data or use it for cross-context behavioral advertising.
 - **Legal and safety:** We may disclose data if required by law, or if necessary to protect the safety, rights, or property of team members, the public, or the operator.
 - **Account deletion handoff:** If you are the sole active administrator of a team with other active members, you must choose a successor administrator before deletion so the team is not left unmanaged. That change is recorded in the team's membership records.
@@ -125,7 +125,7 @@ We do not sell personal information, do not rent it, and do not share it for cro
 
 ## 4. Security
 
-We use Firebase Authentication, Firestore security rules, HTTPS/TLS for all network requests, role-based access controls, iOS data protection for local snapshots and queues, and the iOS Keychain for authentication tokens. The app's `Info.plist` sets no insecure transport exceptions. Camera frames for QR scanning are processed on device and are not stored or uploaded. No secret server API keys are embedded in the app; the Firebase iOS configuration file contains only public client identifiers. No method of transmission or storage is completely secure; report a security concern through the Support page.
+We use Firebase Authentication, Firestore security rules, HTTPS/TLS for all network requests, role-based access controls, iOS data protection for local snapshots and queues, and the iOS Keychain for authentication tokens. The app's `Info.plist` sets no insecure transport exceptions. Camera frames for QR scanning are processed on device and are not stored or uploaded. No secret server API keys are embedded in the app; the Firebase iOS configuration file contains only public client identifiers. No method of transmission or storage is completely secure; report a security concern by email to ftc36611@gmail.com.
 
 ## 5. Retention and deletion
 
@@ -133,7 +133,7 @@ You can delete your account in the app from **Settings → Delete Account**. Del
 
 **What remains after account deletion:** Team-owned records, chat, announcements, reports, and history remain with the team so other members do not lose their work. Your inactive member document retains your display name, a role normalized to `member`, and no email address. Authorship references in team records remain as your Firebase UID. Pending invitations for a team that keeps an administrator remain and contain the invited email address. Local cleanup is retried from a durable journal if a removal fails. We do not automatically anonymize retained team history.
 
-To request access, correction, export, or erasure of personal data that remains in a team workspace, contact us through the Support page. A team administrator can also transfer or remove team content. We will respond within the time required by applicable law and may need to verify your identity. Backup copies may persist for a limited period under our service providers' backup retention before being overwritten. Public FTC data cached on your device is removed when you delete the app or the account's local workspace.
+To request access, correction, export, or erasure of personal data that remains in a team workspace, email us at ftc36611@gmail.com. A team administrator can also transfer or remove team content. We will respond within the time required by applicable law and may need to verify your identity. Backup copies may persist for a limited period under our service providers' backup retention before being overwritten. Public FTC data cached on your device is removed when you delete the app or the account's local workspace.
 
 ## 6. Your privacy rights
 
@@ -165,35 +165,35 @@ We do not knowingly collect or sell the personal information of consumers under 
 
 ### How to exercise your rights
 
-Use the **Support** page or open an issue at `https://github.com/absingh-code/ftc-APP-Abhi/issues` titled "Privacy request" with **no personal data**, and ask for a private contact channel. Do not post personal data, account details, or student information in a public issue. We may need to verify your identity and account association before acting. You can also ask your team administrator to correct or remove team content. You can delete your account directly in the app at any time.
+Email **ftc36611@gmail.com** with the subject "Privacy request". Do not include passwords, account numbers, or student information in a public post. We may need to verify your identity and account association before acting. You can also ask your team administrator to correct or remove team content. You can delete your account directly in the app at any time.
 
 ## 7. Children's privacy
 
-Team Hub is intended for FIRST Tech Challenge team members, mentors, and volunteers. It is not directed to children under 13, and we do not knowingly collect personal information from children under 13 without verifiable parental consent. In the EEA and UK, our services are not directed to children below the age at which they can consent to information society services without parental authorization (generally 16, or lower where member-state law provides). If a team member under 13 (or under the applicable age of digital consent) uses the app, a parent, guardian, or team mentor must authorize and supervise that use. Do not submit personal information if you are under 13 without that consent. If you believe a child under 13 provided personal information without consent, contact us through the Support page and we will delete it.
+Team Hub is intended for FIRST Tech Challenge team members, mentors, and volunteers. It is not directed to children under 13, and we do not knowingly collect personal information from children under 13 without verifiable parental consent. In the EEA and UK, our services are not directed to children below the age at which they can consent to information society services without parental authorization (generally 16, or lower where member-state law provides). If a team member under 13 (or under the applicable age of digital consent) uses the app, a parent, guardian, or team mentor must authorize and supervise that use. Do not submit personal information if you are under 13 without that consent. If you believe a child under 13 provided personal information without consent, email us at ftc36611@gmail.com and we will delete it.
 
 ## 8. International users and data transfers
 
-We are based in the United States. Our service providers (Google Firebase, Apple, FTCScout, and Hugging Face) may process data in the United States and other countries. Where required, we rely on appropriate safeguards offered by those providers, such as EU Standard Contractual Clauses, the UK International Data Transfer Addendum, or applicable adequacy decisions. You can contact us through the Support page for information about the safeguards used.
+We are based in the United States. Our service providers (Google Firebase, Apple, FTCScout, and Hugging Face) may process data in the United States and other countries. Where required, we rely on appropriate safeguards offered by those providers, such as EU Standard Contractual Clauses, the UK International Data Transfer Addendum, or applicable adequacy decisions. You can email ftc36611@gmail.com for information about the safeguards used.
 
 ## 9. Changes to this policy
 
-We may update this policy when the app or legal requirements change. The effective date at the top will change, and material updates will be noted in the repository or app Support page. Continued use after an update means you accept the updated policy to the extent permitted by law.
+We may update this policy when the app or legal requirements change. The effective date at the top will change, and material updates will be noted in this policy and in the app Support page. Continued use after an update means you accept the updated policy to the extent permitted by law.
 
 ## 10. Contact
 
-Questions or requests: use the **Support** page (`docs/app-store/support.md` or the Support link in Settings) or open an issue at `https://github.com/absingh-code/ftc-APP-Abhi/issues` titled "Privacy request" with **no personal data**, and ask for a private contact channel.
+Questions or requests: email **ftc36611@gmail.com** with the subject "Privacy request". You can also open **Settings → Support / Contact Us** in the app, which opens Mail to the same address.
 
 ---
 
 # Terms of Use — Team Hub
 
-**Effective date:** December 23, 2026
+**Effective date:** December 24, 2026
 **App:** Team Hub (FTC team workspace), version 2.0
 **Operator:** Wild Circuits FTC Team 36611, a community robotics team project
 **Creator:** Aabheer Singh (FTC Team 36611 Wild Circuits)
-**Public URL:** `https://github.com/absingh-code/ftc-APP-Abhi/blob/main/docs/app-store/terms-of-use.md`
+**Contact:** ftc36611@gmail.com
 
-These Terms of Use ("Terms") govern your use of the Team Hub iOS app and the team workspace service it uses (together, the "Service"). By tapping "Continue with Email", "Sign in with Apple", "Sign in with Google", creating an account, or using the Service, you agree to these Terms and to our [Privacy Policy](https://github.com/absingh-code/ftc-APP-Abhi/blob/main/docs/app-store/privacy-policy.md). If you do not agree, do not use the Service.
+These Terms of Use ("Terms") govern your use of the Team Hub iOS app and the team workspace service it uses (together, the "Service"). By tapping "Agree & Continue" at first launch, ticking the agreement box when you create an account, or continuing to use the Service, you agree to these Terms and to our Privacy Policy. If you do not agree, do not use the Service. The app shows the Privacy Policy and these Terms inside the app from **Settings → Legal & Support**.
 
 Team Hub is an independent project for FIRST Tech Challenge (FTC) teams, made and created by Aabheer Singh of FTC Team 36611 Wild Circuits. It is not affiliated with, sponsored by, or endorsed by FIRST or its partners. FIRST and FTC are trademarks of their owners.
 
@@ -207,15 +207,15 @@ You must be at least 13 years old to create an account. If you are under the age
 
 ## 3. Accounts and security
 
-- Provide accurate account information, including an email address you can access. Team invitations are bound to the invited email address and require email verification.
+- Provide accurate account information, including an email address you can access and the name you want teammates to see. Team invitations are bound to the invited email address and require email verification.
 - Keep your sign-in credentials and device secure. You are responsible for activity under your account. Do not share your password or sign-in codes.
 - Use Sign in with Apple, Google, or email/password as available. Sign in with Apple and Google are provided by Apple and Google under their own terms.
-- Tell your team administrator and contact us through the Support page if you believe your account is compromised.
+- Tell your team administrator and email us at ftc36611@gmail.com if you believe your account is compromised.
 - We may suspend or revoke access to protect the Service, users, or the security of a workspace, or if you violate these Terms.
 
 ## 4. Team workspaces and roles
 
-A team workspace is private to its invited members. The person who creates a team becomes its first administrator. Administrators and mentors can invite members, manage roles, view coordinator-only finance records, and moderate content. Members, scouts, and viewers have the permissions shown in the app; viewers cannot edit team records and non-coordinators cannot read finance records. You are responsible for who you invite and for the role you give them.
+A team workspace is private to its invited members. The person who creates a team becomes its first administrator. Administrators, coaches, and mentors are coordinators: they can invite members, manage roles, view coordinator-only finance records, and moderate content. Members and scouts can edit team records; viewers can read the workspace and chat but cannot edit records. Non-coordinators cannot read finance records. You are responsible for who you invite and for the role you give them.
 
 Team records, chat, announcements, reports, and history belong to the team, not to the individual who entered them. If you leave or delete your account, team-owned records may remain with the team as described in the Privacy Policy.
 
@@ -231,11 +231,11 @@ You agree not to:
 - use the Service to violate FIRST rules, competition rules, school policies, or applicable law;
 - misuse team finance, budget, or purchasing records, or enter false approvals or payment records.
 
-The app checks user-generated text and on-device AI inputs and outputs with a content filter. Filtering is a safeguard, not a guarantee. Team administrators and mentors can remove reported messages and revoke access.
+The app checks user-generated text and on-device AI inputs and outputs with a content filter. Filtering is a safeguard, not a guarantee. Team administrators, coaches, and mentors can remove reported messages and revoke access.
 
 ## 6. User-generated content and moderation
 
-The Service allows invited team members to post chat messages, announcements, and team records. There is no public feed. Every chat message from another teammate has a visible **Report** button and **Block** button, and the same actions are available in the message context menu. Blocked teammates' messages are hidden on your device, and you can unblock them from **Team Chat → Blocked Teammates**. Team administrators and mentors can review open reports, record a review note, and remove a reported message for the whole team. Report urgent threats or emergencies to local emergency services first.
+The Service allows invited team members to post chat messages, announcements, and team records. There is no public feed. Every chat message from another teammate has a visible **Report** button and **Block** button, and the same actions are available in the message context menu. Blocked teammates' messages are hidden on your device, and you can unblock them from **Team Chat → Blocked Teammates**. Team administrators, coaches, and mentors can review open reports, record a review note, and remove a reported message for the whole team. Report urgent threats or emergencies to local emergency services first.
 
 When you post content, you represent that you have the rights to it and that it complies with these Terms. You give the operator and your team permission to host, store, sync, copy, display, and process your team content only as needed to operate the Service. This permission ends when the content is deleted, except for team history retained under the Privacy Policy and backup copies for a limited period.
 
@@ -277,15 +277,15 @@ You may stop using the Service at any time and delete your account in the app. W
 
 ## 15. Governing law and disputes
 
-These Terms are governed by the laws of the United States and the state in which the operator is located, without regard to conflict-of-laws rules. You and the operator agree to first try to resolve any dispute informally through the Support page. Any dispute that cannot be resolved informally will be brought in a court of competent jurisdiction in the operator's state, unless applicable law gives you the right to bring a claim in your local courts. Nothing in these Terms removes mandatory consumer protections in your country of residence.
+These Terms are governed by the laws of the United States and the state in which the operator is located, without regard to conflict-of-laws rules. You and the operator agree to first try to resolve any dispute informally by email at ftc36611@gmail.com. Any dispute that cannot be resolved informally will be brought in a court of competent jurisdiction in the operator's state, unless applicable law gives you the right to bring a claim in your local courts. Nothing in these Terms removes mandatory consumer protections in your country of residence.
 
 ## 16. Changes to these Terms
 
-We may update these Terms when the Service or legal requirements change. The effective date at the top will change, and material updates will be noted in the repository or app Support page. If you continue to use the Service after an update, you accept the updated Terms to the extent permitted by law.
+We may update these Terms when the Service or legal requirements change. The effective date at the top will change, and material updates will be noted in these Terms and in the app Support page. If you continue to use the Service after an update, you accept the updated Terms to the extent permitted by law.
 
 ## 17. Contact
 
-Questions about these Terms: use the **Support** page (`docs/app-store/support.md` or the Support link in Settings) or open an issue at `https://github.com/absingh-code/ftc-APP-Abhi/issues` with no personal data, and ask for a private contact channel.
+Questions about these Terms: email **ftc36611@gmail.com**. You can also open **Settings → Support / Contact Us** in the app, which opens Mail to the same address.
 
 ---
 
@@ -352,23 +352,25 @@ Use the demo administrator account (email/password sign-in is enabled). The emai
 A second demo member account (viewer role) is listed in Sign-In Information to test restricted finance access. Sign in with Apple and Sign in with Google are also available for reviewers who have their own accounts; email/password is provided so review does not depend on a third-party account.
 
 WHAT TO TEST
-1. Login, legal links and About: On the first screen, "By continuing, you agree to our Terms of Use and Privacy Policy." appears directly below the Email, Sign in with Apple, and Google buttons. Terms of Use and Privacy Policy open in an in-app Safari sheet. Both links are also under Hub → Settings → Legal & Support, along with Support / Contact Us, Report an App Issue, and the app version/build. Settings → About Team Hub shows the full creator credit: "Made and created by Aabheer Singh", "FTC Team 36611 · Wild Circuits", and "© 2026 Aabheer Singh. All rights reserved."
+1. First launch, legal documents and About: Before the app opens, a consent gate asks the reviewer to agree to the Privacy Policy and Terms of Use. Both documents open inside the app; no web browser or GitHub page is used. On the sign-in screen, "By continuing, you agree to our Terms of Use and Privacy Policy." appears directly below the Email, Sign in with Apple, and Google buttons, and both open inside the app. In Hub → Settings → Legal & Support, Privacy Policy and Terms of Use open inside the app, while Support / Contact Us and Report an App Issue open Mail addressed to ftc36611@gmail.com. Settings → About Team Hub shows the full creator credit: "Made and created by Aabheer Singh", "FTC Team 36611 · Wild Circuits", and "© 2026 Aabheer Singh. All rights reserved."
 2. Sign in with Apple: The system Sign in with Apple button is on the login screen beside Google and under Continue with Email. Sign in with Apple requires a signed build and the Sign in with Apple capability.
-3. Workspace access: After sign-in, Team Access shows the seeded team. Open it, or use Join a Team / Create a Team. Invitations are bound to the invited email address and require the workspace code.
-4. Roles and finance privacy: The administrator account can open Operations and finance screens. The member/viewer account sees a restricted-finance notice and cannot read finance records.
-5. Chat safety: Every message from another teammate has a visible Report and Block control (also in the message context menu). Reporting opens reasons and sends a report to team leads. Block hides that teammate's messages on the device and can be undone in Team Chat → Blocked Teammates. Team leads can open Message Reports, add a review note, and remove a reported message for the whole team.
-6. Account deletion: Hub → Settings → Delete Account shows the reauthentication and sole-administrator handoff flow. Do not delete the reviewer demo accounts. You can create a disposable account to test deletion; it needs a verified email.
-7. Local Assistant and AI disclosure: Local Assistant opens with a first-time AI Data Disclosure. No AI answer, film review, or optional model download runs until the user taps "I Agree". Processing runs on device with Apple Foundation Models or an optional local MLX model on supported physical iPhones (not the simulator). The optional model downloads open files over HTTPS from Hugging Face (huggingface.co); prompts, team facts, and film frames are not sent to Hugging Face or any cloud AI service. Every AI answer and film observation has a visible Report button. Team-fact lookups work without a model, and the app is fully usable without AI features.
-8. Camera: Camera permission is used only to scan inventory QR labels (Hub → Pit → Scan Inventory). Frames are processed on device and are not stored or uploaded. Manual part-code lookup works if camera access is denied.
-9. Offline and errors: First sign-in and team sync need internet. Restored members can reopen cached non-finance data offline; coordinator finance requires an online role check. Offline and failed requests show a message and a retry path instead of spinning or crashing.
-10. iPad and large text: The app supports iPhone and iPad. Layouts use scrolling and adaptive stacks; test at your preferred size. Sign in with Apple and Google require their providers.
+3. Create Account: Email sign-up asks for "Your name" and requires ticking agreement to the Terms of Use and Privacy Policy before the Create Account button is enabled. The display name is saved to the profile; a generic "Team member" label is replaced by a name derived from the email address when no name is available.
+4. Workspace access: After sign-in, Team Access shows the seeded team. Open it, or use Join a Team / Create a Team. Invitations are bound to the invited email address and require the workspace code. The invite screen shows a link (ftcteamhub://join?code=...) and the code for sharing; the app does not send email.
+5. Roles and finance privacy: Administrators, coaches, and mentors are coordinators and can open Operations and finance screens. The member/viewer account sees a restricted-finance notice and cannot read finance records. The invite screen lists Member, Scout, Viewer, Mentor, and Coach as single-line rows.
+6. Parts catalog: Finance & Budget, Procurement, and Part Plan each include "Choose from parts catalog" with common parts from goBILDA, REV Robotics, AndyMark, and TETRIX. Picking a part fills the form with vendor, part number, and an estimated USD price; the reviewer can edit the values or type a part manually.
+7. Chat safety: Every message from another teammate has a visible Report and Block control (also in the message context menu). Reporting opens reasons and sends a report to team leads. Block hides that teammate's messages on the device and can be undone in Team Chat → Blocked Teammates. Team leads can open Message Reports, add a review note, and remove a reported message for the whole team.
+8. Account deletion: Hub → Settings → Delete Account shows the reauthentication and sole-administrator handoff flow. Do not delete the reviewer demo accounts. You can create a disposable account to test deletion; it needs a verified email.
+9. Local Assistant and AI disclosure: Local Assistant opens with a first-time AI Data Disclosure. No AI answer, film review, or optional model download runs until the user taps "I Agree". Processing runs on device with Apple Foundation Models or an optional local MLX model on supported physical iPhones (not the simulator). The optional model downloads open files over HTTPS from Hugging Face (huggingface.co); prompts, team facts, and film frames are not sent to Hugging Face or any cloud AI service. Every AI answer and film observation has a visible Report button. Team-fact lookups work without a model, and the app is fully usable without AI features.
+10. Camera: Camera permission is used only to scan inventory QR labels (Hub → Pit → Scan Inventory). Frames are processed on device and are not stored or uploaded. Manual part-code lookup works if camera access is denied.
+11. Offline and errors: First sign-in and team sync need internet. Restored members can reopen cached non-finance data offline; coordinator finance requires an online role check. Offline and failed requests show a message and a retry path instead of spinning or crashing.
+12. iPad and large text: The app supports iPhone and iPad. Layouts use scrolling and adaptive stacks; test at your preferred size. Sign in with Apple and Google require their providers.
 
 NOTES FOR REVIEW
 - Data Used to Track You: none. No App Tracking Transparency prompt is used.
 - Local Assistant film review requires a supported iOS 26/27 device with Apple Intelligence; it is optional.
 - The optional local MLX model requires a physical iPhone with at least 5 GB RAM and about 700 MB free space; it is optional and not required to review the app.
 - Account deletion removes the Firebase Authentication account, membership index, personal watchlists, and local workspaces. Shared team records remain with the team as disclosed in the Privacy Policy and Terms of Use.
-- Privacy Policy and Terms of Use are linked in the login footer and in Settings → Legal & Support.
+- Privacy Policy and Terms of Use open inside the app (first-launch consent gate, Create Account checkbox, sign-in footer, Settings → Legal & Support). Support and issue reports open Mail to ftc36611@gmail.com. The app does not open GitHub or any web page for legal content.
 ```
 
 ### Demo credentials setup (paste only in App Store Connect)
@@ -378,7 +380,7 @@ Never commit real credentials, passwords, verification links, `.p8` keys, or ser
 1. **Create two dedicated reviewer accounts** in the Firebase project `wild-circuits-team-hub` (Authentication → Users). Use mailboxes you control and strong unique passwords. Email/password accounts must have a verified email before the app opens Team Access: create them through the app or with a trusted local Firebase Admin SDK script and set `emailVerified: true`; do not add that script or its credentials to the repository.
 2. **Seed the workspace.** Sign in as the demo administrator, open Team Access, create a team (for example "Reviewer Demo Team"), and add sample records under Work, Pit, and Operations (tasks, inventory, scouting, meetings, budget/finance). Copy the workspace code.
 3. **Invite the second reviewer account** from Hub → Invite a Teammate with role Viewer, then sign in as that account, accept the invitation with the workspace code, and confirm finance screens stay restricted.
-4. **Test the flow** on a signed TestFlight build: login footer links, Settings legal links, both demo accounts, report/block, AI disclosure, and a disposable account deletion.
+4. **Test the flow** on a signed TestFlight build: first-launch consent gate, Create Account name and agreement, in-app legal reader, mailto contact rows, parts catalog, invite link, both demo accounts, report/block, AI disclosure, and a disposable account deletion.
 5. **Enter these values only in App Store Connect → App Review Information:**
    - Sign-in required: **Yes**
    - Demo administrator email: your seeded administrator email
@@ -395,7 +397,7 @@ The repository template in [`docs/app-store/review-notes.md`](docs/app-store/rev
 
 ## Final submission checklist
 
-- [ ] Replace the GitHub-hosted legal URLs in `Shared/AppLinks.swift` with your live Privacy Policy and Terms URLs (or confirm the GitHub URLs are acceptable to you) and update App Store Connect's Privacy Policy URL and Support URL.
+- [ ] Host `docs/app-store/privacy-policy.md` and `docs/app-store/support.md` on a public HTTPS web host and enter those URLs only in App Store Connect (App Information and App Privacy). The app does not open these URLs.
 - [ ] Run `python scripts/static-audit.py --write-manifest` after any app-target source change, then `python scripts/swift-sanity.py` and `python scripts/static-audit.py`; both must pass.
 - [ ] Confirm CI passes on the commit you submit (unit, UI, emulator, static audit, unsigned IPAs).
 - [x] Build and upload the signed 2.0 (13) archive with the four Apple secrets: run `51501641803` (run 3, commit `7323020`) uploaded it to App Store Connect on 2026-12-24; the downloaded IPA passes `verify-ipa.py --signed`.

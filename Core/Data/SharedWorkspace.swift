@@ -337,7 +337,7 @@ final class SharedWorkspace {
 
     func invite(email: String, role: String) async throws {
         let normalized = email.trimmed.lowercased()
-        guard running, team.canCoordinate, ["member", "scout", "viewer"].contains(role),
+        guard running, team.canCoordinate, TeamRoles.invitable.contains(role),
               normalized.count <= 254, normalized.range(of: #"^[^@/\s]+@[^@/\s]+\.[^@/\s]+$"#, options: .regularExpression) != nil else {
             throw WorkspaceError.message("Enter the teammate’s sign-in email and role.")
         }
@@ -352,7 +352,7 @@ final class SharedWorkspace {
 
     func promote(_ member: AppUser) async throws {
         guard running, team.role == "admin", member.id != uid,
-              ["mentor", "member", "scout", "viewer"].contains(member.role) else {
+              TeamRoles.invitable.contains(member.role) else {
             throw WorkspaceError.message("Only an administrator can promote an active teammate.")
         }
         try await tenant.collection("members").document(member.id).updateData(["role": "admin"])

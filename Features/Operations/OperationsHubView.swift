@@ -118,7 +118,7 @@ struct OperationsHubView: View {
             Image(systemName: "lock.shield")
                 .foregroundStyle(DS.Color.muted)
                 .accessibilityHidden(true)
-            Text("Finance, budget and purchase records are limited to administrators and mentors. The part plan and meeting minutes remain available to the team.")
+            Text("Finance, budget and purchase records are limited to coordinators (administrators, coaches and mentors). The part plan and meeting minutes remain available to the team.")
                 .font(.footnote)
                 .foregroundStyle(DS.Color.muted)
                 .fixedSize(horizontal: false, vertical: true)
@@ -246,8 +246,8 @@ struct OperationsHubView: View {
 
     private var disclaimer: some View {
         Text(canCoordinate
-             ? "Finance, budget and purchase records are readable and editable only by administrators and mentors. Every total is calculated from the records shown, in USD; nothing here moves money or places an order."
-             : "You can read the part plan and meeting minutes. Finance, budget and purchase records are limited to administrators and mentors.")
+             ? "Finance, budget and purchase records are readable and editable only by coordinators (administrators, coaches and mentors). Every total is calculated from the records shown, in USD; nothing here moves money or places an order."
+             : "You can read the part plan and meeting minutes. Finance, budget and purchase records are limited to coordinators (administrators, coaches and mentors).")
             .font(.caption)
             .foregroundStyle(DS.Color.muted)
             .fixedSize(horizontal: false, vertical: true)

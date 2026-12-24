@@ -181,12 +181,14 @@ struct AuthenticationView: View {
 
 private struct EmailAccountView: View {
     enum Step { case signIn, create, reset }
-    enum Field { case email, password }
+    enum Field { case name, email, password }
 
     @Environment(AuthenticationViewModel.self) private var auth
     @Environment(\.dismiss) private var dismiss
     @Binding var email: String
     @State private var password = ""
+    @State private var name = ""
+    @State private var agreedToLegal = false
     @State private var step = Step.signIn
     @State private var working = false
     @State private var message: String?
@@ -207,6 +209,16 @@ private struct EmailAccountView: View {
                             .font(.footnote)
                             .foregroundStyle(DS.Color.muted)
                             .fixedSize(horizontal: false, vertical: true)
+                    }
+                    if step == .create {
+                        HubInputField(focused: focus == .name, invalid: message != nil) {
+                            TextField("Your name", text: $name)
+                                .textContentType(.name)
+                                .textInputAutocapitalization(.words)
+                                .submitLabel(.next)
+                                .focused($focus, equals: .name)
+                                .onSubmit { focus = .email }
+                        }
                     }
                     HubInputField(focused: focus == .email, invalid: message != nil) {
                         TextField("Email address", text: $email)
@@ -241,7 +253,13 @@ private struct EmailAccountView: View {
                         }
                     }
                     .buttonStyle(HubPrimaryAction())
-                    .disabled(working || resetSent)
+                    .disabled(working || resetSent || (step == .create && !canCreateAccount))
+                    if step == .create && !agreedToLegal {
+                        Text("Agree to the Terms of Use and Privacy Policy to create an account.")
+                            .font(.footnote)
+                            .foregroundStyle(DS.Color.muted)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
                     VStack(spacing: 0) {
                         if step == .signIn {
                             secondaryRow("Create an Account") { move(to: .create) }
@@ -258,7 +276,11 @@ private struct EmailAccountView: View {
                             .strokeBorder(DS.Color.hairline, lineWidth: 1)
                     }
                     .disabled(working)
-                    LegalConsentFooter()
+                    if step == .create {
+                        LegalAgreementToggle(isOn: $agreedToLegal)
+                    } else {
+                        LegalConsentFooter()
+                    }
                 }
                 .padding(DS.Spacing.xxl)
                 .frame(maxWidth: 480)
@@ -305,8 +327,15 @@ private struct EmailAccountView: View {
         }
     }
 
+    private var canCreateAccount: Bool {
+        let trimmed = name.trimmed
+        return !trimmed.isEmpty && trimmed.unicodeScalars.count <= 120 && agreedToLegal
+    }
+
     private func move(to destination: Step) {
         password = ""
+        name = ""
+        agreedToLegal = false
         message = nil
         resetSent = false
         step = destination
@@ -314,6 +343,12 @@ private struct EmailAccountView: View {
 
     private func submit() {
         guard !working, !resetSent else { return }
+        if step == .create {
+            guard canCreateAccount else {
+                message = "Enter your name and agree to the Terms of Use and Privacy Policy to create an account."
+                return
+            }
+        }
         working = true
         message = nil
         Task {
@@ -323,7 +358,8 @@ private struct EmailAccountView: View {
                     try await auth.sendPasswordReset(email: email)
                     resetSent = true
                 } else {
-                    try await auth.authenticate(email: email, password: password, create: step == .create)
+                    try await auth.authenticate(email: email, password: password, create: step == .create,
+                                                name: step == .create ? name : nil)
                     password = ""
                     // Auth state owns navigation; do not dismiss an already removed presenter.
                 }

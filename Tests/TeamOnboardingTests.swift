@@ -126,7 +126,7 @@ final class TeamOnboardingTests: XCTestCase {
         await assertWorkspaceError("There’s no active invitation for this email and workspace code.") {
             try await auth.acceptInvite("ftc-team-abc")
         }
-        for role in ["admin", "mentor", "owner", ""] {
+        for role in ["admin", "owner", ""] {
             fake.invites[inviteKey] = OnboardingInvite(role: role, active: true)
             await assertWorkspaceError("This invitation isn’t valid. Ask an administrator to send a new one.") {
                 try await auth.acceptInvite("ftc-team-abc")
@@ -194,6 +194,39 @@ final class TeamOnboardingTests: XCTestCase {
         XCTAssertEqual(auth.teams.first { $0.id == "ftc-team-abc" }?.role, "scout")
         XCTAssertEqual(auth.requestedTeamID, "ftc-team-abc", "The joined team must open, not the older team")
         XCTAssertNil(auth.membershipError)
+    }
+
+    @MainActor
+    func testAcceptInviteAcceptsMentorAndCoachInvitations() async throws {
+        for role in ["mentor", "coach"] {
+            let fake = FakeOnboardingBackend()
+            let auth = makeModel(fake)
+            fake.invites[inviteKey] = OnboardingInvite(role: role, active: true)
+
+            try await auth.acceptInvite("ftc-team-abc")
+
+            XCTAssertEqual(fake.joinCalls.map(\.role), [role])
+            XCTAssertEqual(auth.teams.first?.role, role)
+            XCTAssertTrue(TeamRoles.canCoordinate(role))
+            XCTAssertTrue(TeamRoles.invitable.contains(role))
+        }
+    }
+
+    @MainActor
+    func testDisplayNamesUseEnteredNameOrEmailInsteadOfTeamMember() {
+        XCTAssertEqual(AuthenticationViewModel.cleanedName("  Aabheer Singh  "), "Aabheer Singh")
+        XCTAssertNil(AuthenticationViewModel.cleanedName("   "))
+        XCTAssertEqual(AuthenticationViewModel.fallbackName(from: "taylor.rivera@example.com"), "Taylor Rivera")
+        XCTAssertEqual(AuthenticationViewModel.fallbackName(from: "jordan_lee+robotics@example.com"), "Jordan Lee Robotics")
+        XCTAssertEqual(AuthenticationViewModel.resolvedDisplayName(preferredName: "Aabheer Singh",
+                                                                   accountName: "Team member",
+                                                                   email: "a@example.com"), "Aabheer Singh")
+        XCTAssertEqual(AuthenticationViewModel.resolvedDisplayName(preferredName: nil,
+                                                                   accountName: "Team member",
+                                                                   email: "alex.chen@example.com"), "Alex Chen")
+        XCTAssertEqual(AuthenticationViewModel.resolvedDisplayName(preferredName: nil,
+                                                                   accountName: nil,
+                                                                   email: "taylor@example.com"), "Taylor")
     }
 
     @MainActor

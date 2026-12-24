@@ -2,7 +2,7 @@
 
 **One structured home for the Team Hub app journey: three original repositories, 229 upstream commits, 24 real 2.0 CI screenshots, 30 App Store submission screenshots, 176 emulator tests, 39 Swift unit-bundle tests, a live shared backend and the current 2.0 SwiftUI app with its December 23 "Obsidian & Titanium" design pass.**
 
-**Live repository:** [github.com/absingh-code/ftc-APP-Abhi](https://github.com/absingh-code/ftc-APP-Abhi) (branch `main`; renamed from `ftc-engineering-portfolio`, old links redirect). The Privacy Policy, Support and issue links used by the app are live and verified HTTP 200.
+**Live repository:** [github.com/absingh-code/ftc-APP-Abhi](https://github.com/absingh-code/ftc-APP-Abhi) (branch `main`; renamed from `ftc-engineering-portfolio`, old links redirect). The app bundles its Privacy Policy, Terms of Use and Support inside the app (no GitHub or web links) and opens Mail to ftc36611@gmail.com for contact.
 
 Team Hub is a native iOS/iPadOS workspace for FIRST Tech Challenge teams. It covers match-day briefings, scouting, team lookup, watchlists, engineering records, robot readiness, practice, team chat, match film, an on-device assistant, and coordinator-only finance and operations.
 
@@ -177,6 +177,6 @@ Expected: Swift structural check passes; static audit passes; emulator reports *
 ## Provenance and license
 
 - Merged upstream repositories: `https://github.com/FTC-wildcircuits/FTC-2026-2027`, `https://github.com/absingh-code/app`, `https://github.com/absingh-code/FTCTeamHub`.
-- Live repository: `https://github.com/absingh-code/ftc-APP-Abhi` (branch `main`; 5 tags; renamed from `ftc-engineering-portfolio`; Privacy Policy, Support and issue links verified HTTP 200 on 2026-12-20).
+- Live repository: `https://github.com/absingh-code/ftc-APP-Abhi` (branch `main`; renamed from `ftc-engineering-portfolio`; in-app legal documents are bundled and contact opens Mail to ftc36611@gmail.com).
 - Released under the MIT License; see [LICENSE](LICENSE). Upstream snapshots in `archive/` are kept for provenance.
 - Team Hub is an independent FTC team project and is not affiliated with, sponsored by, or endorsed by FIRST. Public competition data comes from FTCScout; verify official results with FIRST.

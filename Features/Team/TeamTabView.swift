@@ -227,12 +227,12 @@ private struct RosterView: View {
                 NavigationLink {
                     Form {
                         LabeledContent("Name", value: member.name)
-                        LabeledContent("Role", value: member.role == "admin" ? "Administrator" : member.role.capitalized)
-                        if workspace.team.canCoordinate && member.id != workspace.uid && !["admin", "mentor"].contains(member.role) {
+                        LabeledContent("Role", value: TeamRoles.title(member.role))
+                        if workspace.team.canCoordinate && member.id != workspace.uid && !TeamRoles.isAdministrator(member.role) {
                             Button("Revoke Access", role: .destructive) { selected = member }
                         }
                         if workspace.team.role == "admin" && member.id != workspace.uid
-                            && ["mentor", "member", "scout", "viewer"].contains(member.role) {
+                            && TeamRoles.invitable.contains(member.role) {
                             Button("Make Administrator", systemImage: "key") { promote(member) }
                         }
                     }
@@ -242,7 +242,7 @@ private struct RosterView: View {
                         InitialsBadge(name: member.name)
                         VStack(alignment: .leading, spacing: DS.Spacing.xs) {
                             Text(member.name).font(.headline)
-                            Text(member.role == "admin" ? "Administrator" : member.role.capitalized)
+                            Text(TeamRoles.title(member.role))
                                 .font(.subheadline).foregroundStyle(.secondary)
                         }
                     }
@@ -316,7 +316,7 @@ private struct InviteView: View {
     }
 
     private var canInvite: Bool {
-        !email.trimmed.isEmpty && emailProblem == nil && !saving && online
+        !email.trimmed.isEmpty && emailProblem == nil && TeamRoles.invitable.contains(role) && !saving && online
     }
 
     var body: some View {
@@ -375,18 +375,18 @@ private struct InviteView: View {
             }
             VStack(alignment: .leading, spacing: DS.Spacing.sm) {
                 ConsoleEyebrow(text: "Role")
-                HubSegmentedPill(
-                    options: [
-                        HubSegment(value: "member", title: "Member"),
-                        HubSegment(value: "scout", title: "Scout"),
-                        HubSegment(value: "viewer", title: "Viewer"),
-                    ],
-                    selection: $role
-                )
-                Text(roleDetail)
-                    .font(.footnote)
-                    .foregroundStyle(DS.Color.muted)
-                    .fixedSize(horizontal: false, vertical: true)
+                VStack(spacing: 0) {
+                    ForEach(Array(TeamRoles.inviteOptions.enumerated()), id: \.element.id) { index, option in
+                        roleRow(option)
+                        if index < TeamRoles.inviteOptions.count - 1 { HubHairline() }
+                    }
+                }
+                .padding(.horizontal, DS.Spacing.md)
+                .background(DS.Color.surface, in: RoundedRectangle(cornerRadius: DS.Radius.row, style: .continuous))
+                .overlay {
+                    RoundedRectangle(cornerRadius: DS.Radius.row, style: .continuous)
+                        .strokeBorder(DS.Color.hairline, lineWidth: 1)
+                }
             }
             if !online {
                 Label("Connect to the internet to create an invitation.", systemImage: "wifi.slash")
@@ -416,12 +416,44 @@ private struct InviteView: View {
         }
     }
 
-    private var roleDetail: String {
-        switch role {
-        case "scout": "Scouts record match and pit observations and can edit team records."
-        case "viewer": "Viewers can read the workspace and chat but cannot edit records."
-        default: "Members edit records, chat and run checklists. Coordinators manage finance and invites."
+    /// One role per row keeps every role name on a single normal line, even
+    /// with five roles or large accessibility text.
+    private func roleRow(_ option: InviteRoleOption) -> some View {
+        let selected = role == option.role
+        return Button {
+            role = option.role
+        } label: {
+            HStack(alignment: .center, spacing: DS.Spacing.md) {
+                Image(systemName: option.icon)
+                    .font(.footnote.weight(.semibold))
+                    .foregroundStyle(selected ? DS.Color.accent : DS.Color.muted)
+                    .frame(width: 22)
+                    .accessibilityHidden(true)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(option.title)
+                        .font(.subheadline.weight(selected ? .semibold : .medium))
+                        .foregroundStyle(DS.Color.ink)
+                        .lineLimit(1)
+                    Text(option.detail)
+                        .font(.caption)
+                        .foregroundStyle(DS.Color.muted)
+                        .multilineTextAlignment(.leading)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                Spacer(minLength: DS.Spacing.sm)
+                Image(systemName: selected ? "checkmark.circle.fill" : "circle")
+                    .font(.body)
+                    .foregroundStyle(selected ? DS.Color.accent : DS.Color.muted)
+                    .accessibilityHidden(true)
+            }
+            .padding(.vertical, DS.Spacing.sm)
+            .frame(minHeight: 48)
+            .contentShape(Rectangle())
         }
+        .buttonStyle(.plain)
+        .accessibilityLabel("\(option.title): \(option.detail)")
+        .accessibilityAddTraits(selected ? [.isSelected] : [])
+        .accessibilityIdentifier("invite-role-\(option.role)")
     }
 
     private var successCard: some View {
@@ -432,12 +464,12 @@ private struct InviteView: View {
                     Text("Invitation ready")
                         .font(.title3.weight(.bold))
                         .foregroundStyle(DS.Color.ink)
-                    Text("\(email.trimmed) · \(role.capitalized)")
+                    Text("\(email.trimmed) · \(TeamRoles.title(role))")
                         .font(.footnote)
                         .foregroundStyle(DS.Color.muted)
                 }
             }
-            Text("They must sign in with a verified account using this exact email, then enter the workspace code or open the invite link.")
+            Text("Team Hub does not send email. Share this link or code with your teammate. They must sign in with a verified account using this exact email.")
                 .font(.footnote)
                 .foregroundStyle(DS.Color.muted)
                 .fixedSize(horizontal: false, vertical: true)
@@ -455,8 +487,22 @@ private struct InviteView: View {
                     HubCopyPill(text: team.id, label: "Copy")
                 }
             }
+            VStack(alignment: .leading, spacing: DS.Spacing.sm) {
+                ConsoleEyebrow(text: "Invite link")
+                HStack(spacing: DS.Spacing.sm) {
+                    Text(inviteLink)
+                        .font(.footnote.monospaced())
+                        .foregroundStyle(DS.Color.ink)
+                        .lineLimit(1)
+                        .truncationMode(.middle)
+                        .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+                        .padding(.horizontal, DS.Spacing.lg)
+                        .background(DS.Color.raised, in: RoundedRectangle(cornerRadius: DS.Radius.control, style: .continuous))
+                    HubCopyPill(text: inviteLink, label: "Copy link")
+                }
+            }
             ShareLink(item: shareText) {
-                Label("Share Invitation", systemImage: "square.and.arrow.up")
+                Label("Share Invite Link", systemImage: "square.and.arrow.up")
                     .frame(maxWidth: .infinity, minHeight: 50)
             }
             .buttonStyle(HubSecondaryAction())
@@ -472,8 +518,19 @@ private struct InviteView: View {
         }
     }
 
+    private var inviteLink: String {
+        "ftcteamhub://join?code=\(team.id)"
+    }
+
     private var shareText: String {
-        "You are invited to \(team.name) on Team Hub. Sign in with \(email.trimmed), then enter workspace code \(team.id) or open ftcteamhub://join?code=\(team.id)."
+        """
+        You are invited to \(team.name) on Team Hub.
+
+        Sign in with \(email.trimmed), then open this link:
+        \(inviteLink)
+
+        Or open Team Access → Join a Team and enter workspace code \(team.id).
+        """
     }
 
     private func send() {
@@ -543,18 +600,18 @@ struct AccountSettingsView: View {
                 let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "—"
                 let build = Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? "—"
                 LabeledContent("Version", value: "\(version) (\(build))")
-                LegalBrowserRow(title: "Privacy Policy", systemImage: "hand.raised", url: AppLinks.PRIVACY_POLICY_URL,
-                                identifier: "settings-privacy-policy")
-                LegalBrowserRow(title: "Terms of Use", systemImage: "doc.text", url: AppLinks.TERMS_URL,
-                                identifier: "settings-terms")
-                LegalBrowserRow(title: "Support / Contact Us", systemImage: "questionmark.circle", url: AppLinks.SUPPORT_URL,
-                                identifier: "settings-support")
-                LegalBrowserRow(title: "Report an App Issue", systemImage: "exclamationmark.bubble", url: AppLinks.ISSUES_URL,
-                                identifier: "settings-issue")
+                LegalDocumentRow(title: "Privacy Policy", systemImage: "hand.raised",
+                                 document: LegalDocument.privacy, identifier: "settings-privacy-policy")
+                LegalDocumentRow(title: "Terms of Use", systemImage: "doc.text",
+                                 document: LegalDocument.terms, identifier: "settings-terms")
+                ContactSupportRow(title: "Support / Contact Us", systemImage: "questionmark.circle",
+                                  subject: "Team Hub Support", identifier: "settings-support")
+                ContactSupportRow(title: "Report an App Issue", systemImage: "exclamationmark.bubble",
+                                  subject: "Team Hub App Issue", identifier: "settings-issue")
             } header: {
                 ConsoleEyebrow(text: "Legal & Support").textCase(nil)
             } footer: {
-                Text("Team Hub is 100% free. There are no subscriptions, in-app purchases, ads or tracking. We do not sell your data.")
+                Text("Team Hub is 100% free. There are no subscriptions, in-app purchases, ads or tracking. We do not sell your data. Privacy Policy and Terms of Use open inside the app. Support and issue reports open Mail to \(AppLinks.CONTACT_EMAIL).")
                     .font(.footnote)
                     .foregroundStyle(DS.Color.muted)
             }

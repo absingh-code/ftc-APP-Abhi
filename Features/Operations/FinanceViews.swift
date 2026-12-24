@@ -12,6 +12,9 @@ struct FinanceOverviewView: View {
     @State private var addingCategory = false
     @State private var newEntry = false
     @State private var newKind = FinanceKind.expense
+    @State private var pickingCatalog = false
+    @State private var pendingCatalogPart: CatalogPart?
+    @State private var catalogEntryPart: CatalogPart?
 
     private var season: Int { shared?.activeSeason ?? 2026 }
     private var seasonCategories: [BudgetCategory] { categories.filter { $0.season == season } }
@@ -42,7 +45,7 @@ struct FinanceOverviewView: View {
             } else {
                 ContentUnavailableView("Finance is restricted",
                                        systemImage: "lock.shield",
-                                       description: Text("Only administrators and mentors can read the budget, ledger and purchase records. Ask a coordinator if you need a report."))
+                                       description: Text("Only coordinators (administrators, coaches and mentors) can read the budget, ledger and purchase records. Ask a coordinator if you need a report."))
                     .padding(.top, DS.Spacing.xxl)
             }
         }
@@ -71,10 +74,24 @@ struct FinanceOverviewView: View {
         .sheet(isPresented: $newEntry) {
             NavigationStack { FinanceEntryEditor(initialKind: newKind) }
         }
+        .sheet(isPresented: $pickingCatalog, onDismiss: {
+            if let part = pendingCatalogPart {
+                pendingCatalogPart = nil
+                catalogEntryPart = part
+            }
+        }) {
+            PartsCatalogPicker { part in pendingCatalogPart = part }
+        }
+        .sheet(item: $catalogEntryPart) { part in
+            NavigationStack { FinanceEntryEditor(initialKind: .expense, catalogPart: part) }
+        }
     }
 
     private var addMenu: some View {
         Menu {
+            Button("Add part from catalog", systemImage: "square.grid.2x2") {
+                pickingCatalog = true
+            }
             Button("Record expense", systemImage: "minus.circle") {
                 newKind = .expense
                 newEntry = true
@@ -349,14 +366,18 @@ struct FinanceEntryEditor: View {
     @State private var purpose = ""
     @State private var error: String?
     @State private var confirmingDelete = false
+    @State private var pickingCatalog = false
 
-    init(entry: FinanceEntry? = nil, initialKind: FinanceKind = .expense) {
+    init(entry: FinanceEntry? = nil, initialKind: FinanceKind = .expense, catalogPart: CatalogPart? = nil) {
         self.entry = entry
         let resolved = entry?.kindValue ?? initialKind
         _kind = State(initialValue: resolved)
         _status = State(initialValue: entry?.statusValue ?? .submitted)
-        _amount = State(initialValue: entry.map { OperationsMath.plainMoney($0.amountCents) } ?? "")
+        _amount = State(initialValue: entry.map { OperationsMath.plainMoney($0.amountCents) }
+            ?? catalogPart.map { OperationsMath.plainMoney($0.estimatedCents) } ?? "")
         _paid = State(initialValue: entry.map { OperationsMath.plainMoney($0.paidCents) } ?? "")
+        _vendor = State(initialValue: catalogPart?.vendor ?? "")
+        _purpose = State(initialValue: catalogPart.map { PartsCatalog.reference(for: $0) } ?? "")
     }
 
     private var canCoordinate: Bool { shared?.team.canCoordinate ?? false }
@@ -409,10 +430,14 @@ struct FinanceEntryEditor: View {
                 }
                 TextField("Vendor", text: $vendor)
                 TextField("Purpose", text: $purpose, axis: .vertical).lineLimit(2...4)
+                Button("Choose from parts catalog", systemImage: "square.grid.2x2") {
+                    pickingCatalog = true
+                }
+                .disabled(!canCoordinate)
             }
             if !canCoordinate {
                 Section {
-                    Text("Only administrators and mentors can read or change finance records.")
+                    Text("Only coordinators (administrators, coaches and mentors) can read or change finance records.")
                         .font(.footnote).foregroundStyle(.secondary)
                 }
             }
@@ -437,12 +462,22 @@ struct FinanceEntryEditor: View {
             }
         }
         .onAppear(perform: populate)
+        .sheet(isPresented: $pickingCatalog) {
+            PartsCatalogPicker { part in applyCatalog(part) }
+        }
         .confirmationDialog("Delete this record?", isPresented: $confirmingDelete, titleVisibility: .visible) {
             Button("Delete", role: .destructive, action: delete)
             Button("Cancel", role: .cancel) {}
         } message: {
             Text("The ledger entry is removed from this workspace. This does not refund or transfer money.")
         }
+    }
+
+    private func applyCatalog(_ part: CatalogPart) {
+        vendor = part.vendor
+        purpose = PartsCatalog.reference(for: part)
+        amount = OperationsMath.plainMoney(part.estimatedCents)
+        error = nil
     }
 
     private var canSave: Bool {
@@ -469,7 +504,7 @@ struct FinanceEntryEditor: View {
 
     private func save() {
         guard canCoordinate else {
-            error = "Only an administrator or mentor can change finance records."
+            error = "Only a coordinator (administrator, coach or mentor) can change finance records."
             return
         }
         guard let user = auth.currentUser else {
@@ -609,7 +644,7 @@ struct FinanceCategoryEditor: View {
 
     private func save() {
         guard canCoordinate else {
-            error = "Only an administrator or mentor can change the budget plan."
+            error = "Only a coordinator (administrator, coach or mentor) can change the budget plan."
             return
         }
         guard let cents = OperationsMath.cents(from: amount.isEmpty ? "0" : amount) else {

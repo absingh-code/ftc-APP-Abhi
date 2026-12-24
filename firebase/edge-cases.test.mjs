@@ -278,7 +278,7 @@ test('an administrator cannot rename an existing workspace record', async () => 
   await assertFails(updateDoc(doc(db, 'workspaces', team), { name: 'Renamed' }));
 });
 
-for (const role of ['member', 'scout', 'viewer']) {
+for (const role of ['member', 'scout', 'viewer', 'mentor', 'coach']) {
   test(`an administrator can invite a ${role} who joins with the workspace code`, async () => {
     const admin = `admin-invite-${role}`;
     const member = `invited-${role}`;
@@ -291,7 +291,7 @@ for (const role of ['member', 'scout', 'viewer']) {
   });
 }
 
-for (const role of ['admin', 'owner', 'mentor', 'superadmin', '']) {
+for (const role of ['admin', 'owner', 'superadmin', '']) {
   test(`invitation creation rejects the privileged or invalid role "${role || 'empty'}"`, async () => {
     const admin = 'invite-bad-role';
     const { team, db } = await createWorkspace(admin);
@@ -410,7 +410,7 @@ test('an accepted invitation cannot be replayed a second time', async () => {
   await assertFails(batch.commit());
 });
 
-for (const role of ['mentor', 'member', 'scout', 'viewer']) {
+for (const role of ['mentor', 'coach', 'member', 'scout', 'viewer']) {
   test(`an administrator can promote a ${role} to administrator`, async () => {
     const admin = `promote-admin-${role}`;
     const member = `promote-${role}`;
@@ -422,7 +422,7 @@ for (const role of ['mentor', 'member', 'scout', 'viewer']) {
   });
 }
 
-for (const role of ['mentor', 'member']) {
+for (const role of ['mentor', 'coach', 'member']) {
   test(`a ${role} cannot promote another member to administrator`, async () => {
     const admin = `promoter-admin-${role}`;
     const actor = `promoter-${role}`;
@@ -435,7 +435,7 @@ for (const role of ['mentor', 'member']) {
   });
 }
 
-for (const role of ['member', 'scout', 'viewer']) {
+for (const role of ['member', 'scout', 'viewer', 'mentor', 'coach']) {
   test(`a coordinator can revoke a ${role} and the revoked account loses access`, async () => {
     const admin = `revoke-admin-${role}`;
     const member = `revoked-${role}`;
@@ -449,8 +449,8 @@ for (const role of ['member', 'scout', 'viewer']) {
   });
 }
 
-for (const role of ['mentor', 'admin']) {
-  test(`a coordinator cannot revoke a ${role} through the ordinary revocation rule`, async () => {
+for (const role of ['admin']) {
+  test(`a coordinator cannot revoke an ${role} through the ordinary revocation rule`, async () => {
     const admin = `revoke-high-admin-${role}`;
     const member = `revoke-high-${role}`;
     const { team, db } = await createWorkspace(admin);

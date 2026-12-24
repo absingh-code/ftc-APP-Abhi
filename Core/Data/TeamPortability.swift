@@ -15,7 +15,7 @@ extension SharedWorkspace {
         }
         let membership = try await tenant.collection("members").document(uid).getDocument(source: .server)
         guard membership.get("active") as? Bool == true,
-              let role = membership.get("role") as? String, ["admin", "mentor"].contains(role) else {
+              let role = membership.get("role") as? String, TeamRoles.coordinators.contains(role) else {
             throw WorkspaceError.message("Your account no longer has permission to export the workspace.")
         }
         let standard = try await tenant.collection("records").getDocuments(source: .server)

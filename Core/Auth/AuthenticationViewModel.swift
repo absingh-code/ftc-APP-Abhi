@@ -11,9 +11,9 @@ struct TeamAccess: Identifiable, Equatable, Codable {
     let number: Int
     let role: String
 
-    var canEdit: Bool { role != "viewer" }
-    var canCoordinate: Bool { role == "admin" || role == "mentor" }
-    var roleLabel: String { role == "admin" ? "Administrator" : role.capitalized }
+    var canEdit: Bool { TeamRoles.canEdit(role) }
+    var canCoordinate: Bool { TeamRoles.canCoordinate(role) }
+    var roleLabel: String { TeamRoles.title(role) }
 }
 
 @MainActor
@@ -145,7 +145,7 @@ final class AuthenticationViewModel {
         }
     }
 
-    func authenticate(email: String, password: String, create: Bool) async throws {
+    func authenticate(email: String, password: String, create: Bool, name: String? = nil) async throws {
         accountDeletionNotice = nil
         guard backend != nil else { throw WorkspaceError.message("Email sign-in needs a configured build.") }
         guard !emailAuthenticationInProgress else { throw WorkspaceError.message("Sign-in is already in progress.") }
@@ -169,11 +169,17 @@ final class AuthenticationViewModel {
             throw WorkspaceError.message(message)
         }
         guard Auth.auth().currentUser?.uid == account.uid else { throw CancellationError() }
+        let preferredName = create ? Self.cleanedName(name) : nil
+        if let preferredName {
+            // Save the name on the Firebase profile so the ID token carries it
+            // and a later team join never falls back to "Team member".
+            _ = await Self.updateDisplayName(preferredName, for: account)
+        }
         if create, !account.isEmailVerified {
             // Complete the initial send before transitioning away from the sign-up form.
             try? await sendVerification()
         }
-        await receive(account)
+        await receive(account, preferredName: preferredName)
     }
 
     func sendPasswordReset(email: String) async throws {
@@ -327,6 +333,52 @@ final class AuthenticationViewModel {
             // leaves the token name in control, so the caller shows that value.
             return false
         }
+    }
+
+    /// Trims a person's preferred name and rejects empty or unsafe values.
+    static func cleanedName(_ value: String?) -> String? {
+        let trimmed = value?.trimmed ?? ""
+        guard !trimmed.isEmpty, !ContentSafety.isUnsafe(trimmed) else { return nil }
+        return String(trimmed.prefix(120))
+    }
+
+    /// Builds a readable name from an email local part. For example,
+    /// "taylor.rivera@example.com" becomes "Taylor Rivera". This replaces the
+    /// old generic "Team member" label when no name was collected.
+    static func fallbackName(from email: String) -> String? {
+        let local = email.split(separator: "@", maxSplits: 1, omittingEmptySubsequences: false)
+            .first.map { String($0) } ?? ""
+        let cleaned = local
+            .replacingOccurrences(of: "+", with: " ")
+            .replacingOccurrences(of: ".", with: " ")
+            .replacingOccurrences(of: "_", with: " ")
+            .replacingOccurrences(of: "-", with: " ")
+            .split(whereSeparator: { $0.isWhitespace })
+            .map { part -> String in
+                guard let first = part.first else { return "" }
+                return String(first).uppercased() + String(part.dropFirst())
+            }
+            .joined(separator: " ")
+            .trimmed
+        guard !cleaned.isEmpty, cleaned.unicodeScalars.count <= 120, !ContentSafety.isUnsafe(cleaned) else { return nil }
+        return cleaned
+    }
+
+    /// Picks the display name for a signed-in account. Order: the name the
+    /// person just entered (email sign-up or first Apple sign-in), the
+    /// provider's display name, a name derived from the email address, and the
+    /// generic label only when nothing safe is available.
+    static func resolvedDisplayName(preferredName: String?, accountName: String?, email: String) -> String {
+        func usable(_ value: String?) -> String? {
+            let trimmed = value?.trimmed ?? ""
+            guard !trimmed.isEmpty, trimmed.lowercased() != "team member",
+                  !ContentSafety.isUnsafe(trimmed) else { return nil }
+            return String(trimmed.prefix(120))
+        }
+        if let preferred = usable(preferredName) { return preferred }
+        if let existing = usable(accountName) { return existing }
+        if let derived = fallbackName(from: email) { return derived }
+        return "Team member"
     }
 
     private static func appleFailureMessage(_ error: Error) -> String {
@@ -888,7 +940,7 @@ final class AuthenticationViewModel {
             guard let invite, invite.active else {
                 throw WorkspaceError.message("There’s no active invitation for this email and workspace code.")
             }
-            guard let role = invite.role, ["member", "scout", "viewer"].contains(role) else {
+            guard let role = invite.role, TeamRoles.invitable.contains(role) else {
                 throw WorkspaceError.message("This invitation isn’t valid. Ask an administrator to send a new one.")
             }
             // A teammate who already has access must not overwrite their role or
@@ -902,6 +954,12 @@ final class AuthenticationViewModel {
                     membershipError = "You already have access to this team. Tap Check Team Access Again."
                 }
                 return
+            }
+            // The Firestore join rule compares the member name with the ID token
+            // name. Make sure an older account's token carries the same resolved
+            // name before the batch is written.
+            if let account = Auth.auth().currentUser, account.uid == user.id, account.displayName != user.name {
+                _ = await Self.updateDisplayName(user.name, for: account)
             }
             try await service.joinWorkspace(code: key, email: user.email, uid: user.id,
                                             name: user.name, role: role)
@@ -988,8 +1046,14 @@ final class AuthenticationViewModel {
             authState = .verifyEmail(email)
             return
         }
-        let proposedName = String((preferredName ?? account.displayName ?? "Team member").prefix(120))
-        let displayName = ContentSafety.isUnsafe(proposedName) ? "Team member" : proposedName
+        let displayName = Self.resolvedDisplayName(preferredName: preferredName,
+                                                   accountName: account.displayName,
+                                                   email: email)
+        if account.displayName != displayName {
+            // Older email accounts have no profile name. Save the derived name
+            // and refresh the ID token so rosters and invite joins use it.
+            _ = await Self.updateDisplayName(displayName, for: account)
+        }
         currentUser = AppUser(id: account.uid, name: displayName,
                               email: email.lowercased(), role: "", profileImageURL: account.photoURL?.absoluteString)
         previousGoogleID = account.providerData.first { $0.providerID == "google.com" }?.uid

@@ -92,11 +92,11 @@ struct AboutTeamHubView: View {
         VStack(alignment: .leading, spacing: 0) {
             ConsoleEyebrow(text: "Legal & Support")
                 .padding(.bottom, DS.Spacing.sm)
-            LegalBrowserRow(title: "Privacy Policy", systemImage: "hand.raised", url: AppLinks.PRIVACY_POLICY_URL)
+            LegalDocumentRow(title: "Privacy Policy", systemImage: "hand.raised", document: LegalDocument.privacy)
             HubHairline()
-            LegalBrowserRow(title: "Terms of Use", systemImage: "doc.text", url: AppLinks.TERMS_URL)
+            LegalDocumentRow(title: "Terms of Use", systemImage: "doc.text", document: LegalDocument.terms)
             HubHairline()
-            LegalBrowserRow(title: "Support / Contact Us", systemImage: "questionmark.circle", url: AppLinks.SUPPORT_URL)
+            ContactSupportRow(title: "Support / Contact Us", systemImage: "envelope", subject: "Team Hub Support")
         }
         .aboutCardStyle()
     }

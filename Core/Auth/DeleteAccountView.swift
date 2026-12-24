@@ -66,7 +66,7 @@ struct DeleteAccountView: View {
                 ForEach(plan.workspaces) { workspace in
                     VStack(alignment: .leading, spacing: DS.Spacing.xs) {
                         Text(workspace.name).font(.headline)
-                        Text(workspace.role == "admin" ? "Administrator" : workspace.role.capitalized)
+                        Text(TeamRoles.title(workspace.role))
                             .font(.subheadline).foregroundStyle(.secondary)
                     }
                     if workspace.needsOwnershipHandoff {

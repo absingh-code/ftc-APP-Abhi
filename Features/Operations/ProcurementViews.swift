@@ -49,7 +49,7 @@ struct ProcurementView: View {
             } else {
                 ContentUnavailableView("Procurement is restricted",
                                        systemImage: "lock.shield",
-                                       description: Text("Only administrators and mentors can read or change purchase requests. You can still view and edit the part plan."))
+                                       description: Text("Only coordinators (administrators, coaches and mentors) can read or change purchase requests. You can still view and edit the part plan."))
                     .padding(.top, DS.Spacing.xxl)
             }
         }
@@ -188,6 +188,7 @@ struct PurchaseEditor: View {
     @State private var error: String?
     @State private var confirmingDelete = false
     @State private var expenseNote: String?
+    @State private var pickingCatalog = false
 
     init(request: PurchaseRequest? = nil) {
         self.request = request
@@ -204,6 +205,10 @@ struct PurchaseEditor: View {
     var body: some View {
         Form {
             Section("Request") {
+                Button("Choose from parts catalog", systemImage: "square.grid.2x2") {
+                    pickingCatalog = true
+                }
+                .disabled(!canCoordinate)
                 TextField("What is needed", text: $title)
                     .disabled(!canCoordinate)
                 TextField("Vendor", text: $vendor)
@@ -233,7 +238,7 @@ struct PurchaseEditor: View {
             }
             if !canCoordinate {
                 Section {
-                    Text("Only administrators and mentors can read or change purchase requests.")
+                    Text("Only coordinators (administrators, coaches and mentors) can read or change purchase requests.")
                         .font(.footnote).foregroundStyle(.secondary)
                 }
             }
@@ -274,6 +279,9 @@ struct PurchaseEditor: View {
             }
         }
         .onAppear(perform: populate)
+        .sheet(isPresented: $pickingCatalog) {
+            PartsCatalogPicker { part in applyCatalog(part) }
+        }
         .confirmationDialog("Delete this request?", isPresented: $confirmingDelete, titleVisibility: .visible) {
             Button("Delete", role: .destructive, action: delete)
             Button("Cancel", role: .cancel) {}
@@ -292,9 +300,20 @@ struct PurchaseEditor: View {
         notes = request.notes
     }
 
+    private func applyCatalog(_ part: CatalogPart) {
+        title = String(part.name.prefix(200))
+        vendor = part.vendor
+        amount = OperationsMath.plainMoney(part.estimatedCents)
+        if !part.sku.isEmpty, !notes.contains(part.sku) {
+            let reference = "SKU: \(part.sku)"
+            notes = notes.trimmed.isEmpty ? reference : notes.trimmed + "\n" + reference
+        }
+        error = nil
+    }
+
     private func save() {
         guard canCoordinate else {
-            error = "Only an administrator or mentor can change purchase requests."
+            error = "Only a coordinator (administrator, coach or mentor) can change purchase requests."
             return
         }
         guard let user = auth.currentUser else {
@@ -532,6 +551,7 @@ struct PartPlanEditor: View {
     @State private var error: String?
     @State private var requestNote: String?
     @State private var confirmingDelete = false
+    @State private var pickingCatalog = false
 
     private var canEdit: Bool { shared?.team.canEdit ?? false }
     private var canCoordinate: Bool { shared?.team.canCoordinate ?? false }
@@ -556,6 +576,9 @@ struct PartPlanEditor: View {
     var body: some View {
         Form {
             Section("Part") {
+                Button("Choose from parts catalog", systemImage: "square.grid.2x2") {
+                    pickingCatalog = true
+                }
                 TextField("Part name", text: $partName)
                 TextField("Part number", text: $partNumber)
                 TextField("Robot revision", text: $revision)
@@ -617,15 +640,28 @@ struct PartPlanEditor: View {
             supplier = line.supplier
             notes = line.notes
         }
+        .sheet(isPresented: $pickingCatalog) {
+            PartsCatalogPicker { part in applyCatalog(part) }
+        }
         .confirmationDialog("Delete this part?", isPresented: $confirmingDelete, titleVisibility: .visible) {
             Button("Delete", role: .destructive, action: delete)
             Button("Cancel", role: .cancel) {}
         }
     }
 
+    private func applyCatalog(_ part: CatalogPart) {
+        partName = part.name
+        partNumber = part.sku
+        supplier = part.vendor
+        if unit.trimmed.isEmpty || unitCents == 0 {
+            unit = OperationsMath.plainMoney(part.estimatedCents)
+        }
+        error = nil
+    }
+
     private func save() {
         guard canEdit else {
-            error = "Only an administrator, mentor, member or scout can change the part plan."
+            error = "Only an administrator, coach, mentor, member or scout can change the part plan."
             return
         }
         guard let requiredValue = parsedRequired, (0...99_999).contains(requiredValue),

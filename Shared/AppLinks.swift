@@ -1,20 +1,32 @@
 import Foundation
 
-/// Single source of truth for every legal, support and external link shown in
-/// the app. Replace the three legal constants below with your live hosted URLs
-/// before App Store submission; no other source file needs to change.
+/// Contact details and the few external links the app still needs. Legal and
+/// support documents ship inside the app bundle (see `LegalDocument`), so
+/// reading a policy never leaves the app and never opens GitHub.
 enum AppLinks {
-    /// Public Privacy Policy. Replace with your live hosted URL before release.
-    static let PRIVACY_POLICY_URL = URL(string: "https://github.com/absingh-code/ftc-APP-Abhi/blob/main/docs/app-store/privacy-policy.md")!
+    /// Support, privacy requests and app issue reports all go to this address.
+    static let CONTACT_EMAIL = "ftc36611@gmail.com"
 
-    /// Public Terms of Use. Replace with your live hosted URL before release.
-    static let TERMS_URL = URL(string: "https://github.com/absingh-code/ftc-APP-Abhi/blob/main/docs/app-store/terms-of-use.md")!
+    /// Bump this when the bundled legal documents change. People must agree to
+    /// the current version once on each install before they can use the app.
+    static let legalConsentVersion = 1
 
-    /// Support and contact page. Replace with your live hosted URL before release.
-    static let SUPPORT_URL = URL(string: "https://github.com/absingh-code/ftc-APP-Abhi/blob/main/docs/app-store/support.md")!
+    /// Base names of the bundled Markdown documents in Resources.
+    static let PRIVACY_RESOURCE = "legal-privacy-policy"
+    static let TERMS_RESOURCE = "legal-terms-of-use"
+    static let SUPPORT_RESOURCE = "legal-support"
 
-    /// Public issue tracker for app bug reports and feature requests.
-    static let ISSUES_URL = URL(string: "https://github.com/absingh-code/ftc-APP-Abhi/issues")!
+    /// Builds a `mailto:` link that opens the Mail app with our address and a
+    /// pre-filled subject. Contact rows never open a website.
+    static func mailURL(subject: String) -> URL {
+        let encoded = subject.addingPercentEncoding(withAllowedCharacters: .alphanumerics) ?? "Team%20Hub"
+        return URL(string: "mailto:\(CONTACT_EMAIL)?subject=\(encoded)")
+            ?? URL(string: "mailto:\(CONTACT_EMAIL)")!
+    }
+
+    static var supportMailURL: URL { mailURL(subject: "Team Hub Support") }
+    static var privacyMailURL: URL { mailURL(subject: "Team Hub Privacy Request") }
+    static var issueMailURL: URL { mailURL(subject: "Team Hub App Issue") }
 
     /// Canonical FIRST team profile shown from the team workspace.
     static func firstTeamURL(_ number: Int) -> URL? {

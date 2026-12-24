@@ -1,12 +1,15 @@
 # Terms of Use — Team Hub
 
-**Effective date:** December 23, 2026
+**Effective date:** December 24, 2026
 **App:** Team Hub (FTC team workspace), version 2.0
 **Operator:** Wild Circuits FTC Team 36611, a community robotics team project
 **Creator:** Aabheer Singh (FTC Team 36611 Wild Circuits)
-**Public URL:** `https://github.com/absingh-code/ftc-APP-Abhi/blob/main/docs/app-store/terms-of-use.md`
+**Contact:** ftc36611@gmail.com
 
-These Terms of Use ("Terms") govern your use of the Team Hub iOS app and the team workspace service it uses (together, the "Service"). By tapping "Continue with Email", "Sign in with Apple", "Sign in with Google", creating an account, or using the Service, you agree to these Terms and to our [Privacy Policy](https://github.com/absingh-code/ftc-APP-Abhi/blob/main/docs/app-store/privacy-policy.md). If you do not agree, do not use the Service.
+> **App Store Connect note:** App Store Connect needs a public HTTPS URL for the Privacy Policy. Host this text as a web page outside the app before submission; the URL is only for the listing and reviewer. The app itself never opens GitHub or a web page for legal documents — it shows the bundled copy from `Resources/legal-*.md` inside the app.
+
+
+These Terms of Use ("Terms") govern your use of the Team Hub iOS app and the team workspace service it uses (together, the "Service"). By tapping "Agree & Continue" at first launch, ticking the agreement box when you create an account, or continuing to use the Service, you agree to these Terms and to our Privacy Policy. If you do not agree, do not use the Service. The app shows the Privacy Policy and these Terms inside the app from **Settings → Legal & Support**.
 
 Team Hub is an independent project for FIRST Tech Challenge (FTC) teams, made and created by Aabheer Singh of FTC Team 36611 Wild Circuits. It is not affiliated with, sponsored by, or endorsed by FIRST or its partners. FIRST and FTC are trademarks of their owners.
 
@@ -20,15 +23,15 @@ You must be at least 13 years old to create an account. If you are under the age
 
 ## 3. Accounts and security
 
-- Provide accurate account information, including an email address you can access. Team invitations are bound to the invited email address and require email verification.
+- Provide accurate account information, including an email address you can access and the name you want teammates to see. Team invitations are bound to the invited email address and require email verification.
 - Keep your sign-in credentials and device secure. You are responsible for activity under your account. Do not share your password or sign-in codes.
 - Use Sign in with Apple, Google, or email/password as available. Sign in with Apple and Google are provided by Apple and Google under their own terms.
-- Tell your team administrator and contact us through the Support page if you believe your account is compromised.
+- Tell your team administrator and email us at ftc36611@gmail.com if you believe your account is compromised.
 - We may suspend or revoke access to protect the Service, users, or the security of a workspace, or if you violate these Terms.
 
 ## 4. Team workspaces and roles
 
-A team workspace is private to its invited members. The person who creates a team becomes its first administrator. Administrators and mentors can invite members, manage roles, view coordinator-only finance records, and moderate content. Members, scouts, and viewers have the permissions shown in the app; viewers cannot edit team records and non-coordinators cannot read finance records. You are responsible for who you invite and for the role you give them.
+A team workspace is private to its invited members. The person who creates a team becomes its first administrator. Administrators, coaches, and mentors are coordinators: they can invite members, manage roles, view coordinator-only finance records, and moderate content. Members and scouts can edit team records; viewers can read the workspace and chat but cannot edit records. Non-coordinators cannot read finance records. You are responsible for who you invite and for the role you give them.
 
 Team records, chat, announcements, reports, and history belong to the team, not to the individual who entered them. If you leave or delete your account, team-owned records may remain with the team as described in the Privacy Policy.
 
@@ -44,11 +47,11 @@ You agree not to:
 - use the Service to violate FIRST rules, competition rules, school policies, or applicable law;
 - misuse team finance, budget, or purchasing records, or enter false approvals or payment records.
 
-The app checks user-generated text and on-device AI inputs and outputs with a content filter. Filtering is a safeguard, not a guarantee. Team administrators and mentors can remove reported messages and revoke access.
+The app checks user-generated text and on-device AI inputs and outputs with a content filter. Filtering is a safeguard, not a guarantee. Team administrators, coaches, and mentors can remove reported messages and revoke access.
 
 ## 6. User-generated content and moderation
 
-The Service allows invited team members to post chat messages, announcements, and team records. There is no public feed. Every chat message from another teammate has a visible **Report** button and **Block** button, and the same actions are available in the message context menu. Blocked teammates' messages are hidden on your device, and you can unblock them from **Team Chat → Blocked Teammates**. Team administrators and mentors can review open reports, record a review note, and remove a reported message for the whole team. Report urgent threats or emergencies to local emergency services first.
+The Service allows invited team members to post chat messages, announcements, and team records. There is no public feed. Every chat message from another teammate has a visible **Report** button and **Block** button, and the same actions are available in the message context menu. Blocked teammates' messages are hidden on your device, and you can unblock them from **Team Chat → Blocked Teammates**. Team administrators, coaches, and mentors can review open reports, record a review note, and remove a reported message for the whole team. Report urgent threats or emergencies to local emergency services first.
 
 When you post content, you represent that you have the rights to it and that it complies with these Terms. You give the operator and your team permission to host, store, sync, copy, display, and process your team content only as needed to operate the Service. This permission ends when the content is deleted, except for team history retained under the Privacy Policy and backup copies for a limited period.
 
@@ -90,12 +93,12 @@ You may stop using the Service at any time and delete your account in the app. W
 
 ## 15. Governing law and disputes
 
-These Terms are governed by the laws of the United States and the state in which the operator is located, without regard to conflict-of-laws rules. You and the operator agree to first try to resolve any dispute informally through the Support page. Any dispute that cannot be resolved informally will be brought in a court of competent jurisdiction in the operator's state, unless applicable law gives you the right to bring a claim in your local courts. Nothing in these Terms removes mandatory consumer protections in your country of residence.
+These Terms are governed by the laws of the United States and the state in which the operator is located, without regard to conflict-of-laws rules. You and the operator agree to first try to resolve any dispute informally by email at ftc36611@gmail.com. Any dispute that cannot be resolved informally will be brought in a court of competent jurisdiction in the operator's state, unless applicable law gives you the right to bring a claim in your local courts. Nothing in these Terms removes mandatory consumer protections in your country of residence.
 
 ## 16. Changes to these Terms
 
-We may update these Terms when the Service or legal requirements change. The effective date at the top will change, and material updates will be noted in the repository or app Support page. If you continue to use the Service after an update, you accept the updated Terms to the extent permitted by law.
+We may update these Terms when the Service or legal requirements change. The effective date at the top will change, and material updates will be noted in these Terms and in the app Support page. If you continue to use the Service after an update, you accept the updated Terms to the extent permitted by law.
 
 ## 17. Contact
 
-Questions about these Terms: use the **Support** page (`docs/app-store/support.md` or the Support link in Settings) or open an issue at `https://github.com/absingh-code/ftc-APP-Abhi/issues` with no personal data, and ask for a private contact channel.
+Questions about these Terms: email **ftc36611@gmail.com**. You can also open **Settings → Support / Contact Us** in the app, which opens Mail to the same address.

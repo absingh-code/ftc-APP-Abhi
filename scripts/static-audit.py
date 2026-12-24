@@ -223,7 +223,9 @@ def main() -> int:
         "docs/app-store/terms-of-use.md", "docs/app-store/support.md", "docs/app-store/app-store-listing.md",
         "docs/app-store/review-notes.md", "docs/app-store/submission-runbook.md",
         "APP_STORE_SUBMISSION_GUIDE.md",
-        "Shared/AppLinks.swift", "Shared/LegalViews.swift", "Shared/AIPrivacy.swift",
+        "Shared/AppLinks.swift", "Shared/LegalViews.swift", "Shared/TeamRoles.swift", "Shared/AIPrivacy.swift",
+        "Core/Data/PartsCatalog.swift", "Features/Operations/PartsCatalogView.swift",
+        "Resources/legal-privacy-policy.md", "Resources/legal-terms-of-use.md", "Resources/legal-support.md",
         "Shared/Utilities/ContentSafety.swift", "Features/Film/AIDisclosureViews.swift",
         ".github/workflows/app-store.yml", ".github/workflows/app-store-screenshots.yml",
         "scripts/build-app-store-ipa.sh", "scripts/ExportOptions.app-store.plist.example",
@@ -567,30 +569,60 @@ def main() -> int:
         if (root / "Features/Team/TeamTabView.swift").is_file() else ""
     auth_view = (root / "Core/Auth/AuthenticationView.swift").read_text(encoding="utf-8") \
         if (root / "Core/Auth/AuthenticationView.swift").is_file() else ""
-    audit.check("centralized legal URLs are defined once in AppLinks.swift",
-                all(f"static let {name} = URL(" in app_links
-                    for name in ["PRIVACY_POLICY_URL", "TERMS_URL", "SUPPORT_URL", "ISSUES_URL"])
-                and canonical_repo in app_links
-                and all(path in app_links for path in [
-                    "/blob/main/docs/app-store/privacy-policy.md",
-                    "/blob/main/docs/app-store/terms-of-use.md",
-                    "/blob/main/docs/app-store/support.md"]))
-    audit.check("legal consent footer uses in-app Safari buttons and 44 pt tap targets",
+    app_source_github = []
+    for base in ["App", "Core", "Features", "Shared"]:
+        folder = root / base
+        if folder.is_dir():
+            for path in folder.rglob("*.swift"):
+                if "github.com" in path.read_text(encoding="utf-8").lower():
+                    app_source_github.append(path.relative_to(root).as_posix())
+    audit.check("app source has no GitHub links", not app_source_github, ", ".join(app_source_github[:5]))
+    legal_resources = ["Resources/legal-privacy-policy.md", "Resources/legal-terms-of-use.md",
+                       "Resources/legal-support.md"]
+    legal_texts = {name: (root / name).read_text(encoding="utf-8") if (root / name).is_file() else ""
+                   for name in legal_resources}
+    audit.check("bundled legal documents exist, contain the contact email and no GitHub links",
+                all("ftc36611@gmail.com" in body for body in legal_texts.values())
+                and all("github.com" not in body.lower() for body in legal_texts.values())
+                and "Privacy Policy — Team Hub" in legal_texts["Resources/legal-privacy-policy.md"]
+                and "Terms of Use — Team Hub" in legal_texts["Resources/legal-terms-of-use.md"]
+                and "## Get help" in legal_texts["Resources/legal-support.md"])
+    audit.check("AppLinks defines bundled legal resources and mailto contact with no external legal URLs",
+                all(marker in app_links for marker in [
+                    "static let CONTACT_EMAIL = \"ftc36611@gmail.com\"", "static let legalConsentVersion = 1",
+                    "PRIVACY_RESOURCE = \"legal-privacy-policy\"", "TERMS_RESOURCE = \"legal-terms-of-use\"",
+                    "SUPPORT_RESOURCE = \"legal-support\"", "static func mailURL(subject: String) -> URL",
+                    "mailto:\\(CONTACT_EMAIL)?subject=", "supportMailURL", "issueMailURL"])
+                and all(token not in app_links for token in
+                        ["PRIVACY_POLICY_URL", "TERMS_URL", "SUPPORT_URL", "ISSUES_URL", "github.com"]))
+    audit.check("legal views render bundled documents locally and open Mail for contact",
                 all(marker in legal_views for marker in [
-                    "SFSafariViewController", "struct LegalConsentFooter", "struct LegalBrowserRow",
+                    "enum LegalDocument", "struct LegalDocumentSheet", "struct LegalDocumentBody",
+                    "struct LegalConsentFooter", "struct LegalDocumentRow", "struct ContactSupportRow",
+                    "struct LegalAgreementToggle", "struct LegalConsentGateView",
                     "By continuing, you agree to our", "Terms of Use", "Privacy Policy",
-                    "AppLinks.TERMS_URL", "AppLinks.PRIVACY_POLICY_URL", "minHeight: 44",
-                    "browserLink = WebLink(url: url)"])
-                and "Link(destination: url)" not in legal_views
-                and "@State private var browserLink: WebLink?" in legal_views)
-    audit.check("legal footer appears below login, create-account, verification and team access actions",
-                auth_view.count("LegalConsentFooter()") >= 4, f"{auth_view.count('LegalConsentFooter()')} placements")
-    audit.check("Settings shows Privacy, Terms, Support, version and build from centralized links",
+                    "Bundle.main.url(forResource:", "openURL(", "minHeight: 44",
+                    "legal-gate-agree", "legal-gate-decline", "legal-agree-toggle"])
+                and all(token not in legal_views for token in
+                        ["SFSafariViewController", "SafariView", "WKWebView", "WebLink", "github.com"]))
+    audit.check("legal consent gate is shown at launch and skipped only for UI testing",
+                all(marker in (root / "App/ContentView.swift").read_text(encoding="utf-8")
+                    for marker in ["LegalConsentGateView", "legalConsentVersion", "needsLegalConsent",
+                                   "--ui-testing-"])
+                and "Agree & Continue" in legal_views)
+    audit.check("create account asks for a name and requires agreeing to the Privacy Policy",
+                all(marker in auth_view for marker in [
+                    "TextField(\"Your name\"", "LegalAgreementToggle(isOn: $agreedToLegal)",
+                    "agreedToLegal", "canCreateAccount", "step == .create ? name : nil"])
+                and auth_view.count("LegalConsentFooter()") >= 4)
+    audit.check("Settings shows Privacy, Terms, Support, version and build from bundled documents",
                 all(marker in team_source for marker in [
-                    "CFBundleShortVersionString", "CFBundleVersion", "LegalBrowserRow",
-                    "AppLinks.PRIVACY_POLICY_URL", "AppLinks.TERMS_URL",
-                    "AppLinks.SUPPORT_URL", "AppLinks.ISSUES_URL", "Legal & Support"])
-                and old_repo not in team_source and canonical_repo not in team_source)
+                    "CFBundleShortVersionString", "CFBundleVersion", "Legal & Support",
+                    "LegalDocumentRow", "ContactSupportRow", "LegalDocument.privacy", "LegalDocument.terms",
+                    "settings-privacy-policy", "settings-terms", "settings-support", "settings-issue",
+                    "AppLinks.CONTACT_EMAIL"])
+                and old_repo not in team_source and canonical_repo not in team_source
+                and "github.com" not in team_source.lower())
     about_view = (root / "Features/Team/AboutView.swift").read_text(encoding="utf-8") \
         if (root / "Features/Team/AboutView.swift").is_file() else ""
     about_info = plistlib.loads((root / "Resources/Info.plist").read_bytes()) \
@@ -608,11 +640,11 @@ def main() -> int:
     stale_docs = [path.name for path in sorted(store_docs.glob("*.md"))
                   if old_repo in path.read_text(encoding="utf-8")] if store_docs.is_dir() else ["missing"]
     live_docs = all((store_docs / name).is_file()
-                    and canonical_repo in (store_docs / name).read_text(encoding="utf-8")
-                    for name in ["privacy-policy.md", "terms-of-use.md", "support.md",
-                                 "app-store-listing.md", "apple-developer-cider.md"])
-    audit.check("App Store docs use the live repository name", not stale_docs and live_docs,
-                "; ".join(stale_docs[:5]))
+                    and "ftc36611@gmail.com" in (store_docs / name).read_text(encoding="utf-8")
+                    and "github.com" not in (store_docs / name).read_text(encoding="utf-8").lower()
+                    for name in ["privacy-policy.md", "terms-of-use.md", "support.md"])
+    audit.check("App Store docs match the bundled local legal documents and contact email",
+                not stale_docs and live_docs, "; ".join(stale_docs[:5]))
     policy_text = (store_docs / "privacy-policy.md").read_text(encoding="utf-8") \
         if (store_docs / "privacy-policy.md").is_file() else ""
     terms_text = (store_docs / "terms-of-use.md").read_text(encoding="utf-8") \
@@ -629,15 +661,71 @@ def main() -> int:
                     "AI features", "Account deletion", "Apple-specific terms", "Limitation of liability"]))
     guide_text = (root / "APP_STORE_SUBMISSION_GUIDE.md").read_text(encoding="utf-8") \
         if (root / "APP_STORE_SUBMISSION_GUIDE.md").is_file() else ""
-    audit.check("submission guide has centralized URLs, full legal text, App Privacy tables and review notes",
+    audit.check("submission guide covers bundled in-app legal documents, App Privacy tables and review notes",
                 all(marker in guide_text for marker in [
-                    "Centralized URL checklist", "Shared/AppLinks.swift", "PRIVACY_POLICY_URL", "TERMS_URL",
-                    "SUPPORT_URL", "Full ready-to-host Privacy Policy and Terms of Use",
+                    "In-app legal documents and contact checklist", "Shared/AppLinks.swift", "CONTACT_EMAIL",
+                    "LegalDocumentSheet", "ftc36611@gmail.com", "Bundled in-app Privacy Policy and Terms of Use",
                     "# Privacy Policy — Team Hub", "# Terms of Use — Team Hub",
                     "App Privacy", "Data Used to Track You", "Data Linked to You", "Data Not Linked to You",
                     "Other Diagnostic Data", "Copy-paste review notes", "Demo credentials setup",
                     "Account requirement (Guideline 5.1.1(ii))", "no account-free section is advertised"])
-                and "](privacy-policy.md)" not in guide_text and len(guide_text) > 20000)
+                and "](privacy-policy.md)" not in guide_text and len(guide_text) > 20000
+                and "github.com" not in guide_text.lower())
+    roles_text = (root / "Shared/TeamRoles.swift").read_text(encoding="utf-8") \
+        if (root / "Shared/TeamRoles.swift").is_file() else ""
+    catalog_text = (root / "Core/Data/PartsCatalog.swift").read_text(encoding="utf-8") \
+        if (root / "Core/Data/PartsCatalog.swift").is_file() else ""
+    catalog_view = (root / "Features/Operations/PartsCatalogView.swift").read_text(encoding="utf-8") \
+        if (root / "Features/Operations/PartsCatalogView.swift").is_file() else ""
+    finance_text = (root / "Features/Operations/FinanceViews.swift").read_text(encoding="utf-8")
+    procurement_text = (root / "Features/Operations/ProcurementViews.swift").read_text(encoding="utf-8")
+    tests_text = (root / "Tests/TeamOnboardingTests.swift").read_text(encoding="utf-8") \
+        if (root / "Tests/TeamOnboardingTests.swift").is_file() else ""
+    audit.check("shared team roles add Mentor and Coach coordinators and a single-line invite list",
+                all(marker in roles_text for marker in [
+                    "enum TeamRoles", "coordinators: Set<String> = [\"admin\", \"mentor\", \"coach\"]",
+                    "writers: Set<String> = [\"admin\", \"mentor\", \"coach\", \"member\", \"scout\"]",
+                    "struct InviteRoleOption", "static let inviteOptions", "\"Mentor\"", "\"Coach\""])
+                and all(marker in team_source for marker in ["TeamRoles.inviteOptions", "roleRow(", "invite-role-"])
+                and "roleDetail" not in team_source
+                and all("TeamRoles." in (root / name).read_text(encoding="utf-8")
+                        for name in ["Core/Auth/AuthenticationViewModel.swift", "Core/Auth/AppleSignIn.swift",
+                                     "Core/Auth/DeleteAccountView.swift", "Core/Data/SharedWorkspace.swift",
+                                     "Core/Data/TeamPortability.swift"]))
+    audit.check("Firestore rules allow Mentor and Coach coordinators and invitation roles",
+                all(marker in rules for marker in [
+                    "role(team) in ['admin', 'mentor', 'coach']; }",
+                    "role(team) in ['admin', 'mentor', 'coach', 'member', 'scout']; }",
+                    "value in ['member', 'scout', 'viewer', 'mentor', 'coach']; }",
+                    "data.role in ['admin', 'mentor', 'coach']",
+                    "resource.data.role in ['mentor', 'coach', 'member', 'scout', 'viewer']"])
+                and "'coach'" in rules)
+    audit.check("display names are captured or derived instead of defaulting to Team member",
+                all(marker in view_model for marker in [
+                    "resolvedDisplayName", "fallbackName(from:", "cleanedName(",
+                    "authenticate(email: String, password: String, create: Bool, name: String? = nil)",
+                    "updateDisplayName(user.name, for: account)", "account.displayName != displayName"])
+                and "testDisplayNamesUseEnteredNameOrEmailInsteadOfTeamMember" in tests_text
+                and "fallbackName(from:" in tests_text
+                and "testAcceptInviteAcceptsMentorAndCoachInvitations" in tests_text)
+    audit.check("invite success shows a shareable link and code and says the app does not send email",
+                all(marker in team_source for marker in [
+                    "ftcteamhub://join?code=", "HubCopyPill(text: inviteLink", "Share Invite Link",
+                    "Team Hub does not send email", "Invitation ready"])
+                and "HubToast" not in team_source)
+    audit.check("parts catalog picker covers major FTC vendors and feeds finance, procurement and part plan",
+                all(marker in catalog_text for marker in [
+                    "struct CatalogPart", "estimatedCents", "enum PartsCatalog",
+                    "\"goBILDA\", \"REV Robotics\", \"AndyMark\", \"TETRIX\"", "static func search"])
+                and all(marker in catalog_view for marker in [
+                    "struct PartsCatalogPicker", "Parts Catalog", "Prices are USD list-price estimates",
+                    "onSelect(part)", "searchable("])
+                and all(marker in finance_text for marker in [
+                    "PartsCatalogPicker", "catalogPart: CatalogPart? = nil", "applyCatalog",
+                    "Add part from catalog", "Choose from parts catalog"])
+                and procurement_text.count("PartsCatalogPicker") >= 2
+                and procurement_text.count("Choose from parts catalog") >= 2
+                and all(marker in procurement_text for marker in ["applyCatalog", "SKU: "]))
     runbook_text = (store_docs / "submission-runbook.md").read_text(encoding="utf-8") \
         if (store_docs / "submission-runbook.md").is_file() else ""
     audit.check("submission runbook points to the guide's App Privacy tables",

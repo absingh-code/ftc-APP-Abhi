@@ -10,7 +10,7 @@ This is a draft for iOS / App Store Connect submission (iPhone, iPad, and Apple 
 | Platform | iOS only (do not tick macOS; the iPad app runs on Apple silicon Macs as Designed for iPad) |
 | Subtitle (30 characters max) | `Robotics team command center` |
 | Bundle ID | `com.wildcircuits36611.teamhub` |
-| Version / build | `2.0 (11)` |
+| Version / build | `2.0` (TestFlight build 13 tested; the next signed workflow run uploads build 14) |
 | Primary category | Productivity |
 | Secondary category | Education (optional) |
 | Price | Free |
@@ -20,13 +20,13 @@ This is a draft for iOS / App Store Connect submission (iPhone, iPad, and Apple 
 | Minimum iOS | 17.0 |
 | Devices | iPhone and iPad (universal); also offered on Apple silicon Macs as Designed for iPad |
 | Sign-in required | Yes for the team workspace; public FTC data is supporting context inside a workspace and there is no anonymous standalone section. Demo account needed for App Review |
-| Privacy Policy URL | `https://github.com/absingh-code/ftc-APP-Abhi/blob/main/docs/app-store/privacy-policy.md` |
-| Terms of Use URL (in-app and support page) | `https://github.com/absingh-code/ftc-APP-Abhi/blob/main/docs/app-store/terms-of-use.md` |
-| Support URL | `https://github.com/absingh-code/ftc-APP-Abhi/blob/main/docs/app-store/support.md` |
-| Marketing URL (optional) | `https://github.com/absingh-code/ftc-APP-Abhi` |
+| Privacy Policy URL (App Store Connect only) | Host `docs/app-store/privacy-policy.md` at a public HTTPS URL before submission; the app never opens it |
+| Terms of Use URL | In-app only, bundled in the app. Optional public copy: host `docs/app-store/terms-of-use.md` |
+| Support URL (App Store Connect only) | Host `docs/app-store/support.md` at a public HTTPS URL before submission |
+| Marketing URL (optional) | Leave blank unless a public site exists |
 | Copyright | `© 2026 Aabheer Singh` |
 
-All in-app legal and support links are centralized in `Shared/AppLinks.swift` as `AppLinks.PRIVACY_POLICY_URL`, `AppLinks.TERMS_URL`, `AppLinks.SUPPORT_URL`, and `AppLinks.ISSUES_URL`. Replace the URLs there before submission (see root `APP_STORE_SUBMISSION_GUIDE.md`). If the repository name changes, also update this file, `privacy-policy.md`, `terms-of-use.md`, `support.md`, `README.md`/`index.html`, and the app's page links.
+All in-app legal and support content is local: `Shared/AppLinks.swift` defines the bundled resource names (`legal-privacy-policy`, `legal-terms-of-use`, `legal-support`) and `CONTACT_EMAIL = "ftc36611@gmail.com"`. `Shared/LegalViews.swift` renders the bundled Markdown inside the app and contact rows open Mail to `ftc36611@gmail.com`. The app contains no `github.com` link and no external legal URL. App Store Connect still requires a public Privacy Policy URL and Support URL; host the copies in `docs/app-store/` before submission and paste those URLs only into App Store Connect (see root `APP_STORE_SUBMISSION_GUIDE.md`).
 
 ## Promotional text (170 characters max)
 
@@ -47,13 +47,15 @@ Team Hub gives a FIRST Tech Challenge team one shared native workspace for the w
 - Battery logs, inventory QR labels, CAD references and a sprint board.
 
 **Team collaboration**
-- Email-bound invitations with workspace codes. Any verified account can create a private team workspace and become its first administrator.
+- Email-bound invitations with a shareable invite link (`ftcteamhub://join?code=…`) and workspace code. The app does not send email. Any verified account can create a private team workspace and become its first administrator.
+- Roles for Administrator, Mentor, Coach, Member, Scout and Viewer. Mentors and coaches are coordinators with finance, procurement and moderation access.
 - Shared chat with message reporting, per-device blocking, announcements, team-lead message removal and role-based access.
 - Team Handoff exports a workspace for backup or migration.
 
-**Operations for administrators and mentors**
+**Operations for coordinators (administrators, coaches and mentors)**
 - Budget categories, ledger entries, approved commitments and partial payments.
 - Purchase requests, part plans, meeting minutes and coordinator-only finance records.
+- Parts catalog picker for goBILDA, REV Robotics, AndyMark and TETRIX parts with part numbers and estimated USD prices in Finance, Procurement and Part Plan.
 
 **Film and local assistant**
 - Import match film up to 250 MB per clip and keep clips on the device.
@@ -63,7 +65,7 @@ Team Hub gives a FIRST Tech Challenge team one shared native workspace for the w
 - 100% free. No subscriptions, in-app purchases, ads, analytics or tracking, and we do not sell your data.
 - Coordinator-only finance records stay out of non-coordinator devices.
 - In-app account deletion with administrator handoff.
-- Clear Terms of Use and Privacy Policy links below the login buttons and in Settings.
+- In-app Privacy Policy and Terms of Use with a first-launch Agree gate and a Create Account agreement checkbox. Contact opens Mail to ftc36611@gmail.com.
 - AI data disclosure before Local Assistant runs; camera frames for QR scanning stay on device.
 
 Team Hub was made and created by Aabheer Singh of FTC Team 36611 Wild Circuits. Full credit for the app's concept, design and development goes to Aabheer Singh.

@@ -80,7 +80,7 @@ struct AccountDeletionWorkspace: Identifiable {
     /// Roles the Firestore promotion rule accepts. Keep this list aligned with
     /// `administrator(team)` promotion in firestore.rules.
     var eligibleSuccessors: [AppUser] {
-        activeMembers.filter { ["mentor", "member", "scout", "viewer"].contains($0.role) }
+        activeMembers.filter { TeamRoles.invitable.contains($0.role) }
     }
 
     /// A sole administrator with teammates must hand the role to someone else
