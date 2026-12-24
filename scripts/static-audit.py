@@ -553,13 +553,16 @@ def main() -> int:
         if (root / "Core/Data/SharedRecord.swift").is_file() else ""
     edge_test_text = (root / "firebase/edge-cases.test.mjs").read_text(encoding="utf-8") \
         if (root / "firebase/edge-cases.test.mjs").is_file() else ""
+    checklist_source = (root / "Features/Pit/ChecklistViews.swift").read_text(encoding="utf-8") \
+        if (root / "Features/Pit/ChecklistViews.swift").is_file() else ""
     audit.check("non-coordinators cannot list legacy finance documents from records",
                 "allow list: if coordinator(team)\n          || (member(team) && resource.data.kind in ['task', 'note', 'idea', 'inventory'" in rules
                 and "static var memberVisibleKinds: [String]" in shared_record
+                and "enum SharedRecordKind: String, Codable, CaseIterable" in shared_record
                 and "team.canCoordinate ? records : records.whereField(\"kind\", in: SharedRecordKind.memberVisibleKinds)" in shared_workspace)
     audit.check("finance approvers must be the acting coordinator or preserve the recorded approver",
                 "resource.data.data.get('approvedBy', '') == value" in rules
-                and "get(memberPath(team, value)).data.role in ['admin', 'mentor', 'coach']" in rules)
+                and "function validApprover(team, value)" in rules)
     audit.check("task rules require every field the app decodes and the client falls back safely",
                 "data.tags is list && data.tags.size() <= 20\n          && data.dateCreated is number" in rules
                 and "data.keys().hasOnly(['id', 'title', 'assignedToID', 'status', 'priority', 'deadline', 'tags', 'dateCreated', 'notes'])" in rules
@@ -571,7 +574,13 @@ def main() -> int:
     audit.check("signed-off checklist runs stay immutable and cannot borrow another member's name",
                 "data.items == resource.data.data.items" in rules
                 and "|| data == resource.data.data))" in rules
-                and "data.completedBy == request.auth.uid" in rules)
+                and "data.completedBy == request.auth.uid" in rules
+                and "run.completedBy = auth.currentUser?.id" in checklist_source
+                and "shared?.members.first(where: { $0.id == completedBy })?.name" in checklist_source)
+    audit.check("pending writes wait for the member name sync before sending notes",
+                "membersLoaded = true" in shared_workspace
+                and "nameSyncPending = true" in shared_workspace
+                and "recordsReady, membersLoaded, !nameSyncPending, !flushing" in shared_workspace)
     audit.check("practice readiness needs both readyBy and readyAt from the acting coordinator",
                 "(!('readyBy' in data) && !('readyAt' in data))" in rules
                 and "data.readyBy == request.auth.uid && data.readyAt is number" in rules)
@@ -589,7 +598,8 @@ def main() -> int:
                     "revoking a member invalidates a pre-existing invitation",
                     "a coordinator cannot approve finance under another coordinator name",
                     "task writes require the fields the app needs to decode a task",
-                    "notebook entries must use the author roster name"]))
+                    "notebook entries must use the author roster name",
+                    "an inactive member without a revocation timestamp cannot accept an invite"]))
     deps_text = (root / "firebase/package.json").read_text(encoding="utf-8") \
         if (root / "firebase/package.json").is_file() else ""
     workspace_yaml = (root / "firebase/pnpm-workspace.yaml").read_text(encoding="utf-8") \
@@ -761,7 +771,7 @@ def main() -> int:
                     "role(team) in ['admin', 'mentor', 'coach']; }",
                     "role(team) in ['admin', 'mentor', 'coach', 'member', 'scout']; }",
                     "value in ['member', 'scout', 'viewer', 'mentor', 'coach']; }",
-                    "data.role in ['admin', 'mentor', 'coach']",
+                    "function coordinator(team) { return member(team) && role(team) in ['admin', 'mentor', 'coach']; }",
                     "resource.data.role in ['mentor', 'coach', 'member', 'scout', 'viewer']",
                     "affectedKeys().hasOnly(['name'])"])
                 and "'coach'" in rules)

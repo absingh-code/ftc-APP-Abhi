@@ -109,7 +109,12 @@ private struct ChecklistRunView: View {
                 if let label = run.matchLabel { LabeledContent("Match", value: label) }
                 if let completed = run.completed {
                     LabeledContent("Completed", value: completed.formatted(date: .abbreviated, time: .shortened))
-                    if let name = run.completedBy { LabeledContent("Completed by", value: name) }
+                    if let completedBy = run.completedBy {
+                        let name = shared?.members.first(where: { $0.id == completedBy })?.name
+                            ?? (completedBy == auth.currentUser?.id ? auth.currentUser?.name : nil)
+                            ?? completedBy
+                        LabeledContent("Completed by", value: name)
+                    }
                 } else {
                     ProgressView(value: Double(run.completedIndices.count), total: Double(max(run.items.count, 1))) {
                         Text("\(run.completedIndices.count) of \(run.items.count) checks")
@@ -137,7 +142,7 @@ private struct ChecklistRunView: View {
                     Button("Complete Run") {
                         guard run.readyToComplete else { return }
                         run.completed = .now
-                        run.completedBy = auth.currentUser?.name
+                        run.completedBy = auth.currentUser?.id
                         save()
                     }
                     .buttonStyle(.borderedProminent)

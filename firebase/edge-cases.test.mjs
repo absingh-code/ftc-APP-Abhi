@@ -1284,6 +1284,11 @@ test('non-coordinators cannot list legacy finance documents from records', async
       kind: 'purchase', key, actor: admin, fields: purchaseFields(key, admin)
     }));
   });
+  const taskKey = id();
+  await setDoc(doc(db, recordPath(team, 'task', taskKey)), record({
+    kind: 'task', key: taskKey, actor: admin,
+    fields: { id: taskKey, title: 'Visible task', status: 'todo', priority: 'low', tags: [], dateCreated: Date.now() }
+  }));
   const nonFinanceKinds = ['task', 'note', 'idea', 'inventory', 'teamEvent', 'matchReport', 'pitReport',
     'scoutAssignment', 'issue', 'checklistTemplate', 'checklistRun', 'matchPlan', 'practiceSession',
     'practiceTrial', 'shortlist', 'scrimmage', 'scrimmageRound', 'bomLine', 'meeting'];
@@ -1291,9 +1296,10 @@ test('non-coordinators cannot list legacy finance documents from records', async
   await assertFails(getDoc(doc(memberDb, recordPath(team, 'purchase', key))));
   const visible = await getDocs(query(collection(memberDb, 'workspaces', team, 'records'),
     where('kind', 'in', nonFinanceKinds)));
-  assert.equal(visible.size, 0);
+  assert.equal(visible.size, 1);
+  assert.equal(visible.docs[0].data().kind, 'task');
   const all = await getDocs(collection(db, 'workspaces', team, 'records'));
-  assert.equal(all.size, 1);
+  assert.equal(all.size, 2);
 });
 
 test('practice session readiness requires a coordinator to set both fields together', async () => {
@@ -1385,7 +1391,7 @@ test('revoking a member invalidates a pre-existing invitation', async () => {
 test('a coordinator cannot approve finance under another coordinator name', async () => {
   const admin = 'approve-admin';
   const mentor = 'approve-mentor';
-  const { team } = await createWorkspace(admin);
+  const { team, db } = await createWorkspace(admin);
   const mentorDb = await seedMember(team, mentor, 'mentor');
   const key = id();
   const base = entryFields(key, admin);
@@ -1400,6 +1406,11 @@ test('a coordinator cannot approve finance under another coordinator name', asyn
   await assertFails(setDoc(doc(mentorDb, financePath(team, 'financeEntry', key)),
     record({ kind: 'financeEntry', key, actor: mentor, author: admin, prior: approved.revision,
       fields: { ...base, status: 'paid', paidCents: 5000, approvedBy: admin } })));
+  await updateDoc(doc(db, memberPath(team, mentor)), { active: false, revokedAt: serverTimestamp() });
+  const paid = record({ kind: 'financeEntry', key, actor: admin, author: admin, prior: approved.revision,
+    fields: { ...base, status: 'paid', paidCents: 5000, approvedBy: mentor } });
+  await setDoc(doc(db, financePath(team, 'financeEntry', key)), paid);
+  assert.equal((await getDoc(doc(db, financePath(team, 'financeEntry', key)))).data().data.status, 'paid');
 });
 
 test('task writes require the fields the app needs to decode a task', async () => {
@@ -1438,4 +1449,26 @@ test('notebook entries must use the author roster name', async () => {
   await assertFails(setDoc(doc(memberDb, path), record({ kind: 'note', key, actor: member,
     prior: created.revision, fields: { ...base, authorName: 'Spoofed name', content: 'Changed decision' } })));
   assert.equal((await getDoc(doc(db, path))).data().data.authorName, member);
+});
+
+test('an inactive member without a revocation timestamp cannot accept an invite', async () => {
+  const admin = 'legacy-revoke-admin';
+  const member = 'legacy-revoke-member';
+  const email = emailOf(member);
+  const { team, db } = await createWorkspace(admin);
+  await environment.withSecurityRulesDisabled(async (ctx) => {
+    const raw = ctx.firestore();
+    await setDoc(doc(raw, memberPath(team, member)), { name: member, role: 'member',
+      active: false, joinedAt: serverTimestamp() });
+  });
+  await setDoc(doc(db, invitePath(team, email)), {
+    role: 'member', active: true, invitedBy: admin, invitedAt: serverTimestamp()
+  });
+  const memberDb = context(member);
+  const batch = writeBatch(memberDb);
+  batch.set(doc(memberDb, memberPath(team, member)), { name: member, role: 'member',
+    active: true, joinedAt: serverTimestamp() });
+  batch.set(indexDoc(memberDb, member, team), { joinedAt: serverTimestamp() });
+  batch.update(doc(memberDb, invitePath(team, email)), { active: false, acceptedBy: member });
+  await assertFails(batch.commit());
 });

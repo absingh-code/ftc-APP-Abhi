@@ -1,7 +1,7 @@
 import Foundation
 import SwiftData
 
-enum SharedRecordKind: String, Codable {
+enum SharedRecordKind: String, Codable, CaseIterable {
     case task, note, idea, inventory, teamEvent, matchReport, pitReport, scoutAssignment, issue, checklistTemplate, checklistRun, matchPlan
     case practiceSession, practiceTrial, shortlist, scrimmage, scrimmageRound
     case budget, financeEntry, purchase, bomLine, meeting

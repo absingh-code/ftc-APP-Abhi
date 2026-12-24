@@ -92,6 +92,8 @@ final class SharedWorkspace {
     private var running = true
     private var flushing = false
     private var nameSyncAttempted = false
+    private var nameSyncPending = false
+    private var membersLoaded = false
     private var loadedCollections: Set<String> = []
     private var onlineCollections: Set<String> = []
     private var requiredCollections: [String] { team.canCoordinate ? ["records", "financeRecords"] : ["records"] }
@@ -465,7 +467,9 @@ final class SharedWorkspace {
             return AppUser(id: doc.documentID, name: name, email: "", role: role)
         }
         members = people.sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
+        membersLoaded = true
         syncOwnDisplayName(from: snapshot)
+        if !nameSyncPending { flush() }
     }
 
     /// Older accounts were saved as "Team member" before the app asked for a
@@ -479,10 +483,17 @@ final class SharedWorkspace {
               let saved = own.get("name") as? String, saved != name,
               own.get("active") as? Bool == true else { return }
         nameSyncAttempted = true
+        nameSyncPending = true
         Task { @MainActor [weak self] in
             guard let self else { return }
-            try? await self.tenant.collection("members").document(self.uid)
-                .updateData(["name": name])
+            do {
+                try await self.tenant.collection("members").document(self.uid).updateData(["name": name])
+            } catch {
+                self.nameSyncAttempted = false
+            }
+            self.nameSyncPending = false
+            guard self.running else { return }
+            self.flush()
         }
     }
 
@@ -585,7 +596,7 @@ final class SharedWorkspace {
     }
 
     private func flush() {
-        guard running, online, recordsReady, !flushing else { return }
+        guard running, online, recordsReady, membersLoaded, !nameSyncPending, !flushing else { return }
         flushing = true
         Task {
             defer { flushing = false }

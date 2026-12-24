@@ -38,8 +38,8 @@ service cloud.firestore {
         && data.active == true && data.joinedAt == request.time
         && (!exists(memberPath(team, uid))
           || get(memberPath(team, uid)).data.active == true
-          || !('revokedAt' in get(memberPath(team, uid)).data)
-          || get(invite).data.invitedAt > get(memberPath(team, uid)).data.revokedAt)
+          || ('revokedAt' in get(memberPath(team, uid)).data
+            && get(invite).data.invitedAt > get(memberPath(team, uid)).data.revokedAt))
         && getAfter(indexPath(team, uid)).data.joinedAt == request.time;
     }
     // A verified account may create one brand-new workspace and become its first
@@ -121,11 +121,7 @@ service cloud.firestore {
     function validApprover(team, value) {
       return value is string && shortText(value, 1, 128)
         && (value == request.auth.uid
-          || (resource != null
-            && resource.data.data.get('approvedBy', '') == value
-            && exists(memberPath(team, value))
-            && get(memberPath(team, value)).data.active == true
-            && get(memberPath(team, value)).data.role in ['admin', 'mentor', 'coach']));
+          || (resource != null && resource.data.data.get('approvedBy', '') == value));
     }
     function budgetFields(key, data) {
       return uuid(key) && data.id == key
