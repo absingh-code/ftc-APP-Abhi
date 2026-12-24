@@ -4,7 +4,7 @@
 
 # Wild Circuits Team Hub
 
-Native SwiftUI app for FIRST Tech Challenge on iOS 17 or later. The source tree is version 2.0, build 11; the checked-in IPAs remain version 1.5, build 10, and do not contain the 2.0 work. The shared workspace requires Firebase Authentication and an active team membership. Wild Circuits is FTC team 36611. [FTCScout team record](https://api.ftcscout.org/rest/v1/teams/36611) · [FIRST team page](https://ftc-events.firstinspires.org/team/36611)
+Native SwiftUI app for FIRST Tech Challenge on iOS 17 or later. The source tree is version 2.0, build 16; the checked-in IPAs remain version 1.5, build 10, and do not contain the 2.0 work. The shared workspace requires Firebase Authentication and an active team membership. Wild Circuits is FTC team 36611. [FTCScout team record](https://api.ftcscout.org/rest/v1/teams/36611) · [FIRST team page](https://ftc-events.firstinspires.org/team/36611)
 
 **Unsigned release:** [Xcode 27 build](../release/FTCTeamHub-1.5-10-xcode27-unsigned.ipa) (primary) and [Xcode 26 compatibility build](../release/FTCTeamHub-1.5-10-xcode26-unsigned.ipa). Both are real arm64 device archives built from `bc05ca7` by [CI run 47477616515](https://github.com/absingh-code/FTCTeamHub/actions/runs/47477616515). Checksums, verification evidence, the 57-section requirement matrix, and known gaps are in [`docs/`](../docs/README.md).
 

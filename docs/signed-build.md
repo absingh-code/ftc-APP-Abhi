@@ -156,22 +156,7 @@ For a device you will hand to someone else, use Ad Hoc and make sure their UDID 
 
 ### Archive and upload to App Store Connect in Xcode
 
-`main` is pinned to `2.0 (16)`, so a Release archive from `main` in Xcode is build **16**. The next **App Store signed release** workflow run (run 6) also builds `2.0 (16)`. Use one path only: App Store Connect rejects a second upload with the same build number.
-
-1. On the Mac, in the repository folder:
-   ```bash
-   git checkout main
-   git pull
-   xcodegen generate
-   open FTCTeamHub.xcodeproj
-   ```
-2. Select the **FTCTeamHub** scheme and **Any iOS Device (arm64)** as the run destination.
-3. Target **FTCTeamHub** → **Signing & Capabilities**: keep **Automatically manage signing**, select the paid team (Team ID `63A8R325TS`), and confirm the bundle ID `com.wildcircuits36611.teamhub` and **Sign in with Apple**. If the team is not listed, add the paid Apple ID in **Xcode → Settings → Accounts**. Target **General** must show Version `2.0` and Build `16`.
-4. Choose **Product → Archive**. If Xcode asks to trust the pinned MLX package plugin, choose **Trust & Enable**.
-5. In the Organizer, select the new archive → **Distribute App** → **App Store Connect** → **Upload** → **Next**. Keep **Upload your app's symbols** checked. On the signing screen choose **Automatically manage signing** and the same team. Xcode downloads or creates the Apple Distribution certificate and App Store provisioning profile. Click **Upload**.
-6. Wait for "Upload succeeded". App Store Connect processes build **2.0 (16)** for TestFlight in about 10–30 minutes.
-
-If **Product → Archive** fails with `Your team has no devices from which to generate a provisioning profile`, Xcode has no registered device for a development profile. Connect an iPhone or iPad to the Mac with a cable, trust the Mac, select the device as the run destination and click **Run** once. Xcode registers the device. Then select **Any iOS Device (arm64)** and archive again. Another option is the App Store signed release workflow in section 6b: it cloud-signs the IPA, needs no device, and its next run (run 6) builds 2.0 (16).
+`main` is pinned to `2.0 (16)`, so a Release archive from `main` in Xcode is build **16**; the next App Store signed-release workflow run (run 6) also builds `2.0 (16)`. Use one path only, because App Store Connect rejects a second upload with the same build number. Step-by-step Xcode archive, upload and troubleshooting instructions are in [`app-store/submission-runbook.md`](app-store/submission-runbook.md) section 5, Option B.
 
 ## 6. Scripted archive/export
 
