@@ -1,6 +1,6 @@
 # FTC Engineering Portfolio — Team Hub
 
-**One structured home for the Team Hub app journey: three original repositories, 229 upstream commits, 24 real 2.0 CI screenshots, 30 App Store submission screenshots, 176 emulator tests, 39 Swift unit-bundle tests, a live shared backend and the current 2.0 SwiftUI app with its December 23 "Obsidian & Titanium" design pass.**
+**One structured home for the Team Hub app journey: three original repositories, 229 upstream commits, 24 real 2.0 CI screenshots, 30 App Store submission screenshots, 176 emulator tests, 41 Swift unit-bundle tests, a live shared backend and the current 2.0 SwiftUI app with its December 23 "Obsidian & Titanium" design pass.**
 
 **Live repository:** [github.com/absingh-code/ftc-APP-Abhi](https://github.com/absingh-code/ftc-APP-Abhi) (branch `main`; renamed from `ftc-engineering-portfolio`, old links redirect). The app bundles its Privacy Policy, Terms of Use and Support inside the app (no GitHub or web links) and opens Mail to ftc36611@gmail.com for contact.
 
@@ -37,10 +37,10 @@ Team Hub is a native iOS/iPadOS workspace for FIRST Tech Challenge teams. It cov
 | Current app version | **2.0 (11)** with the Dec 23 Obsidian & Titanium pass, frozen at commit `c3f9b09`; CI run `51236013009` built two **unsigned** IPAs; App Store signed-release and screenshot workflows are in place; the signed workflow archives unsigned and cloud-signs at export, and **uploaded build 2.0 (13) to App Store Connect** (run `51501641803`, commit `7323020`, artifact `FTCTeamHub-app-store-3`; the workflow sets build = 10 + run number; TestFlight processing); all four Apple secrets are set; 30 App Store screenshots (run `51435711687`) captured and reviewed |
 | Live backend | `wild-circuits-team-hub` (Firebase iOS app, Email/Password + Google enabled, Firestore rules and index override deployed, REST smoke test passed; Apple provider pending) |
 | Firestore/Auth emulator tests | **176/176 passing** (14 collaboration + 162 edge-case tests; rules and schema unchanged on Dec 21) |
-| CI tests | **39 tests in the unit bundle** (22 general including the content safety test + 2 native integration + 15 direct `createTeam`/`acceptInvite` tests) and **14 UI smoke tests**; CI run `51422918880` on `2d59f85` passed them (only the Settings screenshot test failed, fixed in `c3f9b09`); see [What is verified](#what-is-verified-and-what-is-not) |
+| CI tests | **41 tests in the unit bundle** (22 general including the content safety test + 2 native integration + 17 direct `createTeam`/`acceptInvite` tests) and **15 UI tests** (14 smoke plus the App Store screenshot capture); CI run `51515100972` attempt 2 on commit `32f2b9d` passed them; CI run `51422918880` on `2d59f85` passed them (only the Settings screenshot test failed, fixed in `c3f9b09`); see [What is verified](#what-is-verified-and-what-is-not) |
 | Real CI screenshots | **24** internal (iPhone 17 Pro, iOS 26.2, CI run `51236013009`, Dec 23 launch splash and palette) |
 | App Store screenshots | **30** submission PNGs in `docs/app-store/screenshots/` (10 screens per device; iPhone 17 Pro Max 1320×2868, iPhone 17 Pro 1206×2622, iPad Pro 13-inch (M5) 2064×2752; workflow run `51435711687`, commit `c3f9b09`, iOS 26.5) |
-| Swift source files | 73 app Swift files; 39 tests in the unit bundle (22 general + 2 native integration + 15 direct onboarding), 14 UI smoke tests |
+| Swift source files | 76 app Swift files; 41 tests in the unit bundle (22 general + 2 native integration + 17 direct onboarding), 14 UI smoke tests plus the App Store screenshot capture |
 | Static checks | `swift-sanity.py`, `static-audit.py` self-test and audit, source manifest for 84 files |
 | App Store | Live backend, CI compile/tests, unsigned IPAs, the three 10-screen App Store sets and the signed upload of **2.0 (13)** to App Store Connect (run `51501641803`, TestFlight processing) verified; **TestFlight build 13 not yet opened on a device; Firebase Apple provider, device tests, screenshot upload and App Store Connect listing still required** (listing name `FTC Workspace`, iOS only) |
 

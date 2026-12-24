@@ -278,6 +278,24 @@ test('an administrator cannot rename an existing workspace record', async () => 
   await assertFails(updateDoc(doc(db, 'workspaces', team), { name: 'Renamed' }));
 });
 
+test('an active member can update only their own display name', async () => {
+  const admin = 'rename-self-admin';
+  const member = 'rename-self-member';
+  const { team } = await createWorkspace(admin);
+  const memberDb = await addMember(team, admin, member, 'member');
+  await updateDoc(doc(memberDb, memberPath(team, member)), { name: 'Taylor Rivera' });
+  assert.equal((await getDoc(doc(memberDb, memberPath(team, member)))).data().name, 'Taylor Rivera');
+  await assertFails(updateDoc(doc(memberDb, memberPath(team, member)), { name: '' }));
+  await assertFails(updateDoc(doc(memberDb, memberPath(team, member)), { name: 'Taylor Rivera', role: 'admin' }));
+  await assertFails(updateDoc(doc(memberDb, memberPath(team, member)), { name: 'Taylor Rivera 2', active: false }));
+  const adminDb = context(admin);
+  await assertFails(updateDoc(doc(adminDb, memberPath(team, member)), { name: 'Renamed by admin' }));
+  await assertFails(updateDoc(doc(memberDb, memberPath(team, admin)), { name: 'Renamed admin' }));
+  const outsider = 'rename-self-outsider';
+  const outsiderDb = context(outsider);
+  await assertFails(updateDoc(doc(outsiderDb, memberPath(team, member)), { name: 'Outsider' }));
+});
+
 for (const role of ['member', 'scout', 'viewer', 'mentor', 'coach']) {
   test(`an administrator can invite a ${role} who joins with the workspace code`, async () => {
     const admin = `admin-invite-${role}`;

@@ -604,6 +604,8 @@ struct AccountSettingsView: View {
                                  document: LegalDocument.privacy, identifier: "settings-privacy-policy")
                 LegalDocumentRow(title: "Terms of Use", systemImage: "doc.text",
                                  document: LegalDocument.terms, identifier: "settings-terms")
+                LegalDocumentRow(title: "Support Guide", systemImage: "book",
+                                 document: LegalDocument.support, identifier: "settings-support-guide")
                 ContactSupportRow(title: "Support / Contact Us", systemImage: "questionmark.circle",
                                   subject: "Team Hub Support", identifier: "settings-support")
                 ContactSupportRow(title: "Report an App Issue", systemImage: "exclamationmark.bubble",

@@ -124,11 +124,16 @@ private struct LegalBlockView: View {
 /// Scrollable reader for one bundled legal document.
 struct LegalDocumentBody: View {
     let document: LegalDocument
+    private let blocks: [LegalBlock]
 
-    private var blocks: [LegalBlock] {
-        guard let url = Bundle.main.url(forResource: document.resourceName, withExtension: "md"),
-              let text = try? String(contentsOf: url, encoding: .utf8) else { return [] }
-        return LegalMarkdown.blocks(from: text)
+    init(document: LegalDocument) {
+        self.document = document
+        if let url = Bundle.main.url(forResource: document.resourceName, withExtension: "md"),
+           let text = try? String(contentsOf: url, encoding: .utf8) {
+            blocks = LegalMarkdown.blocks(from: text)
+        } else {
+            blocks = []
+        }
     }
 
     var body: some View {

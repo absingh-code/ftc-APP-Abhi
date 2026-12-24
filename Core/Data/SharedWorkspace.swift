@@ -58,6 +58,7 @@ struct PendingWorkspaceWrite: Identifiable, Codable {
 final class SharedWorkspace {
     let team: TeamAccess
     let uid: String
+    let displayName: String
     let tenant: DocumentReference
     let container: ModelContainer
     let watchlist: SavedTeamsStore
@@ -90,6 +91,7 @@ final class SharedWorkspace {
     private var messagesListener: ListenerRegistration?
     private var running = true
     private var flushing = false
+    private var nameSyncAttempted = false
     private var loadedCollections: Set<String> = []
     private var onlineCollections: Set<String> = []
     private var requiredCollections: [String] { team.canCoordinate ? ["records", "financeRecords"] : ["records"] }
@@ -112,10 +114,11 @@ final class SharedWorkspace {
         return merged.values.sorted { ($0.date, $0.id) < ($1.date, $1.id) }
     }
 
-    init(db: Firestore, team: TeamAccess, uid: String) throws {
+    init(db: Firestore, team: TeamAccess, uid: String, displayName: String = "") throws {
         self.db = db
         self.team = team
         self.uid = uid
+        self.displayName = displayName
         tenant = db.collection("workspaces").document(team.id)
         let folder = try WorkspaceStore.sharedFolder(project: db.app.options.projectID ?? "", team: team.id, uid: uid)
         privateFolder = folder
@@ -448,6 +451,25 @@ final class SharedWorkspace {
             return AppUser(id: doc.documentID, name: name, email: "", role: role)
         }
         members = people.sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
+        syncOwnDisplayName(from: snapshot)
+    }
+
+    /// Older accounts were saved as "Team member" before the app asked for a
+    /// name. When the signed-in member document still has a different name,
+    /// update only that name once per session so rosters, chat and meetings
+    /// show the person's real name after they install the update.
+    private func syncOwnDisplayName(from snapshot: QuerySnapshot) {
+        let name = displayName.trimmed
+        guard !nameSyncAttempted, running, !name.isEmpty, name.count <= 120, name != "Team member",
+              let own = snapshot.documents.first(where: { $0.documentID == uid }),
+              let saved = own.get("name") as? String, saved != name,
+              own.get("active") as? Bool == true else { return }
+        nameSyncAttempted = true
+        Task { @MainActor [weak self] in
+            guard let self else { return }
+            try? await self.tenant.collection("members").document(self.uid)
+                .updateData(["name": name])
+        }
     }
 
     private func receiveRecords(_ snapshot: QuerySnapshot?, _ error: Error?, collection: String) {

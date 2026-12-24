@@ -304,8 +304,8 @@ struct PurchaseEditor: View {
         title = String(part.name.prefix(200))
         vendor = part.vendor
         amount = OperationsMath.plainMoney(part.estimatedCents)
-        if !part.sku.isEmpty, !notes.contains(part.sku) {
-            let reference = "SKU: \(part.sku)"
+        let reference = PartsCatalog.purchaseNote(for: part)
+        if !notes.contains(reference) {
             notes = notes.trimmed.isEmpty ? reference : notes.trimmed + "\n" + reference
         }
         error = nil
@@ -651,7 +651,7 @@ struct PartPlanEditor: View {
 
     private func applyCatalog(_ part: CatalogPart) {
         partName = part.name
-        partNumber = part.sku
+        partNumber = PartsCatalog.partNumber(for: part)
         supplier = part.vendor
         if unit.trimmed.isEmpty || unitCents == 0 {
             unit = OperationsMath.plainMoney(part.estimatedCents)

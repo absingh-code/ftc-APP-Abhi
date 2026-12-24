@@ -183,4 +183,16 @@ enum PartsCatalog {
         let full = part.sku.isEmpty ? part.name : "\(part.name) · \(part.sku)"
         return String(full.prefix(limit))
     }
+
+    /// Part number for the part plan. Parts without a manufacturer SKU fall
+    /// back to the part name so the field is never left blank after a pick.
+    static func partNumber(for part: CatalogPart) -> String {
+        part.sku.isEmpty ? part.name : part.sku
+    }
+
+    /// Reference line placed in purchase request notes. Parts without a SKU
+    /// use the part name instead of an empty "SKU:" line.
+    static func purchaseNote(for part: CatalogPart) -> String {
+        part.sku.isEmpty ? "Part: \(part.name)" : "SKU: \(part.sku)"
+    }
 }

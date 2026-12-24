@@ -205,7 +205,7 @@ struct MeetingEditor: View {
                     Toggle(isOn: binding(for: member)) {
                         VStack(alignment: .leading, spacing: 1) {
                             Text(member.name)
-                            Text(member.role.capitalized).font(.caption).foregroundStyle(.secondary)
+                            Text(TeamRoles.title(member.role)).font(.caption).foregroundStyle(.secondary)
                         }
                     }
                     .disabled(!canEdit)

@@ -602,7 +602,7 @@ def main() -> int:
                     "struct LegalAgreementToggle", "struct LegalConsentGateView",
                     "By continuing, you agree to our", "Terms of Use", "Privacy Policy",
                     "Bundle.main.url(forResource:", "openURL(", "minHeight: 44",
-                    "legal-gate-agree", "legal-gate-decline", "legal-agree-toggle"])
+                    "init(document: LegalDocument)", "legal-gate-agree", "legal-gate-decline", "legal-agree-toggle"])
                 and all(token not in legal_views for token in
                         ["SFSafariViewController", "SafariView", "WKWebView", "WebLink", "github.com"]))
     audit.check("legal consent gate is shown at launch and skipped only for UI testing",
@@ -619,8 +619,8 @@ def main() -> int:
                 all(marker in team_source for marker in [
                     "CFBundleShortVersionString", "CFBundleVersion", "Legal & Support",
                     "LegalDocumentRow", "ContactSupportRow", "LegalDocument.privacy", "LegalDocument.terms",
-                    "settings-privacy-policy", "settings-terms", "settings-support", "settings-issue",
-                    "AppLinks.CONTACT_EMAIL"])
+                    "settings-privacy-policy", "settings-terms", "settings-support-guide",
+                    "settings-support", "settings-issue", "AppLinks.CONTACT_EMAIL"])
                 and old_repo not in team_source and canonical_repo not in team_source
                 and "github.com" not in team_source.lower())
     about_view = (root / "Features/Team/AboutView.swift").read_text(encoding="utf-8") \
@@ -691,20 +691,25 @@ def main() -> int:
                 and all("TeamRoles." in (root / name).read_text(encoding="utf-8")
                         for name in ["Core/Auth/AuthenticationViewModel.swift", "Core/Auth/AppleSignIn.swift",
                                      "Core/Auth/DeleteAccountView.swift", "Core/Data/SharedWorkspace.swift",
-                                     "Core/Data/TeamPortability.swift"]))
+                                     "Core/Data/TeamPortability.swift", "Features/Operations/MeetingViews.swift"]))
     audit.check("Firestore rules allow Mentor and Coach coordinators and invitation roles",
                 all(marker in rules for marker in [
                     "role(team) in ['admin', 'mentor', 'coach']; }",
                     "role(team) in ['admin', 'mentor', 'coach', 'member', 'scout']; }",
                     "value in ['member', 'scout', 'viewer', 'mentor', 'coach']; }",
                     "data.role in ['admin', 'mentor', 'coach']",
-                    "resource.data.role in ['mentor', 'coach', 'member', 'scout', 'viewer']"])
+                    "resource.data.role in ['mentor', 'coach', 'member', 'scout', 'viewer']",
+                    "affectedKeys().hasOnly(['name'])"])
                 and "'coach'" in rules)
     audit.check("display names are captured or derived instead of defaulting to Team member",
                 all(marker in view_model for marker in [
                     "resolvedDisplayName", "fallbackName(from:", "cleanedName(",
                     "authenticate(email: String, password: String, create: Bool, name: String? = nil)",
-                    "updateDisplayName(user.name, for: account)", "account.displayName != displayName"])
+                    "updateDisplayName(user.name, for: account)", "account.displayName != displayName",
+                    "SharedWorkspace(db: db, team: access, uid: current.id, displayName: current.name)"])
+                and all(marker in (root / "Core/Data/SharedWorkspace.swift").read_text(encoding="utf-8")
+                        for marker in ["displayName: String = \"\"", "syncOwnDisplayName(from:",
+                                       "updateData([\"name\": name])"])
                 and "testDisplayNamesUseEnteredNameOrEmailInsteadOfTeamMember" in tests_text
                 and "fallbackName(from:" in tests_text
                 and "testAcceptInviteAcceptsMentorAndCoachInvitations" in tests_text)
@@ -716,7 +721,10 @@ def main() -> int:
     audit.check("parts catalog picker covers major FTC vendors and feeds finance, procurement and part plan",
                 all(marker in catalog_text for marker in [
                     "struct CatalogPart", "estimatedCents", "enum PartsCatalog",
-                    "\"goBILDA\", \"REV Robotics\", \"AndyMark\", \"TETRIX\"", "static func search"])
+                    "\"goBILDA\", \"REV Robotics\", \"AndyMark\", \"TETRIX\"", "static func search",
+                    "static func partNumber(for", "static func purchaseNote(for"])
+                and "PartsCatalog.purchaseNote(for: part)" in procurement_text
+                and "PartsCatalog.partNumber(for: part)" in procurement_text
                 and all(marker in catalog_view for marker in [
                     "struct PartsCatalogPicker", "Parts Catalog", "Prices are USD list-price estimates",
                     "onSelect(part)", "searchable("])
@@ -725,7 +733,7 @@ def main() -> int:
                     "Add part from catalog", "Choose from parts catalog"])
                 and procurement_text.count("PartsCatalogPicker") >= 2
                 and procurement_text.count("Choose from parts catalog") >= 2
-                and all(marker in procurement_text for marker in ["applyCatalog", "SKU: "]))
+                and all(marker in procurement_text for marker in ["applyCatalog", "PartsCatalog.purchaseNote(for: part)"]))
     runbook_text = (store_docs / "submission-runbook.md").read_text(encoding="utf-8") \
         if (store_docs / "submission-runbook.md").is_file() else ""
     audit.check("submission runbook points to the guide's App Privacy tables",

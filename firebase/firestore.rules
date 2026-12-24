@@ -346,6 +346,11 @@ service cloud.firestore {
             && request.resource.data.active == false
             && request.resource.data.role == 'member'
             && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['active', 'role']))
+          || (own(uid) && resource.data.active == true
+            && request.resource.data.active == true
+            && request.resource.data.role == resource.data.role
+            && shortText(request.resource.data.name, 1, 120)
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name']))
           || (coordinator(team) && !own(uid) && invitationRole(resource.data.role)
             && request.resource.data.active == false
             && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['active']))

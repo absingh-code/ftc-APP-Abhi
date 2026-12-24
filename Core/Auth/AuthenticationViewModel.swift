@@ -997,7 +997,7 @@ final class AuthenticationViewModel {
         }
         closeWorkspace()
         do {
-            let shared = try SharedWorkspace(db: db, team: access, uid: current.id)
+            let shared = try SharedWorkspace(db: db, team: access, uid: current.id, displayName: current.name)
             if cachedMemberships, !shared.recordsReady {
                 shared.stop()
                 membershipError = "This workspace hasn’t been saved on this device yet. Connect and try again."
