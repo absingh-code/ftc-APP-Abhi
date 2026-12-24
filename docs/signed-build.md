@@ -188,6 +188,8 @@ You do not need a Mac for the App Store path. `.github/workflows/app-store.yml` 
 3. The workflow prepares the `.p8` key in a temporary folder, archives `FTCTeamHub` unsigned, ad-hoc signs the embedded frameworks and the app with `scripts/Device.entitlements` so Sign in with Apple survives export, cloud-signs the App Store IPA at `xcodebuild -exportArchive` with the `app-store-connect` export method and `Apple Distribution`, verifies the exported IPA (signature, nested framework signatures, Team ID, Sign in with Apple entitlement, provisioning profile) with `codesign` and `verify-ipa.py --signed`, uploads with `destination = upload`, and deletes the key at the end. The archive step must stay unsigned: XcodeGen writes `CODE_SIGN_IDENTITY = iPhone Developer` for the iOS app target, so a signed archive on a fresh runner asks Apple for an iOS App Development profile and a registered device.
 4. Download the `FTCTeamHub-app-store-<run number>` artifact to inspect the signed IPA, `sha256.txt`, `commit.txt`, `release.txt`, `codesign` output and logs.
 
+**Verified on 2026-12-24:** run `51501641803` (run 3, build 13, commit `7323020`) passed every step and uploaded `FTCTeamHub-2.0-13-app-store.ipa` to App Store Connect (artifact `FTCTeamHub-app-store-3`; 31,292,015 bytes; SHA-256 `6ee88559fca23c6f22a91daee6d225f0b842c22e410e9f698107b26921599349`; `verify-ipa.py --signed` PASS). The first run (`51493182234`) failed in the archive on a development-profile request. The second (`51498210424`, build 12) exported a valid signed IPA but stopped at the authority check because `codesign -dv` prints no `Authority=` lines on macOS 26.6; `7323020` uses `codesign -dvv`. The upload log warns that the archive has no dSYMs for five frameworks (FirebaseFirestoreInternal, absl, grpc, grpcpp, openssl_grpc) and that uploads need the iOS 27 SDK from April 2027; neither blocks the upload.
+
 The local scripted path above (`scripts/build-signed-ipa.sh` with `release-testing`) still builds an Ad Hoc IPA for registered devices. The App Store workflow does not replace physical-device testing: install the TestFlight build and run the matrix below before submission.
 
 ## 7. Install and verify
@@ -201,6 +203,7 @@ unzip -tq FTCTeamHub.ipa
 unzip -q FTCTeamHub.ipa -d /tmp/teamhub-signed
 codesign --verify --deep --strict /tmp/teamhub-signed/Payload/FTCTeamHub.app
 codesign -dv /tmp/teamhub-signed/Payload/FTCTeamHub.app
+codesign -dvv /tmp/teamhub-signed/Payload/FTCTeamHub.app  # prints the Authority chain (use this on macOS 26.6)
 codesign -d --entitlements :- /tmp/teamhub-signed/Payload/FTCTeamHub.app
 /usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' /tmp/teamhub-signed/Payload/FTCTeamHub.app/Info.plist
 ```
@@ -231,6 +234,7 @@ The entitlement output must contain `com.apple.developer.applesignin`, and the b
 | `Provisioning profile doesn't include the com.apple.developer.applesignin entitlement` | The App ID or profile was created before the capability. Recreate/regenerate the profile after enabling it. |
 | `No signing certificate ... found` | Add the correct Apple Development/Distribution certificate to the login keychain, or enable automatic signing. Run a development install once in Xcode before using the script. |
 | Xcode asks to trust a package plugin | Choose **Trust & Enable** for the pinned MLX plugin; the script uses `-skipPackagePluginValidation` for the reviewed dependency graph. |
+| `Authority=...` missing from `codesign -dv` output | On macOS 26.6 `-dv` prints only a short summary. Use `codesign -dvv` to print the certificate chain, as `scripts/build-app-store-ipa.sh` does. |
 | `Firebase configuration ... absent` / app shows config notice | Add `Resources/GoogleService-Info.plist` for the exact bundle ID. |
 | `The bundle ID does not match` / Google sign-in fails | Keep `com.wildcircuits36611.teamhub`; a different bundle ID needs a new Firebase iOS app, plist, and OAuth client. |
 | Ad Hoc IPA will not install | The device UDID is not in the profile, or the export used App Store/development instead of Release Testing/Ad Hoc. |
@@ -239,4 +243,4 @@ The entitlement output must contain `com.apple.developer.applesignin`, and the b
 
 ## Versioning
 
-The current source and release audit are pinned to `MARKETING_VERSION 2.0` and `CURRENT_PROJECT_VERSION 11`; CI builds `FTCTeamHub-2.0-11-unsigned.ipa`. A signed build from this tree carries the same `2.0 (11)` version. If you bump both in `project.yml` for a new distribution build, update the expected version/build in `scripts/static-audit.py`, regenerate the source manifest, and commit before archiving. Do not describe the old `release/` 1.5 (10) archives as containing 2.0.
+The current source and release audit are pinned to `MARKETING_VERSION 2.0` and `CURRENT_PROJECT_VERSION 11`; CI builds `FTCTeamHub-2.0-11-unsigned.ipa`. A signed build from this tree carries the same `2.0 (11)` version unless the workflow overrides the build number: the App Store workflow uses `10 + run number`, so run 3 uploaded `2.0 (13)`. If you bump both in `project.yml` for a new distribution build, update the expected version/build in `scripts/static-audit.py`, regenerate the source manifest, and commit before archiving. Do not describe the old `release/` 1.5 (10) archives as containing 2.0.

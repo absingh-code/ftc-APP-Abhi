@@ -301,7 +301,7 @@ These answers cover the app code, `Resources/PrivacyInfo.xcprivacy`, and the pri
 4. **Data Used to Track You:** add **no data types**. Do not add any row in this section. The app has no App Tracking Transparency prompt, no IDFA/AdSupport use, `NSPrivacyTracking = false`, and empty `NSPrivacyTrackingDomains` in `Resources/PrivacyInfo.xcprivacy`.
 5. **Data Linked to You:** for each row in Table A below, select **Add Data Type**, choose the category and data type, choose the purpose(s), and answer **"Is this data used for tracking?" → No**. Every row is linked to the user's account identity through the Firebase UID or sign-in provider identity.
 6. **Data Not Linked to You:** add the row in Table B below. Answer **"Is this data used for tracking?" → No**.
-7. Save and publish the privacy answers. Before publishing, generate the Xcode Privacy Report on the signed 2.0 (11) archive (**Product → Archive → Generate Privacy Report**) and confirm it lists the same data types.
+7. Save and publish the privacy answers. Before publishing, generate the Xcode Privacy Report on a local signed archive of 2.0 (**Product → Archive → Generate Privacy Report**) and confirm it lists the same data types.
 
 ### Table A — Data Linked to You
 
@@ -398,7 +398,8 @@ The repository template in [`docs/app-store/review-notes.md`](docs/app-store/rev
 - [ ] Replace the GitHub-hosted legal URLs in `Shared/AppLinks.swift` with your live Privacy Policy and Terms URLs (or confirm the GitHub URLs are acceptable to you) and update App Store Connect's Privacy Policy URL and Support URL.
 - [ ] Run `python scripts/static-audit.py --write-manifest` after any app-target source change, then `python scripts/swift-sanity.py` and `python scripts/static-audit.py`; both must pass.
 - [ ] Confirm CI passes on the commit you submit (unit, UI, emulator, static audit, unsigned IPAs).
-- [ ] Build the signed 2.0 (11) archive with the four Apple secrets, generate the Xcode Privacy Report, and compare it with Section 3.
+- [x] Build and upload the signed 2.0 (13) archive with the four Apple secrets: run `51501641803` (run 3, commit `7323020`) uploaded it to App Store Connect on 2026-12-24; the downloaded IPA passes `verify-ipa.py --signed`.
+- [ ] Generate the Xcode Privacy Report from a local signed archive and compare it with Section 3.
 - [x] Re-run the **App Store screenshots** workflow after the login footer, Settings legal rows, and Team Access footer changes: run `51435711687` on commit `c3f9b09`, 10 PNGs per set, 30 PNGs reviewed.
 - [ ] Upload the refreshed ten-screen sets from `docs/app-store/screenshots/` (6.3-inch iPhone medium required, 13-inch iPad required, 6.9-inch iPhone optional).
 - [ ] Complete App Privacy answers from Section 3, pricing Free, no in-app purchases, no ads, age rating, export compliance, and the review notes and demo accounts from Section 4.

@@ -15,10 +15,10 @@ This runbook is the shortest path from the current repository to a Team Hub buil
 | App source, unit tests, UI smoke tests, emulator rules | Done; app source frozen at `c3f9b09` | CI run `51422918880` on `2d59f85`: `firebase` passed 176/176, `film-ipa` passed, and the simulator job passed 39 unit-bundle tests (22 general including content safety + 2 native integration + 15 direct onboarding) and 14 UI smoke tests. Only `AppStoreScreenshotTests` failed on the Settings scroll; the fix in `c3f9b09` adds accessibility IDs and controlled drags, and the iPhone screenshot job on `c3f9b09` passed. The full CI rerun on `c3f9b09` was cancelled in the GitHub macOS queue. |
 | Live backend | Nearly done | `wild-circuits-team-hub` has Email/Password and Google providers, Firestore rules and index override deployed. App ID `com.wildcircuits36611.teamhub` (Sign in with Apple), Services ID `com.wildcircuits36611.teamhub.web` and the Sign in with Apple key are created; save the Firebase Apple provider fields in step 4. |
 | Privacy manifest and export-compliance key | Done | `Resources/PrivacyInfo.xcprivacy` and `ITSAppUsesNonExemptEncryption = false` in `Resources/Info.plist`. |
-| Signed release pipeline | Fixed; run 2 queued | `.github/workflows/app-store.yml` and `scripts/build-app-store-ipa.sh`. Run `51493182234` (run 1, commit `637609b`) lost attempt 1 to the GitHub macOS runner queue (cancelled after 15 minutes with no steps) and failed attempt 2 in `xcodebuild archive`: automatic signing asked Apple for an iOS App Development profile and the team has no registered devices. Commit `f279b68` archives unsigned, ad-hoc signs embedded frameworks and the app with the device entitlements, and cloud-signs at export. Run `51498210424` (run 2, build 12, commit `f279b68`) was dispatched with Upload checked. The four Apple secrets and the Firebase plist secret are set in GitHub (verified 2026-12-24). |
+| Signed release pipeline | **Done; build 2.0 (13) uploaded to App Store Connect** | `.github/workflows/app-store.yml` and `scripts/build-app-store-ipa.sh`. Run `51493182234` (run 1, commit `637609b`) lost attempt 1 to the GitHub macOS runner queue (cancelled after 15 minutes with no steps) and failed attempt 2 in `xcodebuild archive`: automatic signing asked Apple for an iOS App Development profile and the team has no registered devices. Commit `f279b68` archives unsigned, ad-hoc signs embedded frameworks and the app with the device entitlements, and cloud-signs at export. Run `51498210424` (run 2, build 12, commit `f279b68`) archived and exported a valid signed IPA but stopped at the `codesign -dv` authority check on macOS 26.6 (no `Authority=` lines, so nothing was uploaded). Commit `7323020` uses `codesign -dvv`. Run `51501641803` (run 3, build 13, commit `7323020`) passed every step and uploaded `FTCTeamHub-2.0-13-app-store.ipa` to App Store Connect on 2026-12-24 (artifact `FTCTeamHub-app-store-3`; SHA-256 `6ee88559…21599349`; `verify-ipa.py --signed` PASS, 29 checks). The four Apple secrets and the Firebase plist secret are set in GitHub (verified 2026-12-24). |
 | 6.9-inch iPhone, 6.3-inch iPhone and 13-inch iPad screenshots | Done and reviewed; upload in App Store Connect | Workflow run `51435711687` on commit `c3f9b09` (iPhone 17 Pro Max, iPhone 17 Pro, iPad Pro 13-inch (M5); iOS 26.5, Xcode 26.6; 10 PNGs per set, 30 total) in `docs/app-store/screenshots/`. New captures: `09-sign-in-legal-light` and `10-settings-about-light`; `02` and `08` refreshed. Provenance in [`screenshots/README.md`](screenshots/README.md). |
 | Paid Apple Developer Program membership | **Active** | Team ID copied; App ID `com.wildcircuits36611.teamhub` (with Sign in with Apple), Services ID `com.wildcircuits36611.teamhub.web` and the Sign in with Apple key are created. The App Store Connect Admin Team API key is created and the four GitHub secrets are set (verified 2026-12-24). |
-| App Store Connect app record, TestFlight and App Review | **In progress** | Confirm the app record from step 2 (platform iOS only, name `FTC Workspace`). Keep macOS unchecked; the app is offered on Apple silicon Macs as Designed for iPad. |
+| App Store Connect app record, TestFlight and App Review | **In progress** | The accepted upload confirms an app record exists for `com.wildcircuits36611.teamhub`; confirm the name is `FTC Workspace` and platform iOS only (keep macOS unchecked; the app is offered on Apple silicon Macs as Designed for iPad). Check **TestFlight** for build **2.0 (13)** after processing (about 10–30 minutes). |
 | Physical-device and live-account testing | **Not done** | Needs a signed TestFlight build. |
 
 Do **not** submit the 1.5 (10) archives in `release/`. They do not contain Team Hub 2.0, Sign in with Apple, account deletion, the live Firebase config or the recent design pass.
@@ -106,7 +106,7 @@ You do not need to open Xcode first. The signed workflow builds, verifies and up
 
 1. Open GitHub → **Actions** → **App Store signed release** → **Run workflow**.
 2. Keep **Upload the signed build to App Store Connect / TestFlight** checked.
-3. Leave **build number** blank. The workflow uses `10 + run number`, so every upload gets a unique build number (run 2 is build `12`). You can type a number to override it.
+3. Leave **build number** blank. The workflow uses `10 + run number`, so every upload gets a unique build number (run 3 was build `13`). You can type a number to override it.
 4. Start the workflow and wait 30–60 minutes.
 
 The workflow:
@@ -131,12 +131,13 @@ If the run fails:
 | `Your team has no devices from which to generate a provisioning profile` or `No profiles for 'com.wildcircuits36611.teamhub' were found ... iOS App Development` | Xcode tried to create a development profile. Runs on `f279b68` or later archive unsigned and cloud-sign at export; make sure the run uses `main` at `f279b68` or later. |
 | Missing secrets | Add all four secrets in step 3. |
 | Cloud signing permission error | Confirm the API key is a **Team Key** with the **Admin** role. Delete and recreate the key if it is an Individual key or has a lower role. |
+| `Authority=...` missing from `ipa-codesign.txt` on macOS 26.6 | `codesign -dv` prints only a short summary. Runs on `7323020` or later use `codesign -dvv`, which prints the certificate chain. |
 | No suitable application records were found | Create the App Store Connect app record in step 2 with the exact bundle ID. |
 | Entitlement or capability error | Finish step 4, then run the workflow again. Xcode regenerates the profile from the App ID. |
 
 ## 6. Test with TestFlight — You
 
-1. In App Store Connect → **TestFlight**, wait for the build to finish processing.
+1. In App Store Connect → **TestFlight**, open build **2.0 (13)** (uploaded by run `51501641803`) after it finishes processing (about 10–30 minutes).
 2. If App Store Connect asks about encryption, confirm that the app uses only exempt encryption. `Info.plist` already sets `ITSAppUsesNonExemptEncryption` to `false`.
 3. Add your Apple ID as an internal tester. Install Team Hub from TestFlight on an iPhone and an iPad running iOS/iPadOS 17 or later.
 4. Test these flows and record any failure:
