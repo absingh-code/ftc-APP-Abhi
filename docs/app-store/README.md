@@ -1,5 +1,7 @@
 # App Store Readiness Audit — Team Hub 2.0
 
+**Start here:** [`publish-2.0.md`](publish-2.0.md) is the single start-to-finish checklist from the current state to the live App Store release. This page is the readiness audit behind it.
+
 **Audit date:** 2026-12-24
 **Source version:** 2.0 (16), bundle ID `com.wildcircuits36611.teamhub`
 **Audited by:** source, rules, docs and asset review on Windows, plus GitHub Actions macOS build/test and screenshot results and live backend REST smoke tests. The owner has a paid Apple Developer account. No App Store Connect access was available to this audit; the App Store Connect listing and the Firebase Apple provider are still needed. The App Store Connect Admin Team API key is created and all four Apple signing secrets are set (verified via GitHub API on 2026-12-24).

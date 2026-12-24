@@ -224,6 +224,7 @@ def main() -> int:
         "docs/app-store/terms-of-use.md", "docs/app-store/support.md", "docs/app-store/app-store-listing.md",
         "docs/app-store/review-notes.md", "docs/app-store/submission-runbook.md",
         "docs/app-store/app-store-connect-listing.md",
+        "docs/app-store/publish-2.0.md",
         "APP_STORE_SUBMISSION_GUIDE.md",
         "Shared/AppLinks.swift", "Shared/LegalViews.swift", "Shared/TeamRoles.swift", "Shared/AIPrivacy.swift",
         "Core/Data/PartsCatalog.swift", "Features/Operations/PartsCatalogView.swift",
@@ -827,6 +828,14 @@ def main() -> int:
                     "Create and seed the two review demo accounts", "Override to Higher Age Rating",
                     "All Countries or Regions", "App Store software", "Sign-in required", "4,000 bytes",
                     "GitHub Actions"]))
+    publish_text = (store_docs / "publish-2.0.md").read_text(encoding="utf-8") \
+        if (store_docs / "publish-2.0.md").is_file() else ""
+    audit.check("publish-2.0 checklist is the single start-to-finish path from build 16 to the live release",
+                all(marker in publish_text for marker in [
+                    "2.0 (16)", "Re-run failed jobs", "privacy-policy.md", "support.md",
+                    "Sign in with Apple", "Create a Team", "App Privacy", "Override to Higher Age Rating",
+                    "4,000 bytes", "Submit to App Review", "Release This Version",
+                    "Make this app available on Apple Vision Pro", "Sign-In Information", "TestFlight"]))
     audit.check("review notes block fits App Store Connect's 4,000-byte limit and puts the second demo account in Notes",
                 notes_fence >= 0 and notes_close > notes_fence and 0 < notes_bytes <= 4000
                 and all(token in notes_block for token in ["<admin-email>", "<admin-password>", "<viewer-email>", "<viewer-password>", "<workspace-code>"])

@@ -6,9 +6,6 @@
 **Creator:** Aabheer Singh (FTC Team 36611 Wild Circuits)
 **Contact:** ftc36611@gmail.com
 
-> **App Store Connect note:** App Store Connect needs a public HTTPS URL for the Privacy Policy. Host this text as a web page outside the app before submission; the URL is only for the listing and reviewer. The app itself never opens GitHub or a web page for legal documents — it shows the bundled copy from `Resources/legal-*.md` inside the app.
-
-
 Team Hub is an independent team workspace app for FIRST Tech Challenge (FTC) teams, made and created by Aabheer Singh of FTC Team 36611 Wild Circuits. It is not affiliated with, sponsored by, or endorsed by FIRST or its partners. This policy explains what personal data the app processes, why, how it is shared, and the choices and rights you have. It applies to the app and to the public team workspace service that the app uses.
 
 Team Hub is **100% free**. There are no paid features, subscriptions, in-app purchases, ads, or cross-app tracking. **We do not sell your personal information, and we do not share it for cross-context behavioral advertising.**

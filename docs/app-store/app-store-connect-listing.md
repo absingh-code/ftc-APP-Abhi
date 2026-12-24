@@ -6,11 +6,13 @@
 
 This file gives the exact answer for each remaining App Store Connect field for version 2.0: build upload, App Privacy, age rating, pricing, availability, App Review Information, and the two review demo accounts. Enter real credentials and contact details **only in App Store Connect**. Values in angle brackets are placeholders; never commit passwords, phone numbers or verification links to this repository.
 
+**Start here:** [`publish-2.0.md`](publish-2.0.md) is the single start-to-finish checklist from the current state to the live release. Use this page for the exact answer to each field.
+
 ## At a glance
 
 | Field | Exact answer | Section |
 |---|---|---|
-| Build | **2.0 (16)** from `main` (app source `8a8623a`; later docs-only commits do not change the app). Upload with the **App Store signed release** workflow, run 6 (recommended), or with an Xcode archive. Use one path only. | 1 |
+| Build | **2.0 (16)** from `main` (app source `8a8623a`; later docs-only commits do not change the app). Upload with the **App Store signed release** workflow, run 6 (recommended; if a queued job is cancelled with no steps, click **Re-run failed jobs**), or with an Xcode archive. Use one path only. | 1 |
 | App Privacy | **11 data types linked to the user + 1 type not linked**; **no tracking**; no ads. | 2 |
 | Age rating | Select **User-Generated Content** and **Messaging and Chat** only; calculated rating **9+**; choose **Override to Higher Age Rating → 13+** because the Terms of Use require users to be 13 or older. Do not choose Made for Kids. | 3 |
 | Pricing | **Free**. Tax category: keep the default **App Store software**. No in-app purchases, subscriptions or ads. | 4 |
@@ -35,7 +37,7 @@ Use Xcode on the Mac (Option B in [`submission-runbook.md`](submission-runbook.m
 2. Open GitHub → **Actions** → **App Store signed release** → **Run workflow**.
 3. Select branch **`main`**. Keep **Upload the signed build to App Store Connect / TestFlight** checked. Leave **build number** blank (run 6 = `2.0 (16)`); you may also type `16`.
 4. Click **Run workflow** and wait 30–60 minutes.
-5. If the job is cancelled after about 15 minutes with **no steps**, click **Re-run failed jobs**. The build number stays 16. (Queued macOS jobs were cancelled in several earlier runs; the upload runs succeeded on a retry.)
+5. If the job is cancelled after about 15 minutes with **no steps**, click **Re-run failed jobs**. The build number stays 16. (Run 6 attempt 1 was cancelled in the queue with no steps on 2026-12-24, and a re-run was started. Earlier queued jobs were also cancelled; the upload runs succeeded on a retry. A new run would be run 7 = build 17 unless you type `16` in the build number box, so use **Re-run failed jobs** on run 6.)
 6. Confirm the run is green. Open artifact **`FTCTeamHub-app-store-6`** and check `release.txt` (uploaded to App Store Connect), `upload.log` (`Upload succeeded.`), `commit.txt` (equals `git rev-parse main` when you run the workflow; the app source is `8a8623a` plus any later docs-only commits) and `sha256.txt`.
 7. Wait 10–30 minutes, then open App Store Connect → **TestFlight** → iOS → **2.0 (16)**. If it shows **Missing Compliance**, answer the export question: the app uses only exempt encryption (`ITSAppUsesNonExemptEncryption = false` in `Info.plist`).
 
@@ -283,7 +285,7 @@ Goal: two working **email/password** accounts and one seeded workspace. Reviewer
 
 Steps 1 and 2 are the remaining blockers outside App Store Connect. Finish them before you submit.
 
-1. **Hosted legal pages and Apple sign-in (blockers):** (a) host [`privacy-policy.md`](privacy-policy.md) and [`support.md`](support.md) at public HTTPS URLs you can paste into App Store Connect (the app itself uses the bundled copies); (b) finish runbook step 4: save the Firebase Apple provider fields in `wild-circuits-team-hub` (Services ID, Team ID, Key ID, private key, return URL), then confirm **Sign in with Apple** works on build 2.0 (16). The review notes tell the reviewer that Apple sign-in is on the sign-in screen.
+1. **Hosted legal pages and Apple sign-in (blockers):** (a) use the two public links that already returned HTTP 200 on 2026-12-24: Privacy Policy URL `https://github.com/absingh-code/ftc-APP-Abhi/blob/main/docs/app-store/privacy-policy.md` and Support URL `https://github.com/absingh-code/ftc-APP-Abhi/blob/main/docs/app-store/support.md` (the app itself uses the bundled copies); (b) finish runbook step 4: save the Firebase Apple provider fields in `wild-circuits-team-hub` (Services ID, Team ID, Key ID, private key, return URL), then confirm **Sign in with Apple** works on build 2.0 (16). The review notes tell the reviewer that Apple sign-in is on the sign-in screen.
 2. **Demo accounts:** create and seed both accounts and the workspace (section 7), then rehearse them with the values you will submit.
 3. **Build 2.0 (16):** upload with GitHub Actions run 6 (section 1) or Xcode, not both. Confirm TestFlight shows **2.0 (16)** and answer **Missing Compliance** if shown (exempt encryption only).
 4. **Screenshots:** on the version 2.0 page, upload the ten images per set in filename order from `docs/app-store/screenshots/`: `iphone-medium/` (6.3-inch, required), `ipad/` (13-inch, required) and `iphone/` (6.9-inch, optional). Apple may show the sets in any order; assign each file to the matching display size.

@@ -1,5 +1,7 @@
 # App Store Submission Runbook — Team Hub 2.0
 
+**Start here:** [`publish-2.0.md`](publish-2.0.md) is the single start-to-finish checklist. This runbook keeps the detailed setup reference (Xcode fallback, API keys, TestFlight checks).
+
 **Prepared:** 2026-12-23 (updated 2026-12-24)
 **App:** Team Hub, version 2.0 (16) (source tree and next build; latest uploaded build 2.0 (15); the signed workflow sets build = 10 + run number, so run 6 also builds 16), bundle ID `com.wildcircuits36611.teamhub`
 **App Store name:** `FTC Workspace` (iOS only; iPhone and iPad)
