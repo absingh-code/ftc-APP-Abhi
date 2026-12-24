@@ -1,6 +1,6 @@
 # Timeline — From First Prototype to Team Hub 2.0
 
-All dates are 2026 author dates. Commit IDs point to the history preserved in this repository. Native and prototype IDs match upstream; classic-app IDs from `4da0966` onward are sanitized to redact a leaked Gemini API key (see `archive/README.md`). Screenshots in `docs/screenshots/` are the 23 real CI captures from the 2.0 (11) build; earlier eras, the prototype and the classic app have no captured UI screenshots in the upstream repositories. See [screenshots.md](screenshots.md) for the full, honest coverage matrix.
+All dates are 2026 author dates. Commit IDs point to the history preserved in this repository. Native and prototype IDs match upstream; classic-app IDs from `4da0966` onward are sanitized to redact a leaked Gemini API key (see `archive/README.md`). Screenshots in `docs/screenshots/` are the 24 real CI captures from the 2.0 (11) build; earlier eras, the prototype and the classic app have no captured UI screenshots in the upstream repositories. See [screenshots.md](screenshots.md) for the full, honest coverage matrix.
 
 ## Era 1 — First prototype (Sep 5–12): `FTC-wildcircuits/FTC-2026-2027`
 

@@ -2,6 +2,7 @@
 
 **Prepared:** 2026-12-23
 **App:** Team Hub, version 2.0 (11), bundle ID `com.wildcircuits36611.teamhub`
+**App Store name:** `FTC Workspace` (iOS only; iPhone and iPad)
 **Backend:** Firebase project `wild-circuits-team-hub` (live)
 **Repository:** [github.com/absingh-code/ftc-APP-Abhi](https://github.com/absingh-code/ftc-APP-Abhi)
 
@@ -11,13 +12,13 @@ This runbook is the shortest path from the current repository to a Team Hub buil
 
 | Area | Status | Evidence |
 |---|---|---|
-| App source, unit tests, UI smoke tests, emulator rules | Done | CI run `51397533743` on `5d0cfc9` (attempt 5): `simulator` passed the unit bundle (including the content safety test) and UI smoke tests, `firebase` passed 176/176 emulator tests, and `film-ipa` passed the Xcode 27 device build. The `ipa` job was cancelled in the GitHub macOS queue before it started. Use the signed workflow in step 5 for the release build. |
-| Live backend | Done | `wild-circuits-team-hub` has Email/Password and Google providers, Firestore rules and index override deployed. Apple provider still needs setup. |
+| App source, unit tests, UI smoke tests, emulator rules | Done; app source frozen at `c3f9b09` | CI run `51422918880` on `2d59f85`: `firebase` passed 176/176, `film-ipa` passed, and the simulator job passed 39 unit-bundle tests (22 general including content safety + 2 native integration + 15 direct onboarding) and 14 UI smoke tests. Only `AppStoreScreenshotTests` failed on the Settings scroll; the fix in `c3f9b09` adds accessibility IDs and controlled drags, and the iPhone screenshot job on `c3f9b09` passed. The full CI rerun on `c3f9b09` was cancelled in the GitHub macOS queue. |
+| Live backend | Nearly done | `wild-circuits-team-hub` has Email/Password and Google providers, Firestore rules and index override deployed. App ID `com.wildcircuits36611.teamhub` (Sign in with Apple), Services ID `com.wildcircuits36611.teamhub.web` and the Sign in with Apple key are created; save the Firebase Apple provider fields in step 4. |
 | Privacy manifest and export-compliance key | Done | `Resources/PrivacyInfo.xcprivacy` and `ITSAppUsesNonExemptEncryption = false` in `Resources/Info.plist`. |
-| Signed release pipeline | Added, not yet run with Apple credentials | `.github/workflows/app-store.yml` and `scripts/build-app-store-ipa.sh`. Only `FTCTEAMHUB_FIREBASE_PLIST_BASE64` is set in GitHub; the four Apple secrets in step 3 are still missing. |
-| 6.9-inch iPhone, 6.3-inch iPhone and 13-inch iPad screenshots | Done and reviewed; upload in App Store Connect | Workflow run `51369198643` on commit `69a2e42` (iPhone 17 Pro Max, iPhone 17 Pro, iPad Pro 13-inch (M5); iOS 26.5, Xcode 26.6; 8 PNGs per set) in `docs/app-store/screenshots/`; provenance in [`screenshots/README.md`](screenshots/README.md). |
-| Paid Apple Developer Program membership | **Active** | You have a paid Apple Developer account. Copy the Team ID from Membership Details and create the four GitHub secrets in step 3. |
-| App Store Connect app record, TestFlight and App Review | **Not done** | Needs the paid membership and the steps below. |
+| Signed release pipeline | Ready to run; not yet run | `.github/workflows/app-store.yml` and `scripts/build-app-store-ipa.sh`. The four Apple secrets and the Firebase plist secret are set in GitHub (verified 2026-12-24). |
+| 6.9-inch iPhone, 6.3-inch iPhone and 13-inch iPad screenshots | Done and reviewed; upload in App Store Connect | Workflow run `51435711687` on commit `c3f9b09` (iPhone 17 Pro Max, iPhone 17 Pro, iPad Pro 13-inch (M5); iOS 26.5, Xcode 26.6; 10 PNGs per set, 30 total) in `docs/app-store/screenshots/`. New captures: `09-sign-in-legal-light` and `10-settings-about-light`; `02` and `08` refreshed. Provenance in [`screenshots/README.md`](screenshots/README.md). |
+| Paid Apple Developer Program membership | **Active** | Team ID copied; App ID `com.wildcircuits36611.teamhub` (with Sign in with Apple), Services ID `com.wildcircuits36611.teamhub.web` and the Sign in with Apple key are created. The App Store Connect Admin Team API key is created and the four GitHub secrets are set (verified 2026-12-24). |
+| App Store Connect app record, TestFlight and App Review | **In progress** | Confirm the app record from step 2 (platform iOS only, name `FTC Workspace`). Keep macOS unchecked; the app is offered on Apple silicon Macs as Designed for iPad. |
 | Physical-device and live-account testing | **Not done** | Needs a signed TestFlight build. |
 
 Do **not** submit the 1.5 (10) archives in `release/`. They do not contain Team Hub 2.0, Sign in with Apple, account deletion, the live Firebase config or the recent design pass.
@@ -35,14 +36,16 @@ In [App Store Connect](https://appstoreconnect.apple.com/) → **Apps** → **+*
 
 | Field | Value |
 |---|---|
-| Platform | iOS |
-| App name | `Team Hub: FTC Workspace` (if taken, use `Team Hub: Robotics Workspace`) |
+| Platform | iOS only (do not tick macOS) |
+| App name | `FTC Workspace` (if taken, use `FTC Workspace: Team Hub`) |
 | Primary language | English (U.S.) |
 | Bundle ID | `com.wildcircuits36611.teamhub` (if it is not listed, create the App ID first in step 4) |
 | SKU | `wildcircuits-teamhub-2` (or another unique internal value) |
 | User access | Full Access |
 
 The app record must exist before the first upload from GitHub Actions. App Store Connect cannot create the record through the App Store Connect API.
+
+Select **iOS only**. Do not tick **macOS**: a separate macOS platform needs a macOS build and Mac screenshots. The iPad app is still offered on Apple silicon Macs through the Mac App Store as **Designed for iPad** (see Pricing and Availability → iPhone and iPad Apps on Apple Silicon Mac).
 
 ## 3. Create an App Store Connect API key and add GitHub secrets — You
 
@@ -68,13 +71,13 @@ On Windows PowerShell, create the base64 text for the last secret with the downl
 
 Paste it into `FTCTEAMHUB_ASC_PRIVATE_KEY_P8`. Delete the downloaded `.p8` from your Downloads folder after you store it safely in a password manager or another safe place outside the repository.
 
-The existing secret `FTCTEAMHUB_FIREBASE_PLIST_BASE64` is already set in GitHub and is optional. The tracked live Firebase client plist in `Resources/` is used when that secret is absent. The four Apple secrets must be added by you, the Apple account owner, because they come from your Apple login and two-factor authentication. Do not paste the `.p8` private key into chat, issues or commits. After you add all four secrets, you can trigger **App Store signed release** yourself or ask for it to be triggered and checked.
+The existing secret `FTCTEAMHUB_FIREBASE_PLIST_BASE64` is already set in GitHub and is optional. The tracked live Firebase client plist in `Resources/` is used when that secret is absent. All four Apple secrets are now set (verified 2026-12-24). Keep the `.p8` private key out of chat, issues and commits. You can now trigger **App Store signed release** (step 5).
 
 Never commit a `.p8`, `.p12`, `.mobileprovision` or service-account file. `python3 scripts/static-audit.py` rejects them.
 
 ## 4. Enable Sign in with Apple — You
 
-Sign in with Apple is required because the app also offers Google sign-in. The source code and entitlements are already present; the Apple App ID and Firebase provider must be enabled.
+Sign in with Apple is required because the app also offers Google sign-in. The source code and entitlements are already present. The App ID, Services ID and Sign in with Apple key are created; save the Firebase Apple provider fields below.
 
 ### Apple Developer portal
 
@@ -153,13 +156,13 @@ Use [`app-store-listing.md`](app-store-listing.md) for the name, subtitle, promo
 
 ### Screenshots
 
-Workflow run [`51369198643`](https://github.com/absingh-code/ftc-APP-Abhi/actions/runs/51369198643) on commit `69a2e42` (Xcode 26.6, iOS 26.5) ran `UITests/AppStoreScreenshotTests.swift` on iPhone 17 Pro Max (6.9-inch), iPhone 17 Pro (6.3-inch Dynamic Island medium) and iPad Pro 13-inch (M5), set the simulator clock to 9:41, and exported eight captures per device. The iPad job was cancelled while queued on attempt 1 (GitHub macOS capacity) and passed on attempt 2. All 24 PNGs were reviewed before commit; details are in [`screenshots/README.md`](screenshots/README.md). The files live in:
+Workflow run [`51435711687`](https://github.com/absingh-code/ftc-APP-Abhi/actions/runs/51435711687) on commit `c3f9b09` (Xcode 26.6, iOS 26.5) ran `UITests/AppStoreScreenshotTests.swift` on iPhone 17 Pro Max (6.9-inch), iPhone 17 Pro (6.3-inch Dynamic Island medium) and iPad Pro 13-inch (M5), set the simulator clock to 9:41, and exported ten captures per device: the eight earlier screens plus `09-sign-in-legal-light` (sign-in with the legal consent footer) and `10-settings-about-light` (Settings Legal & Support and About credit); `02-match-day-brief-dark` and `08-team-access-light` were refreshed. The iPhone job passed on attempt 2 (285.933 s), the medium iPhone job passed on attempt 4 (288.654 s), and the iPad job passed on attempt 5 (177.074 s); earlier queued jobs were cancelled after 15 minutes in the GitHub macOS runner queue. All 30 PNGs were reviewed before commit; details are in [`screenshots/README.md`](screenshots/README.md). The files live in:
 
-- `docs/app-store/screenshots/iphone/` — iPhone 17 Pro Max: 1320 × 2868 pixels (8 files)
-- `docs/app-store/screenshots/iphone-medium/` — iPhone 17 Pro: 1206 × 2622 pixels (8 files)
-- `docs/app-store/screenshots/ipad/` — iPad Pro 13-inch (M5): 2064 × 2752 pixels (8 files)
+- `docs/app-store/screenshots/iphone/` — iPhone 17 Pro Max: 1320 × 2868 pixels (10 files)
+- `docs/app-store/screenshots/iphone-medium/` — iPhone 17 Pro: 1206 × 2622 pixels (10 files)
+- `docs/app-store/screenshots/ipad/` — iPad Pro 13-inch (M5): 2064 × 2752 pixels (10 files)
 
-Upload the eight images of each set in filename order to the matching slots in App Store Connect. Apple's current screenshot specifications list the iPhone Dynamic Island **medium** display and the iPad **13-inch** display as required, so the 6.3-inch and iPad sets are the mandatory ones; the 6.9-inch large set is an optional additional set that showcases the largest screen. Review the current images again before upload and re-run the workflow after any UI change.
+Upload the ten images of each set in filename order to the matching slots in App Store Connect. Apple's current screenshot specifications list the iPhone Dynamic Island **medium** display and the iPad **13-inch** display as required, so the 6.3-inch and iPad sets are the mandatory ones; the 6.9-inch large set is an optional additional set that showcases the largest screen. Review the current images again before upload and re-run the workflow after any UI change.
 
 The captures use the labeled fixture workspace (`--ui-testing-workspace`, `--ui-testing-membership`) and contain no real student data. They show the real app UI in the simulator, not a signed build. Run **App Store screenshots** again after any UI change and replace the files.
 

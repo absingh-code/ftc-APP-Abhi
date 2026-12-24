@@ -313,7 +313,9 @@ def main() -> int:
                 and all(name in shots_test for name in [
                     "01-home-dark", "02-match-day-brief-dark", "03-hub-dark",
                     "04-invite-ready-dark", "05-team-chat-dark", "06-scouting-light",
-                    "07-work-tasks-light", "08-team-access-light", "--ui-testing-membership"]))
+                    "07-work-tasks-light", "08-team-access-light", "09-sign-in-legal-light",
+                    "10-settings-about-light", "--ui-testing-membership", "settings-privacy-policy",
+                    "settings-about", "settings-credit"]))
 
     stored_updated: list[str] = []
     for name in ["App", "Core", "Features", "Shared", "Previews"]:
@@ -815,6 +817,7 @@ def main() -> int:
     app_store_names = [
         "01-home-dark", "02-match-day-brief-dark", "03-hub-dark", "04-invite-ready-dark",
         "05-team-chat-dark", "06-scouting-light", "07-work-tasks-light", "08-team-access-light",
+        "09-sign-in-legal-light", "10-settings-about-light",
     ]
     app_store_sizes = {
         "iphone": {(1320, 2868), (1290, 2796), (1260, 2736)},

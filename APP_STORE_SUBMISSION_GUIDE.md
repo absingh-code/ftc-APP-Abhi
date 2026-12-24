@@ -1,6 +1,6 @@
 # Team Hub — App Store Submission Guide
 
-**App:** Team Hub: FTC Workspace (`com.wildcircuits36611.teamhub`), version 2.0 (11)
+**App:** FTC Workspace (`com.wildcircuits36611.teamhub`), version 2.0 (11)
 **Guide date:** December 23, 2026
 **App status:** 100% free. No subscriptions, in-app purchases, ads, or tracking. We do not sell personal information.
 
@@ -399,6 +399,7 @@ The repository template in [`docs/app-store/review-notes.md`](docs/app-store/rev
 - [ ] Run `python scripts/static-audit.py --write-manifest` after any app-target source change, then `python scripts/swift-sanity.py` and `python scripts/static-audit.py`; both must pass.
 - [ ] Confirm CI passes on the commit you submit (unit, UI, emulator, static audit, unsigned IPAs).
 - [ ] Build the signed 2.0 (11) archive with the four Apple secrets, generate the Xcode Privacy Report, and compare it with Section 3.
-- [ ] Re-run the **App Store screenshots** workflow after UI changes (the login footer, Settings legal rows, and Team Access footer changed in this pass) and upload the refreshed sets from `docs/app-store/screenshots/` (6.3-inch iPhone medium required, 13-inch iPad required, 6.9-inch iPhone optional).
+- [x] Re-run the **App Store screenshots** workflow after the login footer, Settings legal rows, and Team Access footer changes: run `51435711687` on commit `c3f9b09`, 10 PNGs per set, 30 PNGs reviewed.
+- [ ] Upload the refreshed ten-screen sets from `docs/app-store/screenshots/` (6.3-inch iPhone medium required, 13-inch iPad required, 6.9-inch iPhone optional).
 - [ ] Complete App Privacy answers from Section 3, pricing Free, no in-app purchases, no ads, age rating, export compliance, and the review notes and demo accounts from Section 4.
 - [ ] Complete a clean-device TestFlight walkthrough before submitting for review.

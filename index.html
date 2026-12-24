@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Team Hub — FTC Engineering Portfolio</title>
-<meta name="description" content="Team Hub engineering portfolio: three merged repositories, timeline, 24 real 2.0 CI screenshots, native SwiftUI app with the December 23 Obsidian & Titanium design pass, live shared backend, 176 emulator tests, 38 unit-bundle tests and App Store readiness audit.">
+<meta name="description" content="Team Hub engineering portfolio: three merged repositories, timeline, 24 real 2.0 CI screenshots, native SwiftUI app with the December 23 Obsidian & Titanium design pass, live shared backend, 176 emulator tests, 39 unit-bundle tests, 30 App Store screenshots and App Store readiness audit.">
 <meta name="theme-color" content="#0A0A0C">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230A0A0C'/%3E%3Cg fill='%23F4F4F5'%3E%3Cpath d='M12 21l8-8h6v46h-14z'/%3E%3Cpath d='M42 9h14v38l-8 8h-6z'/%3E%3Cpath d='M22 31l20-14v16l-20 14z'/%3E%3C/g%3E%3C/svg%3E">
 <style>
@@ -226,10 +226,10 @@
         <p class="lede">Three original repositories, 229 upstream commits, one native SwiftUI workspace for FIRST Tech Challenge teams. This portfolio explains how the app evolved, shows the real 2.0 CI captures, and tracks the app from coordinator-only finance privacy to a live shared backend, direct onboarding tests, a bespoke design system and App Store preparation.</p>
         <div class="pills">
           <span class="pill good">176/176 emulator tests</span>
-          <span class="pill good">38 unit + 2 native + 14 UI tests</span>
+          <span class="pill good">39 unit-bundle + 14 UI tests</span>
           <span class="pill">2.0 (11) CI build</span>
           <span class="pill">Bespoke Dec 21 redesign</span>
-          <span class="pill warn">Signed build pending Apple Developer</span>
+          <span class="pill warn">Signed build not yet run</span>
         </div>
         <div class="cta-row">
           <a class="btn primary" href="#timeline">View timeline</a>
@@ -347,7 +347,7 @@
         <div class="when">AFTER 1.5<br>COMPILED IN 2.0 CI</div>
         <div class="body">
           <h3>Apple Sign-In and account lifecycle</h3>
-          <p>Official Sign in with Apple button, hashed nonce exchange, provider-aware reauthentication, in-app account deletion with sole-administrator handoff, invite cancellation, local cleanup retry journal and Apple token revocation. Compiled in the unsigned 2.0 CI build; still requires paid Apple Developer membership, the Apple capability/provider and a signed build for live testing.</p>
+          <p>Official Sign in with Apple button, hashed nonce exchange, provider-aware reauthentication, in-app account deletion with sole-administrator handoff, invite cancellation, local cleanup retry journal and Apple token revocation. Compiled in the unsigned 2.0 CI build; the paid membership, App ID capability and Sign in with Apple key are ready, while the Firebase Apple provider and a signed build are still needed for live testing.</p>
           <div class="chips"><span class="tag">Sign in with Apple</span><span class="tag">Delete Account</span><span class="tag">Handoff</span></div>
         </div>
       </article>
@@ -421,7 +421,7 @@
     </div>
     <div class="gallery" id="gallery"></div>
     <div class="callout">
-      <strong>Honest gaps:</strong> no UI screenshots are committed for the Sep–Oct prototype or classic app. The 24 captures show the redesigned 2.0 UI on one device size (iPhone 17 Pro, iOS 26.2), including the launch splash, Hub, the invite sheet, Team Access Join/Create and the Appearance studio with Cobalt. They do not include the splash in motion, the dark studio, the Signal or Emerald accents, other surface modes, Operations, live-account screens or any device, iPad, compact iPhone, landscape or VoiceOver view. App Store screenshots must still be captured from the signed build. See <code>portfolio/screenshots.md</code> and <code>docs/screenshots/README.md</code>.
+      <strong>Honest gaps:</strong> no UI screenshots are committed for the Sep–Oct prototype or classic app. The 24 captures show the redesigned 2.0 UI on one device size (iPhone 17 Pro, iOS 26.2), including the launch splash, Hub, the invite sheet, Team Access Join/Create and the Appearance studio with Cobalt. They do not include the splash in motion, the dark studio, the Signal or Emerald accents, other surface modes, Operations, live-account screens or any device, iPad, compact iPhone, landscape or VoiceOver view. The separate App Store sets add ten screens on iPhone 17 Pro Max, iPhone 17 Pro and iPad Pro 13-inch (M5) (run 51435711687 on commit c3f9b09; 30 PNGs) and include the sign-in legal footer and Settings About credit; they are simulator captures, not signed-build captures. See <code>portfolio/screenshots.md</code> and <code>docs/screenshots/README.md</code>.
     </div>
   </section>
 
@@ -478,7 +478,7 @@
       <div>
         <p class="eyebrow">Apple App Store</p>
         <h2>Readiness verdict: not ready to submit yet</h2>
-        <p>The 2.0 app now compiles and passes tests on macOS CI, the shared backend <code>wild-circuits-team-hub</code> is live and smoke-tested, and two unsigned 2.0 (11) IPAs are verified. Remaining work needs paid Apple Developer signing, live device/account tests, submission screenshots and App Store Connect.</p>
+        <p>The 2.0 app compiles and passes tests on macOS CI, the shared backend <code>wild-circuits-team-hub</code> is live and smoke-tested, two unsigned 2.0 (11) IPAs are verified, and three 10-screen App Store screenshot sets (30 PNGs) are captured and reviewed. The paid Apple Developer membership is active and the API key and GitHub secrets are set. Remaining work: Firebase Apple provider, App Store Connect record and listing, signed build and upload, live device/account tests and App Review.</p>
       </div>
     </div>
     <div class="verdict">
@@ -501,10 +501,10 @@
       <article class="card no">
         <h3><span class="dot no"></span>Still required before submission</h3>
         <ul>
-          <li>Join the Apple Developer Program (Hack Club Cider grant or paid); enable Sign in with Apple capability and Firebase Apple provider; signed archive with distribution profile.</li>
+          <li>Paid Apple Developer membership active; App ID with Sign in with Apple, Services ID, Sign in with Apple key, App Store Connect Admin Team API key and four GitHub Actions secrets set (verified 2026-12-24). Remaining: Firebase Apple provider, App Store Connect record/listing (<code>FTC Workspace</code>, iOS only), signed archive with distribution profile, upload and App Review.</li>
           <li>Device/TestFlight matrix: interactive Google/Apple/email sign-in, verification email, password reset, team creation, invites, roles, finance denial, account deletion, offline, camera, film, MLX, VoiceOver/large text, iPad.</li>
           <li>Verify tab bar clearance, large text and VoiceOver on a signed physical device.</li>
-          <li>App Store screenshots for required iPhone and iPad sizes from the signed build (the 24 CI captures are internal simulator evidence); also capture the splash transition in motion, the dark Appearance studio, the Signal and Emerald accents, Operations, live-account screens and iPad/compact layouts.</li>
+          <li>Upload the committed App Store screenshots (30 PNGs: iPhone 17 Pro Max, iPhone 17 Pro and iPad Pro 13-inch (M5); run <code>51435711687</code>) to App Store Connect; the 6.3-inch iPhone medium and 13-inch iPad sets are required, and the 6.9-inch set is optional. The 24 internal CI captures remain simulator evidence. Also capture the splash transition in motion, the dark Appearance studio, the Signal and Emerald accents, Operations, live-account screens and compact/landscape layouts.</li>
           <li>App Store Connect metadata, App Privacy answers, age rating, export compliance, demo reviewer accounts, TestFlight and Xcode privacy report.</li>
           <li>Enable App Check; migrate legacy finance records only if importing old <code>records</code> data.</li>
         </ul>
@@ -549,7 +549,7 @@ open FTCTeamHub.xcodeproj
         <p style="margin-top:10px">No Firebase file download is needed. The live public client config is tracked in <code>Resources/GoogleService-Info.plist</code>.</p>
         <p style="margin-top:12px">Full signed-export steps: <code>docs/signed-build.md</code>. Build and emulator verification: <code>docs/release.md</code>.</p>
         <div class="kicker" style="margin-top:18px">Current evidence</div>
-        <p>176/176 Firestore/Auth emulator tests pass · CI run <code>51236013009</code> on commit <code>07595fb</code> passes all four jobs: 38 unit-bundle tests (21 general + 2 native integration + 15 direct onboarding) and 14 UI tests (including <code>testLaunchSplash</code>) pass, two unsigned 2.0 (11) IPAs are built and verified with <code>verify-ipa.py</code>, and the 24 screenshots are from run <code>51236013009</code> · Swift sanity passes (68 files, 257 types, 24 models, 52 views) · static audit 0 failures (79-file 2.0 manifest, incl. slim brand mark, obsidian launch splash, launch-only gradients, tilt-free press feedback, monochrome default, tokens, studio, onboarding seam, URL scheme, vector <code>GoogleGlyph</code> sign-in button, Hub <code>HubArea</code> navigation guard, split Team Access/studio tests, studio drag and tab-bar assertion, no decorative gradients/glows/sparkle icons, Home pull-to-refresh and the Home loading skeleton/error Retry) · app icon regenerated with <code>scripts/make-app-icon.py</code> · live backend REST smoke test passed.</p>
+        <p>176/176 Firestore/Auth emulator tests pass · CI run <code>51422918880</code> on commit <code>2d59f85</code> passed 39 unit-bundle tests (22 general including content safety + 2 native integration + 15 direct onboarding), 14 UI tests, 176/176 emulator tests and the <code>film-ipa</code> build; only the Settings App Store screenshot test failed, and <code>c3f9b09</code> fixed it · App Store screenshot run <code>51435711687</code> on <code>c3f9b09</code> exported 10 screens per device (30 PNGs), including the sign-in legal footer and Settings About credit · the 24 internal captures are from run <code>51236013009</code> · Swift sanity passes (73 files, 271 types, 24 models, 55 views) · static audit 0 failures (84-file 2.0 manifest, incl. slim brand mark, obsidian launch splash, launch-only gradients, tilt-free press feedback, monochrome default, tokens, studio, onboarding seam, URL scheme, vector <code>GoogleGlyph</code> sign-in button, Hub <code>HubArea</code> navigation guard, split Team Access/studio tests, studio drag and tab-bar assertion, no decorative gradients/glows/sparkle icons, Home pull-to-refresh, About creator credit and the Home loading skeleton/error Retry) · app icon regenerated with <code>scripts/make-app-icon.py</code> · live backend REST smoke test passed.</p>
       </div>
     </div>
   </section>
@@ -568,7 +568,7 @@ open FTCTeamHub.xcodeproj
       <a href="portfolio/commit-history.md">Commit ledger</a> ·
       <a href="portfolio/screenshots.md">Screenshots</a> ·
       <a href="docs/app-store/README.md">App Store audit</a><br>
-      Live repo: <a href="https://github.com/absingh-code/ftc-APP-Abhi">github.com/absingh-code/ftc-APP-Abhi</a> · Updated 2026-12-21
+      Live repo: <a href="https://github.com/absingh-code/ftc-APP-Abhi">github.com/absingh-code/ftc-APP-Abhi</a> · Updated 2026-12-24
     </div>
   </div>
 </footer>

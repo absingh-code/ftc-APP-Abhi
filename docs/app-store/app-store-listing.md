@@ -1,12 +1,13 @@
 # App Store Connect Listing Draft — Team Hub
 
-This is a draft for macOS / App Store Connect submission. Verify every field against the final signed 2.0 build before submitting.
+This is a draft for iOS / App Store Connect submission (iPhone, iPad, and Apple silicon Macs as Designed for iPad). Verify every field against the final signed 2.0 build before submitting.
 
 ## App information
 
 | Field | Draft value |
 |---|---|
-| App name (30 characters max) | `Team Hub: FTC Workspace` |
+| App name (30 characters max) | `FTC Workspace` |
+| Platform | iOS only (do not tick macOS; the iPad app runs on Apple silicon Macs as Designed for iPad) |
 | Subtitle (30 characters max) | `Robotics team command center` |
 | Bundle ID | `com.wildcircuits36611.teamhub` |
 | Version / build | `2.0 (11)` |
@@ -17,7 +18,7 @@ This is a draft for macOS / App Store Connect submission. Verify every field aga
 | Ads | None |
 | Tracking | None |
 | Minimum iOS | 17.0 |
-| Devices | iPhone and iPad (universal) |
+| Devices | iPhone and iPad (universal); also offered on Apple silicon Macs as Designed for iPad |
 | Sign-in required | Yes for the team workspace; public FTC data is supporting context inside a workspace and there is no anonymous standalone section. Demo account needed for App Review |
 | Privacy Policy URL | `https://github.com/absingh-code/ftc-APP-Abhi/blob/main/docs/app-store/privacy-policy.md` |
 | Terms of Use URL (in-app and support page) | `https://github.com/absingh-code/ftc-APP-Abhi/blob/main/docs/app-store/terms-of-use.md` |
@@ -75,7 +76,7 @@ Sign in with Apple, Google or email. iOS 17 or later. Team Hub is an independent
 
 ## Screenshots
 
-The `App Store screenshots` workflow (`UITests/AppStoreScreenshotTests.swift`) captures eight fixture-backed screens in filename order on three simulators. Workflow run `51369198643` (commit `69a2e42`, Xcode 26.6, iOS 26.5) captured the reviewed images committed in `docs/app-store/screenshots/` on iPhone 17 Pro Max, iPhone 17 Pro and iPad Pro 13-inch (M5):
+The `App Store screenshots` workflow (`UITests/AppStoreScreenshotTests.swift`) captures ten fixture-backed screens in filename order on three simulators. Workflow run `51435711687` (commit `c3f9b09`, Xcode 26.6, iOS 26.5) captured the reviewed images committed in `docs/app-store/screenshots/` on iPhone 17 Pro Max, iPhone 17 Pro and iPad Pro 13-inch (M5):
 
 1. `01-home-dark` — Home with next match and quick actions.
 2. `02-match-day-brief-dark` — Match Day Brief with a scouting assignment.
@@ -84,7 +85,9 @@ The `App Store screenshots` workflow (`UITests/AppStoreScreenshotTests.swift`) c
 5. `05-team-chat-dark` — Team Chat.
 6. `06-scouting-light` — Match Draft scouting form.
 7. `07-work-tasks-light` — Work tasks.
-8. `08-team-access-light` — Team Access join/create.
+8. `08-team-access-light` — Team Access join/create with the legal consent footer.
+9. `09-sign-in-legal-light` — Sign-in with Apple, Google and email buttons plus the legal consent footer.
+10. `10-settings-about-light` — Settings with Legal & Support rows and the About Team Hub creator credit.
 
 Required sets:
 
@@ -92,7 +95,7 @@ Required sets:
 - **iPhone (optional):** 6.9-inch large display (1320×2868, 1290×2796 or 1260×2736), saved under `docs/app-store/screenshots/iphone/`.
 - **iPad (required while the app declares iPad support):** 13-inch display (2064×2752 or 2048×2732), saved under `docs/app-store/screenshots/ipad/`.
 
-The 24 captures in `docs/screenshots/` are internal iPhone 17 Pro (1206×2622, iOS 26.2) evidence and are not the submission set. The workflow validates the exact pixel sizes and rejects any image that App Store Connect would not accept. The captures show the real app UI in the simulator with the labeled fixture workspace (`--ui-testing-workspace`, `--ui-testing-membership`); the fixture match is scheduled for tomorrow at 16:30 America/New_York (Dec 24, 2026 in these captures) with opponents #1234 Riverbots and #5678 Northside Nerds. No real student data is used. All 24 PNGs were visually reviewed; provenance is in [`screenshots/README.md`](screenshots/README.md). Re-run the workflow and replace all sets after any UI change.
+The 24 captures in `docs/screenshots/` are internal iPhone 17 Pro (1206×2622, iOS 26.2) evidence and are not the submission set. The workflow validates the exact pixel sizes and rejects any image that App Store Connect would not accept. The captures show the real app UI in the simulator with the labeled fixture workspace (`--ui-testing-workspace`, `--ui-testing-membership`); the fixture match is scheduled for tomorrow at 16:30 America/New_York (Dec 24, 2026 in these captures) with opponents #1234 Riverbots and #5678 Northside Nerds. No real student data is used. All 30 PNGs were visually reviewed; provenance is in [`screenshots/README.md`](screenshots/README.md). Re-run the workflow and replace all sets after any UI change.
 
 ## Age rating and content
 
