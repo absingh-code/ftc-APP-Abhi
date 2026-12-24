@@ -13,7 +13,7 @@ Checked against [cider.hackclub.com](https://cider.hackclub.com/) and the `hackc
 | Data management system | Met: Firebase Auth + Firestore with offline SwiftData projection and rules; live shared project `wild-circuits-team-hub`, smoke-tested through REST. |
 | External API or advanced feature | Met: FTCScout competition API, on-device Apple Foundation Models / optional MLX assistant, camera/QR and film workflows in source. |
 | Clean, user-friendly design | 2.0 CI captures and the design system in `docs/design-system.md`; Robot Issue tab bar clearance is fixed and verified; Home and Hub use the same inset, and iPad layout plus device verification still need work before App Store screenshots. |
-| Demo, TestFlight and video | **User action:** submit the demo form, record a short demo video, post in `#ship`, and add the TestFlight link after a signed build exists. No signed TestFlight build exists yet because it needs paid Apple Developer membership. |
+| Demo, TestFlight and video | **User action:** submit the demo form, record a short demo video, post in `#ship`, and add the TestFlight link. The paid membership is active and build 2.0 (13) was uploaded to App Store Connect / TestFlight on 2026-12-24 (run `51501641803`); add the public TestFlight link once Apple finishes processing and the build is available to testers. |
 
 ## Cider submission steps (user actions)
 
@@ -57,5 +57,5 @@ Checked against [cider.hackclub.com](https://cider.hackclub.com/) and the `hackc
 
 ## Current blockers owned by this repository vs. the user
 
-- **Repository/CI side done:** live backend, rules/index override, SwiftData timestamp fix, Accessibility XXXL sign-in fix, passing CI build/tests, verified unsigned 2.0 IPAs, 2.0 simulator screenshots, privacy manifest and App Store docs. The tab bar clearance and no-setup Firebase config are fixed in source and CI.
-- **User/platform side required:** Hackatime hours, Cider demo form, demo video, `#ship` post and Cider PR; Apple Developer enrollment and 2FA; Sign in with Apple capability/provider; signed build, TestFlight, App Store Connect record, App Review.
+- **Repository/CI side done:** live backend, rules/index override, SwiftData timestamp fix, Accessibility XXXL sign-in fix, passing CI build/tests, verified unsigned 2.0 IPAs, 2.0 simulator screenshots, privacy manifest and App Store docs, and the signed 2.0 (13) upload to App Store Connect (run `51501641803`, commit `7323020`, 2026-12-24). The tab bar clearance and no-setup Firebase config are fixed in source and CI.
+- **User/platform side required:** Hackatime hours, Cider demo form, demo video, `#ship` post and Cider PR; TestFlight link and tester install of build 2.0 (13); Sign in with Apple Firebase provider; App Store Connect listing, screenshot upload, device tests and App Review.

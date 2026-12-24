@@ -1,7 +1,7 @@
 # App Store Submission Runbook — Team Hub 2.0
 
 **Prepared:** 2026-12-23
-**App:** Team Hub, version 2.0 (11), bundle ID `com.wildcircuits36611.teamhub`
+**App:** Team Hub, version 2.0 (13) (source tree 2.0 (11); the workflow sets build = 10 + run number), bundle ID `com.wildcircuits36611.teamhub`
 **App Store name:** `FTC Workspace` (iOS only; iPhone and iPad)
 **Backend:** Firebase project `wild-circuits-team-hub` (live)
 **Repository:** [github.com/absingh-code/ftc-APP-Abhi](https://github.com/absingh-code/ftc-APP-Abhi)
@@ -19,7 +19,7 @@ This runbook is the shortest path from the current repository to a Team Hub buil
 | 6.9-inch iPhone, 6.3-inch iPhone and 13-inch iPad screenshots | Done and reviewed; upload in App Store Connect | Workflow run `51435711687` on commit `c3f9b09` (iPhone 17 Pro Max, iPhone 17 Pro, iPad Pro 13-inch (M5); iOS 26.5, Xcode 26.6; 10 PNGs per set, 30 total) in `docs/app-store/screenshots/`. New captures: `09-sign-in-legal-light` and `10-settings-about-light`; `02` and `08` refreshed. Provenance in [`screenshots/README.md`](screenshots/README.md). |
 | Paid Apple Developer Program membership | **Active** | Team ID copied; App ID `com.wildcircuits36611.teamhub` (with Sign in with Apple), Services ID `com.wildcircuits36611.teamhub.web` and the Sign in with Apple key are created. The App Store Connect Admin Team API key is created and the four GitHub secrets are set (verified 2026-12-24). |
 | App Store Connect app record, TestFlight and App Review | **In progress** | The accepted upload confirms an app record exists for `com.wildcircuits36611.teamhub`; confirm the name is `FTC Workspace` and platform iOS only (keep macOS unchecked; the app is offered on Apple silicon Macs as Designed for iPad). Check **TestFlight** for build **2.0 (13)** after processing (about 10–30 minutes). |
-| Physical-device and live-account testing | **Not done** | Needs a signed TestFlight build. |
+| Physical-device and live-account testing | **Not done** | Install build 2.0 (13) from TestFlight (uploaded on 2026-12-24; processing) and run the matrix in step 6. |
 
 Do **not** submit the 1.5 (10) archives in `release/`. They do not contain Team Hub 2.0, Sign in with Apple, account deletion, the live Firebase config or the recent design pass.
 
