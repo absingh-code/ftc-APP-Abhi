@@ -157,8 +157,9 @@ unzip -tq "$ipa" | tee "$release/unzip.txt"
 verification="$(mktemp -d)"
 unzip -q "$ipa" -d "$verification"
 exported_app="$verification/Payload/FTCTeamHub.app"
+## -dvv prints the certificate chain (Authority lines); -dv prints only a short summary.
 codesign --verify --deep --strict "$exported_app"
-codesign -dv "$exported_app" > "$release/ipa-codesign.txt" 2>&1
+codesign -dvv "$exported_app" > "$release/ipa-codesign.txt" 2>&1
 grep -Fx "TeamIdentifier=$team" "$release/ipa-codesign.txt"
 grep -Eq '^Authority=(Apple Distribution|iPhone Distribution)' "$release/ipa-codesign.txt"
 codesign -d --entitlements :- "$exported_app" > "$release/ipa-entitlements.plist" 2>/dev/null
@@ -166,7 +167,7 @@ grep -q 'com.apple.developer.applesignin' "$release/ipa-entitlements.plist"
 if [[ -d "$exported_app/Frameworks" ]]; then
   while IFS= read -r -d '' nested; do
     codesign --verify --strict "$nested"
-    codesign -dv "$nested" > "$release/ipa-nested-codesign.txt" 2>&1
+    codesign -dvv "$nested" > "$release/ipa-nested-codesign.txt" 2>&1
     grep -Fx "TeamIdentifier=$team" "$release/ipa-nested-codesign.txt"
     grep -Eq '^Authority=(Apple Distribution|iPhone Distribution)' "$release/ipa-nested-codesign.txt"
   done < <(find "$exported_app/Frameworks" -depth \( -name '*.framework' -o -name '*.dylib' -o -name '*.appex' -o -name '*.xpc' \) -print0)
