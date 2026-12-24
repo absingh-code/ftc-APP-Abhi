@@ -23,10 +23,12 @@ fi
 status=0
 ## MLX upstream uses a build-tool plugin; CI has no interactive approval prompt.
 # Limit this invocation to the pinned, reviewed project dependencies.
+## The App Store screenshot capture visits 10 screens and can take about 3.5-4 minutes;
+## a 180 s allowance killed it after the last capture on a slow CI runner (run 51538465792).
 xcodebuild -skipPackagePluginValidation -project FTCTeamHub.xcodeproj -scheme FTCTeamHub \
   -destination "platform=iOS Simulator,id=$device" -resultBundlePath "$result" \
   -parallel-testing-enabled NO -test-timeouts-enabled YES \
-  -default-test-execution-time-allowance 180 CODE_SIGNING_ALLOWED=YES CODE_SIGN_IDENTITY=- \
+  -default-test-execution-time-allowance 420 CODE_SIGNING_ALLOWED=YES CODE_SIGN_IDENTITY=- \
   test 2>&1 | tee build/test/xcodebuild-test.log || status=$?
 
 xcrun xcresulttool export attachments --path "$result" --output-path build/test/screenshots || true

@@ -57,7 +57,7 @@ Outputs:
 - Commit: `build/release/commit.txt`
 - Build log: `build/release/xcodebuild.log`
 
-`test-ios.sh` picks the newest available iPhone runtime, or `FTCTEAMHUB_SIMULATOR_RUNTIME` (for example `iOS-26-2`), runs unit and UI tests, and exports screenshot attachments to `build/test/screenshots`.
+`test-ios.sh` picks the newest available iPhone runtime, or `FTCTEAMHUB_SIMULATOR_RUNTIME` (for example `iOS-26-2`), runs unit and UI tests, and exports screenshot attachments to `build/test/screenshots`. The per-test execution allowance is 420 seconds so the 10-screen App Store screenshot capture test can finish on slow CI runners.
 
 ## Verify the 2.0 source tree without Xcode
 
