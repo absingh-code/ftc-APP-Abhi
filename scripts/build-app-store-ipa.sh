@@ -3,6 +3,10 @@ set -euo pipefail
 
 # Build a signed App Store Connect IPA with Xcode cloud signing.
 #
+# The archive is unsigned. Xcode cloud signing creates the App Store
+# distribution signature and profile during export. This needs no registered
+# device and no local distribution certificate.
+#
 # Required environment:
 #   FTCTEAMHUB_APPLE_TEAM_ID    10-character Apple Developer team ID
 #   FTCTEAMHUB_ASC_KEY_ID       App Store Connect API key ID (Team Key, Admin role)
@@ -101,10 +105,14 @@ auth_flags=(
   -authenticationKeyIssuerID "$issuer"
 )
 
+## Archive unsigned. XcodeGen writes CODE_SIGN_IDENTITY=iPhone Developer for iOS app
+## targets, so a signed archive on a fresh runner asks Apple for a development
+## profile and a registered device. Cloud signing happens at export below.
 ## MLX upstream uses a build-tool plugin; CI has no interactive approval prompt.
 # Limit this invocation to the pinned, reviewed project dependencies.
 xcodebuild -skipPackagePluginValidation -project FTCTeamHub.xcodeproj -scheme FTCTeamHub -configuration Release \
-  -destination 'generic/platform=iOS' -archivePath "$archive" "${build_settings[@]}" "${auth_flags[@]}" \
+  -destination 'generic/platform=iOS' -archivePath "$archive" "${build_settings[@]}" \
+  CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
   archive 2>&1 | tee "$release/archive.log"
 
 app="$archive/Products/Applications/FTCTeamHub.app"
@@ -115,15 +123,24 @@ test -d "$app" || {
 version="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$app/Info.plist")"
 build="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' "$app/Info.plist")"
 test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$app/Info.plist")" = "$expected_bundle"
-codesign --verify --deep --strict "$app"
-codesign -dv "$app" > "$release/archive-codesign.txt" 2>&1
-grep -Fx "TeamIdentifier=$team" "$release/archive-codesign.txt"
-grep -Eq '^Authority=(Apple Distribution|iPhone Distribution)' "$release/archive-codesign.txt"
-codesign -d --entitlements :- "$app" > "$release/archive-entitlements.plist" 2>/dev/null
-grep -q 'com.apple.developer.applesignin' "$release/archive-entitlements.plist"
 test -f "$app/PrivacyInfo.xcprivacy"
 test -f "$app/GoogleService-Info.plist"
 
+## Export keeps only entitlements that already exist in a signature. Ad-hoc sign
+## embedded code and then the app with the device entitlements so Sign in with
+## Apple survives the distribution re-sign at export.
+if [[ -d "$app/Frameworks" ]]; then
+  while IFS= read -r -d '' nested; do
+    codesign --force --sign - "$nested"
+  done < <(find "$app/Frameworks" -depth \( -name '*.framework' -o -name '*.dylib' -o -name '*.appex' -o -name '*.xpc' \) -print0)
+fi
+codesign --force --sign - --entitlements scripts/Device.entitlements "$app"
+codesign --verify --strict "$app"
+codesign -d --entitlements :- "$app" > "$release/archive-entitlements.plist" 2>/dev/null
+grep -q 'com.apple.developer.applesignin' "$release/archive-entitlements.plist"
+
+## Export cloud-signs with the App Store distribution certificate and profile
+## through the App Store Connect API key. No registered device is needed.
 xcodebuild -exportArchive -archivePath "$archive" -exportPath "$export_dir" \
   -exportOptionsPlist "$export_options" "${auth_flags[@]}" 2>&1 | tee "$release/export.log"
 
@@ -146,6 +163,14 @@ grep -Fx "TeamIdentifier=$team" "$release/ipa-codesign.txt"
 grep -Eq '^Authority=(Apple Distribution|iPhone Distribution)' "$release/ipa-codesign.txt"
 codesign -d --entitlements :- "$exported_app" > "$release/ipa-entitlements.plist" 2>/dev/null
 grep -q 'com.apple.developer.applesignin' "$release/ipa-entitlements.plist"
+if [[ -d "$exported_app/Frameworks" ]]; then
+  while IFS= read -r -d '' nested; do
+    codesign --verify --strict "$nested"
+    codesign -dv "$nested" > "$release/ipa-nested-codesign.txt" 2>&1
+    grep -Fx "TeamIdentifier=$team" "$release/ipa-nested-codesign.txt"
+    grep -Eq '^Authority=(Apple Distribution|iPhone Distribution)' "$release/ipa-nested-codesign.txt"
+  done < <(find "$exported_app/Frameworks" -depth \( -name '*.framework' -o -name '*.dylib' -o -name '*.appex' -o -name '*.xpc' \) -print0)
+fi
 test -f "$exported_app/embedded.mobileprovision"
 test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$exported_app/Info.plist")" = "$expected_bundle"
 test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$exported_app/Info.plist")" = "$version"

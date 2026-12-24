@@ -279,20 +279,26 @@ def main() -> int:
     export_template_path = root / "scripts/ExportOptions.app-store.plist.example"
     export_template = export_template_path.read_text(encoding="utf-8") \
         if export_template_path.is_file() else ""
-    audit.check("App Store export template uses app-store-connect and upload symbols",
+    audit.check("App Store export template uses app-store-connect, distribution signing and upload symbols",
                 all(token in export_template for token in [
-                    "app-store-connect", "uploadSymbols", "manageAppVersionAndBuildNumber", "teamID"]))
+                    "app-store-connect", "uploadSymbols", "manageAppVersionAndBuildNumber", "teamID",
+                    "signingCertificate", "Apple Distribution"]))
     store_build_path = root / "scripts/build-app-store-ipa.sh"
     store_build = store_build_path.read_text(encoding="utf-8") if store_build_path.is_file() else ""
     verify_ipa_path = root / "scripts/verify-ipa.py"
     verify_ipa = verify_ipa_path.read_text(encoding="utf-8") if verify_ipa_path.is_file() else ""
-    audit.check("App Store build script verifies signing, capability, privacy and upload",
+    audit.check("App Store build script archives unsigned, cloud-signs at export and verifies the IPA",
                 all(token in store_build for token in [
+                    "CODE_SIGNING_ALLOWED=NO", "CODE_SIGNING_REQUIRED=NO", 'CODE_SIGN_IDENTITY=""',
+                    "codesign --force --sign - --entitlements scripts/Device.entitlements",
                     "-allowProvisioningUpdates", "-authenticationKeyPath", "-authenticationKeyID",
                     "-authenticationKeyIssuerID", "codesign --verify --deep --strict",
                     "Apple Distribution", "com.apple.developer.applesignin",
                     "verify-ipa.py", "--signed", "Set :destination upload",
                     "git status --porcelain"])
+                and store_build.count("-exportArchive") == 2
+                and store_build.count('"${auth_flags[@]}"') == 2
+                and 'archivePath "$archive" "${build_settings[@]}"' in store_build
                 and "--signed" in verify_ipa and "privacy manifest embedded" in verify_ipa)
     shots_workflow_path = root / ".github/workflows/app-store-screenshots.yml"
     shots_workflow = shots_workflow_path.read_text(encoding="utf-8") \
