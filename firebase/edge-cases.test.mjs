@@ -1426,6 +1426,12 @@ test('task writes require the fields the app needs to decode a task', async () =
     fields: { id: key, title: 'Check drivetrain', status: 'todo', priority: 'medium' } })));
   await assertFails(setDoc(doc(memberDb, path), record({ kind: 'task', key, actor: member,
     fields: { ...complete, tags: 'Mechanical' } })));
+  const { tags: _omittedTags, ...withoutTags } = complete;
+  await assertFails(setDoc(doc(memberDb, path), record({ kind: 'task', key, actor: member,
+    fields: withoutTags })));
+  const { dateCreated: _omittedDate, ...withoutDate } = complete;
+  await assertFails(setDoc(doc(memberDb, path), record({ kind: 'task', key, actor: member,
+    fields: withoutDate })));
   const created = record({ kind: 'task', key, actor: admin, fields: complete });
   await setDoc(doc(db, path), created);
   await setDoc(doc(memberDb, path), record({ kind: 'task', key, actor: member,

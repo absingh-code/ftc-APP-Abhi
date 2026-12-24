@@ -564,7 +564,7 @@ def main() -> int:
                 "resource.data.data.get('approvedBy', '') == value" in rules
                 and "function validApprover(team, value)" in rules)
     audit.check("task rules require every field the app decodes and the client falls back safely",
-                "data.tags is list && data.tags.size() <= 20\n          && data.dateCreated is number" in rules
+                "'tags' in data && data.tags is list && data.tags.size() <= 20\n          && 'dateCreated' in data && data.dateCreated is number" in rules
                 and "data.keys().hasOnly(['id', 'title', 'assignedToID', 'status', 'priority', 'deadline', 'tags', 'dateCreated', 'notes'])" in rules
                 and "tags = (try? container.decode([String].self, forKey: .tags)) ?? []" in shared_record
                 and "dateCreated = (try? container.decode(Date.self, forKey: .dateCreated))" in shared_record)

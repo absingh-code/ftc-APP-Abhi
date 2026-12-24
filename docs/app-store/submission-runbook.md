@@ -98,7 +98,7 @@ Sign in with Apple is required because the app also offers Google sign-in. The s
 
 Without the Services ID and key, native iOS Apple sign-in still works, but account deletion cannot revoke the Apple token automatically and shows the manual-removal notice. Configure the full setup before review.
 
-Commits `32f2b9d`, `27fce07` and the security pass changed the Firestore rules (Mentor and Coach coordinators, invitation roles and approvers, then legacy finance record list restriction, `revokedAt` invite checks, task/note schema, checklist sign-off lock and readiness pairing). Redeploy them once before testing builds from `32f2b9d` onward: run `firebase deploy --only firestore:rules` from the repository root for project `wild-circuits-team-hub`. No index change is needed.
+Commits `32f2b9d`, `27fce07` and the security pass changed the Firestore rules (Mentor and Coach coordinators, invitation roles and approvers, then legacy finance record list restriction, `revokedAt` invite checks, task/note schema, checklist sign-off lock and readiness pairing). Redeploy them once before testing builds from `32f2b9d` onward: run `firebase deploy --only firestore:rules` from the repository root for project `wild-circuits-team-hub`. No index change is needed. GitHub shows 0 open Dependabot, secret-scanning and code-scanning alerts: 4 code-scanning alerts closed as fixed and 3 false-positive re-scan carryovers were dismissed with emulator test evidence.
 
 ## 5. Build and upload the signed build — Actions
 

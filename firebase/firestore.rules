@@ -193,8 +193,8 @@ service cloud.firestore {
           && data.keys().hasOnly(['id', 'title', 'assignedToID', 'status', 'priority', 'deadline', 'tags', 'dateCreated', 'notes'])
           && data.status in ['todo', 'inProgress', 'blocked', 'done']
           && data.priority in ['low', 'medium', 'high']
-          && data.tags is list && data.tags.size() <= 20
-          && data.dateCreated is number
+          && 'tags' in data && data.tags is list && data.tags.size() <= 20
+          && 'dateCreated' in data && data.dateCreated is number
           && (!('deadline' in data) || data.deadline is number)
           && (!('notes' in data) || shortText(data.notes, 0, 20000))
           && assigned(team, data))
