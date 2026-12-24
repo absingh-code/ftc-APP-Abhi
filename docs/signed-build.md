@@ -1,6 +1,6 @@
 # Signed iPhone build
 
-This is the build guide for the current working tree (Team Hub 2.0, build 11). The shared backend is live on `wild-circuits-team-hub`. CI run `50586177643` (commit `bac18cc`) passes all four jobs and builds a verified unsigned 2.0 (11) archive with 20 unit + 2 native integration + 10 UI smoke tests and 176/176 emulator tests passing. The December 21 overhaul (commit `b8b7781`) adds 15 direct `createTeam`/`acceptInvite` tests (35 unit tests total), the `HubMark` vector logo and app icon, and the rebuilt design system and flows; CI run `50932046680` on commit `19e5d12` passes all four jobs with 38 unit-bundle tests (21 general + 2 native integration + 15 direct onboarding), 13 UI smoke tests, 176/176 emulator tests and both unsigned 2.0 (11) IPAs built. A signed build still needs a paid Apple Developer team and the Sign in with Apple capability. The delivered `1.5 (10)` IPAs predate Sign in with Apple and in-app account deletion and remain unsigned. The December 23 pass (commit `07595fb`, CI run `51236013009`) adds the obsidian splash with a code-drawn frosted orb, slim `HubMark`, new palettes and monochrome Obsidian default, and passes all four jobs with 38 unit-bundle tests, 14 UI smoke tests and 176/176 emulator tests.
+This is the build guide for the current working tree (Team Hub 2.0, build 16). The shared backend is live on `wild-circuits-team-hub`. CI run `50586177643` (commit `bac18cc`) passes all four jobs and builds a verified unsigned 2.0 (11) archive with 20 unit + 2 native integration + 10 UI smoke tests and 176/176 emulator tests passing. The December 21 overhaul (commit `b8b7781`) adds 15 direct `createTeam`/`acceptInvite` tests (35 unit tests total), the `HubMark` vector logo and app icon, and the rebuilt design system and flows; CI run `50932046680` on commit `19e5d12` passes all four jobs with 38 unit-bundle tests (21 general + 2 native integration + 15 direct onboarding), 13 UI smoke tests, 176/176 emulator tests and both unsigned 2.0 (11) IPAs built. A signed build still needs a paid Apple Developer team and the Sign in with Apple capability. The delivered `1.5 (10)` IPAs predate Sign in with Apple and in-app account deletion and remain unsigned. The December 23 pass (commit `07595fb`, CI run `51236013009`) adds the obsidian splash with a code-drawn frosted orb, slim `HubMark`, new palettes and monochrome Obsidian default, and passes all four jobs with 38 unit-bundle tests, 14 UI smoke tests and 176/176 emulator tests.
 
 ## Verified project configuration
 
@@ -154,6 +154,25 @@ In Xcode:
 
 For a device you will hand to someone else, use Ad Hoc and make sure their UDID is in the profile. For your own connected device, Development/Debugging is sufficient.
 
+### Archive and upload to App Store Connect in Xcode
+
+`main` is pinned to `2.0 (16)`, so a Release archive from `main` in Xcode is build **16**. The next **App Store signed release** workflow run (run 6) also builds `2.0 (16)`. Use one path only: App Store Connect rejects a second upload with the same build number.
+
+1. On the Mac, in the repository folder:
+   ```bash
+   git checkout main
+   git pull
+   xcodegen generate
+   open FTCTeamHub.xcodeproj
+   ```
+2. Select the **FTCTeamHub** scheme and **Any iOS Device (arm64)** as the run destination.
+3. Target **FTCTeamHub** → **Signing & Capabilities**: keep **Automatically manage signing**, select the paid team (Team ID `63A8R325TS`), and confirm the bundle ID `com.wildcircuits36611.teamhub` and **Sign in with Apple**. If the team is not listed, add the paid Apple ID in **Xcode → Settings → Accounts**. Target **General** must show Version `2.0` and Build `16`.
+4. Choose **Product → Archive**. If Xcode asks to trust the pinned MLX package plugin, choose **Trust & Enable**.
+5. In the Organizer, select the new archive → **Distribute App** → **App Store Connect** → **Upload** → **Next**. Keep **Upload your app's symbols** checked. On the signing screen choose **Automatically manage signing** and the same team. Xcode downloads or creates the Apple Distribution certificate and App Store provisioning profile. Click **Upload**.
+6. Wait for "Upload succeeded". App Store Connect processes build **2.0 (16)** for TestFlight in about 10–30 minutes.
+
+If **Product → Archive** fails with `Your team has no devices from which to generate a provisioning profile`, Xcode has no registered device for a development profile. Connect an iPhone or iPad to the Mac with a cable, trust the Mac, select the device as the run destination and click **Run** once. Xcode registers the device. Then select **Any iOS Device (arm64)** and archive again. Another option is the App Store signed release workflow in section 6b: it cloud-signs the IPA, needs no device, and its next run (run 6) builds 2.0 (16).
+
 ## 6. Scripted archive/export
 
 The repository also includes `scripts/build-signed-ipa.sh` for an authorized Mac. **Commit all source changes first, including untracked files**: the script refuses a dirty tree so `commit.txt` identifies exactly the source that produced the archive. If you intentionally want a temporary build without committing, use `git stash -u` and restore it afterward; do not stash the new Apple/deletion source if that is what you are testing.
@@ -184,7 +203,7 @@ Output is under `build/signed/<timestamp>/export/`, with the archive, logs, and 
 You do not need a Mac for the App Store path. `.github/workflows/app-store.yml` (**App Store signed release**) uses Xcode cloud signing with an App Store Connect **Team Key** that has the **Admin** role. Follow [`app-store/submission-runbook.md`](app-store/submission-runbook.md) to create the app record, the API key and the four repository secrets.
 
 1. In GitHub → **Actions** → **App Store signed release** → **Run workflow**, leave **Upload** checked for TestFlight, or uncheck it for a signed build that is only verified and stored as an artifact.
-2. Leave **build number** blank to use `10 + run number`, or type a unique build number.
+2. Leave **build number** blank to use `10 + run number` (the next run, run 6, builds `2.0 (16)`, which matches `project.yml`), or type a unique build number.
 3. The workflow prepares the `.p8` key in a temporary folder, archives `FTCTeamHub` unsigned, ad-hoc signs the embedded frameworks and the app with `scripts/Device.entitlements` so Sign in with Apple survives export, cloud-signs the App Store IPA at `xcodebuild -exportArchive` with the `app-store-connect` export method and `Apple Distribution`, verifies the exported IPA (signature, nested framework signatures, Team ID, Sign in with Apple entitlement, provisioning profile) with `codesign` and `verify-ipa.py --signed`, uploads with `destination = upload`, and deletes the key at the end. The archive step must stay unsigned: XcodeGen writes `CODE_SIGN_IDENTITY = iPhone Developer` for the iOS app target, so a signed archive on a fresh runner asks Apple for an iOS App Development profile and a registered device.
 4. Download the `FTCTeamHub-app-store-<run number>` artifact to inspect the signed IPA, `sha256.txt`, `commit.txt`, `release.txt`, `codesign` output and logs.
 
@@ -243,4 +262,4 @@ The entitlement output must contain `com.apple.developer.applesignin`, and the b
 
 ## Versioning
 
-The current source and release audit are pinned to `MARKETING_VERSION 2.0` and `CURRENT_PROJECT_VERSION 11`; CI builds `FTCTeamHub-2.0-11-unsigned.ipa`. A signed build from this tree carries the same `2.0 (11)` version unless the workflow overrides the build number: the App Store workflow uses `10 + run number`, so run 3 uploaded `2.0 (13)`. If you bump both in `project.yml` for a new distribution build, update the expected version/build in `scripts/static-audit.py`, regenerate the source manifest, and commit before archiving. Do not describe the old `release/` 1.5 (10) archives as containing 2.0.
+The current source and release audit are pinned to `MARKETING_VERSION 2.0` and `CURRENT_PROJECT_VERSION 16`; CI builds `FTCTeamHub-2.0-16-unsigned.ipa`. An Xcode archive from this tree carries `2.0 (16)`, and the next App Store workflow run (run 6) also produces build 16 because the workflow uses `10 + run number`. Changing the version or build number requires updating `project.yml`, the expected value in `scripts/static-audit.py`, and the source manifest, then committing before archiving. Do not describe the old `release/` 1.5 (10) archives as containing 2.0.

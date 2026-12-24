@@ -1,6 +1,6 @@
 # Team Hub — App Store Submission Guide
 
-**App:** FTC Workspace (`com.wildcircuits36611.teamhub`), version 2.0 (11)
+**App:** FTC Workspace (`com.wildcircuits36611.teamhub`), version 2.0 (16)
 **Guide date:** December 24, 2026
 **App status:** 100% free. No subscriptions, in-app purchases, ads, or tracking. We do not sell personal information.
 
@@ -402,7 +402,8 @@ The repository template in [`docs/app-store/review-notes.md`](docs/app-store/rev
 - [ ] Confirm CI passes on the commit you submit (unit, UI, emulator, static audit, unsigned IPAs).
 - [x] Build and upload the signed 2.0 (13) archive with the four Apple secrets: run `51501641803` (run 3, commit `7323020`) uploaded it to App Store Connect on 2026-12-24; the downloaded IPA passes `verify-ipa.py --signed`.
 - [x] Uploaded builds **2.0 (14)** (run `51517258062`, commit `32f2b9d`) and **2.0 (15)** (run `51524324170`, commit `27fce07`); the build 15 IPA passes `verify-ipa.py --signed --version 2.0 --build 15`.
-- [ ] Archive the security-pass commit in Xcode or run the signed workflow, then redeploy Firestore rules (`firebase deploy --only firestore:rules`) before device testing.
+- [x] Firestore security-pass rules deployed to `wild-circuits-team-hub` on 2026-12-24 15:02 UTC (ruleset `3e605f0f-a46e-4292-bbe6-b9152bbe0fda`, identical to `firebase/firestore.rules`).
+- [ ] Upload build **2.0 (16)** from `main` (Xcode archive and upload, or the App Store signed release workflow run 6) and run the TestFlight checklist in `docs/app-store/submission-runbook.md`.
 - [ ] Generate the Xcode Privacy Report from a local signed archive and compare it with Section 3.
 - [x] Re-run the **App Store screenshots** workflow after the login footer, Settings legal rows, and Team Access footer changes: run `51435711687` on commit `c3f9b09`, 10 PNGs per set, 30 PNGs reviewed.
 - [ ] Upload the refreshed ten-screen sets from `docs/app-store/screenshots/` (6.3-inch iPhone medium required, 13-inch iPad required, 6.9-inch iPhone optional).

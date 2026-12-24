@@ -1,7 +1,7 @@
 # App Store Submission Runbook — Team Hub 2.0
 
-**Prepared:** 2026-12-23
-**App:** Team Hub, version 2.0 (15) (latest uploaded build; source tree 2.0 (11); the workflow sets build = 10 + run number), bundle ID `com.wildcircuits36611.teamhub`
+**Prepared:** 2026-12-23 (updated 2026-12-24)
+**App:** Team Hub, version 2.0 (16) (source tree and next build; latest uploaded build 2.0 (15); the signed workflow sets build = 10 + run number, so run 6 also builds 16), bundle ID `com.wildcircuits36611.teamhub`
 **App Store name:** `FTC Workspace` (iOS only; iPhone and iPad)
 **Backend:** Firebase project `wild-circuits-team-hub` (live)
 **Repository:** [github.com/absingh-code/ftc-APP-Abhi](https://github.com/absingh-code/ftc-APP-Abhi)
@@ -12,14 +12,14 @@ This runbook is the shortest path from the current repository to a Team Hub buil
 
 | Area | Status | Evidence |
 |---|---|---|
-| App source, unit tests, UI smoke tests, emulator rules | Done; app source frozen at `c3f9b09` | CI run `51422918880` on `2d59f85`: `firebase` passed 176/176, `film-ipa` passed, and the simulator job passed 39 unit-bundle tests (22 general including content safety + 2 native integration + 15 direct onboarding) and 14 UI smoke tests. Only `AppStoreScreenshotTests` failed on the Settings scroll; the fix in `c3f9b09` adds accessibility IDs and controlled drags, and the iPhone screenshot job on `c3f9b09` passed. The full CI rerun on `c3f9b09` was cancelled in the GitHub macOS queue. |
-| Live backend | Nearly done | `wild-circuits-team-hub` has Email/Password and Google providers, Firestore rules and index override deployed. App ID `com.wildcircuits36611.teamhub` (Sign in with Apple), Services ID `com.wildcircuits36611.teamhub.web` and the Sign in with Apple key are created; save the Firebase Apple provider fields in step 4. |
+| App source, unit tests, UI smoke tests, emulator rules | Done; security pass on `main`; `main` is 2.0 (16) | Commits `767adad`, `b365a14` and `4fd9ff8` harden the Firestore rules and client (legacy finance record list, practice readiness pairing, checklist sign-off lock, approver identity, task and note schema, revoke timestamps, stale-invite rejection). 189/189 emulator tests pass. CI run `51538465792` on `4fd9ff8`: `firebase` (189 tests), `film-ipa` and `ipa` passed; the `simulator` job was cancelled in the GitHub macOS runner queue on attempts 1–3 (0 steps) and was rerun again. |
+| Live backend | Firestore rules deployed 2026-12-24; Apple provider pending | `wild-circuits-team-hub` has Email/Password and Google providers, Firestore rules and index override deployed. The security-pass rules from `4fd9ff8` were deployed on 2026-12-24 15:02 UTC (ruleset `3e605f0f-a46e-4292-bbe6-b9152bbe0fda`); the live ruleset matches `firebase/firestore.rules` byte for byte (35,478 bytes). App ID `com.wildcircuits36611.teamhub` (Sign in with Apple), Services ID `com.wildcircuits36611.teamhub.web` and the Sign in with Apple key are created; save the Firebase Apple provider fields in step 4. |
 | Privacy manifest and export-compliance key | Done | `Resources/PrivacyInfo.xcprivacy` and `ITSAppUsesNonExemptEncryption = false` in `Resources/Info.plist`. |
-| Signed release pipeline | **Done; build 2.0 (13) uploaded to App Store Connect** | `.github/workflows/app-store.yml` and `scripts/build-app-store-ipa.sh`. Run `51493182234` (run 1, commit `637609b`) lost attempt 1 to the GitHub macOS runner queue (cancelled after 15 minutes with no steps) and failed attempt 2 in `xcodebuild archive`: automatic signing asked Apple for an iOS App Development profile and the team has no registered devices. Commit `f279b68` archives unsigned, ad-hoc signs embedded frameworks and the app with the device entitlements, and cloud-signs at export. Run `51498210424` (run 2, build 12, commit `f279b68`) archived and exported a valid signed IPA but stopped at the `codesign -dv` authority check on macOS 26.6 (no `Authority=` lines, so nothing was uploaded). Commit `7323020` uses `codesign -dvv`. Run `51501641803` (run 3, build 13, commit `7323020`) passed every step and uploaded `FTCTeamHub-2.0-13-app-store.ipa` to App Store Connect on 2026-12-24 (artifact `FTCTeamHub-app-store-3`; SHA-256 `6ee88559…21599349`; `verify-ipa.py --signed` PASS, 29 checks). The four Apple secrets and the Firebase plist secret are set in GitHub (verified 2026-12-24). **Build 2.0 (14):** after device testing of build 13, commit `32f2b9d` added bundled in-app legal documents with a first-launch Agree gate and Create Account checkbox, mailto contact to `ftc36611@gmail.com`, Mentor and Coach roles, a single-line invite role list, display-name capture, an invite link card and a parts catalog picker. Run `51517258062` (run 4, build 14, commit `32f2b9d`) was cancelled in the 15-minute macOS queue on attempt 1 and passed every step on attempt 2, uploading `FTCTeamHub-2.0-14-app-store.ipa` (artifact `FTCTeamHub-app-store-4`; SHA-256 `be0280dc…d450e8`; `verify-ipa.py --signed --version 2.0 --build 14` PASS; the three `legal-*.md` files are inside the IPA bundle). **Build 2.0 (15):** run `51524324170` (run 5, attempt 2, commit `27fce07`) uploaded `FTCTeamHub-2.0-15-app-store.ipa` (artifact `FTCTeamHub-app-store-5`; SHA-256 `cca02cb2…ca3ba9`; `verify-ipa.py --signed --version 2.0 --build 15` PASS). The later security pass on `main` changes the Swift client and Firestore rules; archive that commit in Xcode or run this workflow for a build with those fixes. |
+| Signed release pipeline | **Working; builds 13–15 uploaded; build 16 next** | `.github/workflows/app-store.yml` and `scripts/build-app-store-ipa.sh`. Run `51493182234` (run 1, commit `637609b`) lost attempt 1 to the GitHub macOS runner queue (cancelled after 15 minutes with no steps) and failed attempt 2 in `xcodebuild archive`: automatic signing asked Apple for an iOS App Development profile and the team has no registered devices. Commit `f279b68` archives unsigned, ad-hoc signs embedded frameworks and the app with the device entitlements, and cloud-signs at export. Run `51498210424` (run 2, build 12, commit `f279b68`) archived and exported a valid signed IPA but stopped at the `codesign -dv` authority check on macOS 26.6 (no `Authority=` lines, so nothing was uploaded). Commit `7323020` uses `codesign -dvv`. Run `51501641803` (run 3, build 13, commit `7323020`) passed every step and uploaded `FTCTeamHub-2.0-13-app-store.ipa` to App Store Connect on 2026-12-24 (artifact `FTCTeamHub-app-store-3`; SHA-256 `6ee88559…21599349`; `verify-ipa.py --signed` PASS, 29 checks). The four Apple secrets and the Firebase plist secret are set in GitHub (verified 2026-12-24). **Build 2.0 (14):** after device testing of build 13, commit `32f2b9d` added bundled in-app legal documents with a first-launch Agree gate and Create Account checkbox, mailto contact to `ftc36611@gmail.com`, Mentor and Coach roles, a single-line invite role list, display-name capture, an invite link card and a parts catalog picker. Run `51517258062` (run 4, build 14, commit `32f2b9d`) was cancelled in the 15-minute macOS queue on attempt 1 and passed every step on attempt 2, uploading `FTCTeamHub-2.0-14-app-store.ipa` (artifact `FTCTeamHub-app-store-4`; SHA-256 `be0280dc…d450e8`; `verify-ipa.py --signed --version 2.0 --build 14` PASS; the three `legal-*.md` files are inside the IPA bundle). **Build 2.0 (15):** run `51524324170` (run 5, attempt 2, commit `27fce07`) uploaded `FTCTeamHub-2.0-15-app-store.ipa` (artifact `FTCTeamHub-app-store-5`; SHA-256 `cca02cb2…ca3ba9`; `verify-ipa.py --signed --version 2.0 --build 15` PASS). The later security pass on `main` changes the Swift client and Firestore rules; archive that commit in Xcode or run this workflow for a build with those fixes. |
 | 6.9-inch iPhone, 6.3-inch iPhone and 13-inch iPad screenshots | Done and reviewed; upload in App Store Connect | Workflow run `51435711687` on commit `c3f9b09` (iPhone 17 Pro Max, iPhone 17 Pro, iPad Pro 13-inch (M5); iOS 26.5, Xcode 26.6; 10 PNGs per set, 30 total) in `docs/app-store/screenshots/`. New captures: `09-sign-in-legal-light` and `10-settings-about-light`; `02` and `08` refreshed. Provenance in [`screenshots/README.md`](screenshots/README.md). |
 | Paid Apple Developer Program membership | **Active** | Team ID copied; App ID `com.wildcircuits36611.teamhub` (with Sign in with Apple), Services ID `com.wildcircuits36611.teamhub.web` and the Sign in with Apple key are created. The App Store Connect Admin Team API key is created and the four GitHub secrets are set (verified 2026-12-24). |
-| App Store Connect app record, TestFlight and App Review | **In progress** | The accepted upload confirms an app record exists for `com.wildcircuits36611.teamhub`; confirm the name is `FTC Workspace` and platform iOS only (keep macOS unchecked; the app is offered on Apple silicon Macs as Designed for iPad). Check **TestFlight** for build **2.0 (15)** after processing (about 10–30 minutes). Redeploy Firestore rules first (`firebase deploy --only firestore:rules`) so the Mentor/Coach roles and the security hardening (revoke timestamps, stale-invite rejection, task/note schema, approver identity) are live. |
-| Physical-device and live-account testing | **Build 13 tested; build 15 retest needed** | The owner tested build 2.0 (13) on TestFlight and confirmed sign-in, verification email, code join and delete account worked; the issues found were fixed in commit `32f2b9d`, and `27fce07` added the remaining legal, role, catalog and name fixes. Install build 2.0 (15) from TestFlight and retest the matrix in step 6. Archive the security-pass commit in Xcode (or run the signed workflow) for a build with the latest client security fixes, after redeploying Firestore rules. |
+| App Store Connect app record, TestFlight and App Review | **In progress** | The accepted upload confirms an app record exists for `com.wildcircuits36611.teamhub`; confirm the name is `FTC Workspace` and platform iOS only (keep macOS unchecked; the app is offered on Apple silicon Macs as Designed for iPad). The Firestore security-pass rules are live. After build **2.0 (16)** uploads, check **TestFlight** for it after processing (about 10–30 minutes). |
+| Physical-device and live-account testing | **Build 13 tested; build 16 retest needed** | The owner tested build 2.0 (13) on TestFlight and confirmed sign-in, verification email, code join and delete account worked; the issues found were fixed in commit `32f2b9d`, and `27fce07` added the remaining legal, role, catalog and name fixes. Build 2.0 (15) was uploaded but not retested. Build **2.0 (16)** contains the security-pass client and rules fixes; install it from TestFlight and run the step 6 checks. |
 
 Do **not** submit the 1.5 (10) archives in `release/`. They do not contain Team Hub 2.0, Sign in with Apple, account deletion, the live Firebase config or the recent design pass.
 
@@ -98,15 +98,17 @@ Sign in with Apple is required because the app also offers Google sign-in. The s
 
 Without the Services ID and key, native iOS Apple sign-in still works, but account deletion cannot revoke the Apple token automatically and shows the manual-removal notice. Configure the full setup before review.
 
-Commits `32f2b9d`, `27fce07` and the security pass changed the Firestore rules (Mentor and Coach coordinators, invitation roles and approvers, then legacy finance record list restriction, `revokedAt` invite checks, task/note schema, checklist sign-off lock and readiness pairing). Redeploy them once before testing builds from `32f2b9d` onward: run `firebase deploy --only firestore:rules` from the repository root for project `wild-circuits-team-hub`. No index change is needed. GitHub shows 0 open Dependabot, secret-scanning and code-scanning alerts: 4 code-scanning alerts closed as fixed and 3 false-positive re-scan carryovers were dismissed with emulator test evidence.
+Commits `32f2b9d`, `27fce07` and the security pass changed the Firestore rules (Mentor and Coach coordinators, invitation roles and approvers, then legacy finance record list restriction, `revokedAt` invite checks, task/note schema, checklist sign-off lock and readiness pairing). The updated rules from `4fd9ff8` are live on `wild-circuits-team-hub` (deployed 2026-12-24 15:02 UTC; ruleset `3e605f0f-a46e-4292-bbe6-b9152bbe0fda`, identical to `firebase/firestore.rules`). No index change is needed. GitHub shows 0 open Dependabot, secret-scanning and code-scanning alerts: 4 code-scanning alerts closed as fixed and 3 false-positive re-scan carryovers were dismissed with emulator test evidence.
 
-## 5. Build and upload the signed build — Actions
+## 5. Build and upload the signed build 2.0 (16) — You or Actions
 
-You do not need to open Xcode first. The signed workflow builds, verifies and uploads the app from GitHub. Open Xcode only if you want to test locally on a Mac or run **Generate Privacy Report**.
+`main` is pinned to **2.0 (16)**. Both options below upload build **16**. Use one option only: App Store Connect rejects a second upload with the same build number.
 
-1. Open GitHub → **Actions** → **App Store signed release** → **Run workflow**.
+### Option A — GitHub Actions (no Mac needed; used for builds 13–15)
+
+1. Open GitHub → **Actions** → **App Store signed release** → **Run workflow**. Select branch `main`.
 2. Keep **Upload the signed build to App Store Connect / TestFlight** checked.
-3. Leave **build number** blank. The workflow uses `10 + run number`, so every upload gets a unique build number (run 5 was build `15`). You can type a number to override it. If the job is cancelled after about 15 minutes with no steps, click **Re-run failed jobs** to keep the same build number.
+3. Leave **build number** blank. The workflow uses `10 + run number`, so the next run (run 6) builds `2.0 (16)`. You can also type `16`. If the job is cancelled after about 15 minutes with no steps, click **Re-run failed jobs** to keep the same build number.
 4. Start the workflow and wait 30–60 minutes.
 
 The workflow:
@@ -135,12 +137,37 @@ If the run fails:
 | No suitable application records were found | Create the App Store Connect app record in step 2 with the exact bundle ID. |
 | Entitlement or capability error | Finish step 4, then run the workflow again. Xcode regenerates the profile from the App ID. |
 
+### Option B — Archive and upload in Xcode on your Mac
+
+1. In Terminal on the Mac, in the repository folder:
+   ```bash
+   git checkout main
+   git pull
+   xcodegen generate
+   open FTCTeamHub.xcodeproj
+   ```
+   If `xcodegen` is missing, run `brew install xcodegen` first. The project is generated from `project.yml`, which is pinned to version `2.0`, build `16`.
+2. In **Xcode → Settings → Accounts**, confirm the paid Apple Developer Apple ID for team `63A8R325TS` is signed in with the Account Holder or Admin role so Xcode can create distribution signing assets.
+3. Select the **FTCTeamHub** scheme and **Any iOS Device (arm64)** as the run destination.
+4. Open target **FTCTeamHub** → **Signing & Capabilities**: check **Automatically manage signing**, choose the paid team, and confirm bundle ID `com.wildcircuits36611.teamhub` and **Sign in with Apple** in the capability list. Target **General** must show Version `2.0` and Build `16`.
+5. Choose **Product → Archive**. If Xcode asks to trust the pinned MLX package plugin, choose **Trust & Enable**.
+6. In the Organizer, select the new archive → **Distribute App** → **App Store Connect** → **Upload** → **Next**. Keep **Upload your app's symbols** checked. Choose **Automatically manage signing** and the same team. Xcode creates or downloads the Apple Distribution certificate and App Store provisioning profile. Click **Upload**.
+7. Wait for "Upload succeeded". App Store Connect processes build **2.0 (16)** for TestFlight in about 10–30 minutes.
+
+If **Product → Archive** fails with `Your team has no devices from which to generate a provisioning profile`, Xcode is trying to create a development profile and the team has no registered device. Connect an iPhone or iPad to the Mac with a cable, trust the Mac, select the device as the run destination and click **Run** once so Xcode registers it. Then select **Any iOS Device (arm64)** and archive again. If you cannot register a device, use Option A.
+
+The `main` project already contains the live public `Resources/GoogleService-Info.plist`, so no Firebase download is needed. Do not commit the generated `FTCTeamHub.xcodeproj` or local signing changes.
+
 ## 6. Test with TestFlight — You
 
-1. In App Store Connect → **TestFlight**, open build **2.0 (15)** (uploaded by run `51524324170`) after it finishes processing (about 10–30 minutes). Builds archived from the security-pass commit contain the latest client security fixes; redeploy Firestore rules before testing them.
-2. If App Store Connect asks about encryption, confirm that the app uses only exempt encryption. `Info.plist` already sets `ITSAppUsesNonExemptEncryption` to `false`.
-3. Add your Apple ID as an internal tester. Install Team Hub from TestFlight on an iPhone and an iPad running iOS/iPadOS 17 or later.
-4. Test these flows and record any failure:
+### What to check in TestFlight
+
+1. **Build status:** App Store Connect → **TestFlight** → **iOS** shows **2.0 (16)** after processing (about 10–30 minutes after upload) with status **Ready to Submit** or **Ready for Testing**. If it says **Missing Compliance**, open the build and answer the export-compliance question: the app uses only exempt encryption (`Info.plist` sets `ITSAppUsesNonExemptEncryption` to `false`).
+2. **Test information:** click **What to Test** and note the focus: security-pass retest (roles, finance access, tasks, notes, checklist sign-off, revoke and re-invite, account deletion).
+3. **Tester access:** add your Apple ID to an **Internal Testing** group (internal testers do not need Beta App Review) and enable build 2.0 (16) for the group.
+4. **Install:** on the iPhone and the iPad (iOS/iPadOS 17 or later), open TestFlight → **FTC Workspace** → **Install** build **2.0 (16)**. If the older build is still installed, let TestFlight update it or uninstall the old app first.
+5. **Version check:** in the app, open **Settings → About Team Hub** and confirm version **2.0** and build **16**. If it shows an older number, uninstall the app and install it from TestFlight again.
+6. **Flow checks:** test these flows and record any failure. Focus on the flows changed since build 13: first-launch Agree gate, Create Account name and agreement checkbox, in-app Privacy Policy and Terms of Use, Mail to ftc36611@gmail.com, Mentor and Coach roles, single-line role picker, invite link card, parts catalog, task and note saving, checklist sign-off lock, practice readiness, member revoke and re-invite, and finance access by role.
 
 | Area | Checks |
 |---|---|

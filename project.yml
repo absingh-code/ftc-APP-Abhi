@@ -28,7 +28,7 @@ targets:
         PRODUCT_BUNDLE_IDENTIFIER: com.wildcircuits36611.teamhub
         INFOPLIST_FILE: Resources/Info.plist
         MARKETING_VERSION: "2.0"
-        CURRENT_PROJECT_VERSION: "11"
+        CURRENT_PROJECT_VERSION: "16"
         GENERATE_INFOPLIST_FILE: false
         CODE_SIGN_STYLE: Automatic
         "CODE_SIGN_ENTITLEMENTS[sdk=iphonesimulator*]": scripts/Simulator.entitlements

@@ -239,7 +239,7 @@ def main() -> int:
     project = (root / "project.yml").read_text(encoding="utf-8") if (root / "project.yml").is_file() else ""
     audit.check("bundle id is Wild Circuits", "PRODUCT_BUNDLE_IDENTIFIER: com.wildcircuits36611.teamhub" in project)
     audit.check("release version is 2.0", 'MARKETING_VERSION: "2.0"' in project)
-    audit.check("release build is 11", 'CURRENT_PROJECT_VERSION: "11"' in project)
+    audit.check("release build is 16", 'CURRENT_PROJECT_VERSION: "16"' in project)
     audit.check("iOS 17 deployment target", 'iOS: "17.0"' in project)
     audit.check("Firebase pinned", 'exactVersion: "12.6.0"' in project)
     audit.check("GoogleSignIn pinned", 'exactVersion: "9.0.0"' in project)
