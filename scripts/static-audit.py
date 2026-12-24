@@ -223,6 +223,7 @@ def main() -> int:
         "docs/app-store/README.md", "docs/app-store/privacy-policy.md",
         "docs/app-store/terms-of-use.md", "docs/app-store/support.md", "docs/app-store/app-store-listing.md",
         "docs/app-store/review-notes.md", "docs/app-store/submission-runbook.md",
+        "docs/app-store/app-store-connect-listing.md",
         "APP_STORE_SUBMISSION_GUIDE.md",
         "Shared/AppLinks.swift", "Shared/LegalViews.swift", "Shared/TeamRoles.swift", "Shared/AIPrivacy.swift",
         "Core/Data/PartsCatalog.swift", "Features/Operations/PartsCatalogView.swift",
@@ -812,6 +813,26 @@ def main() -> int:
         if (store_docs / "submission-runbook.md").is_file() else ""
     audit.check("submission runbook points to the guide's App Privacy tables",
                 "APP_STORE_SUBMISSION_GUIDE.md" in runbook_text and "seven data types" not in runbook_text)
+    listing_text = (store_docs / "app-store-connect-listing.md").read_text(encoding="utf-8") \
+        if (store_docs / "app-store-connect-listing.md").is_file() else ""
+    notes_marker = "### Copy-paste review notes"
+    notes_fence = guide_text.find("```text", guide_text.find(notes_marker)) if notes_marker in guide_text else -1
+    notes_close = guide_text.find("\n```", notes_fence + 7) if notes_fence >= 0 else -1
+    notes_block = (guide_text[notes_fence + 7:notes_close].replace("\r\n", "\n").strip("\n")
+                   if notes_fence >= 0 and notes_close > notes_fence else "")
+    notes_bytes = len(notes_block.encode("utf-8"))
+    audit.check("App Store Connect listing checklist covers privacy, age rating, pricing, availability, review notes and demo accounts",
+                all(marker in listing_text for marker in [
+                    "App Privacy", "Age rating", "Pricing", "Availability", "App Review Information",
+                    "Create and seed the two review demo accounts", "Override to Higher Age Rating",
+                    "All Countries or Regions", "App Store software", "Sign-in required", "4,000 bytes",
+                    "GitHub Actions"]))
+    audit.check("review notes block fits App Store Connect's 4,000-byte limit and puts the second demo account in Notes",
+                notes_fence >= 0 and notes_close > notes_fence and 0 < notes_bytes <= 4000
+                and all(token in notes_block for token in ["<admin-email>", "<admin-password>", "<viewer-email>", "<viewer-password>", "<workspace-code>"])
+                and "Details for additional accounts should be included in the Notes field" in guide_text
+                and "listed in Sign-In Information to test restricted" not in guide_text,
+                f"{notes_bytes} bytes")
     audit.check("no phone verification feature remains in the app",
                 not (root / "Core/Auth/PhoneVerificationView.swift").exists()
                 and all(marker not in view_model for marker in

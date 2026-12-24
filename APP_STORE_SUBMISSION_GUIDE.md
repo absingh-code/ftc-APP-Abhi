@@ -293,15 +293,20 @@ Questions about these Terms: email **ftc36611@gmail.com**. You can also open **S
 
 These answers cover the app code, `Resources/PrivacyInfo.xcprivacy`, and the privacy manifests bundled with the pinned SDK versions: Firebase 12.6.0 (`FirebaseAuth`, `Firestore`/`FirestoreSwift`, `FirebaseCore`), GoogleSignIn 9.0.0, MLX 0.31.6 / MLXLM 2.31.3, and Apple Sign in with Apple. No advertising, analytics, crash-reporting, or tracking SDK is linked.
 
+**Checked against the signed build on 2026-12-24:** every `PrivacyInfo.xcprivacy` inside the signed 2.0 (15) IPA (artifact `FTCTeamHub-app-store-5`) was parsed. The app target declares the six app-collected types; `GoogleSignIn_GoogleSignIn` declares eight types (Name, Email Address, Phone Number, Other Data Types, Coarse Location, User ID, Device ID, Other Usage Data); `FirebaseAuth` declares User ID and Other Diagnostic Data; `FirebaseFirestore` and `FirebaseFirestoreInternal` declare Other Diagnostic Data; all other bundles declare no data types. The app manifest and SDK pins are unchanged in 2.0 (16). The complete click-by-click checklist is in [`docs/app-store/app-store-connect-listing.md`](docs/app-store/app-store-connect-listing.md) section 2.
+
 ### Step-by-step in App Store Connect
 
-1. Open **App Store Connect → My Apps → Team Hub → App Privacy**.
-2. Select **Get Started** (or **Edit** if a draft already exists).
-3. **"Do you or your third-party partners collect data from this app?"** → select **Yes**.
-4. **Data Used to Track You:** add **no data types**. Do not add any row in this section. The app has no App Tracking Transparency prompt, no IDFA/AdSupport use, `NSPrivacyTracking = false`, and empty `NSPrivacyTrackingDomains` in `Resources/PrivacyInfo.xcprivacy`.
-5. **Data Linked to You:** for each row in Table A below, select **Add Data Type**, choose the category and data type, choose the purpose(s), and answer **"Is this data used for tracking?" → No**. Every row is linked to the user's account identity through the Firebase UID or sign-in provider identity.
-6. **Data Not Linked to You:** add the row in Table B below. Answer **"Is this data used for tracking?" → No**.
-7. Save and publish the privacy answers. Before publishing, generate the Xcode Privacy Report on a local signed archive of 2.0 (**Product → Archive → Generate Privacy Report**) and confirm it lists the same data types.
+1. Open **App Store Connect → My Apps → FTC Workspace → App Privacy**.
+2. Click **Get Started** (or **Edit** if answers already exist).
+3. **"Do you or your third-party partners collect data from this app?"** → select **"Yes, we collect data from this app"** → **Next**.
+4. Select all **12 data types** from Table A and Table B below → **Save**: Contact Info (Name, Email Address, Phone Number), Financial Info (Other Financial Info), Location (Coarse Location), User Content (Emails or Text Messages, Other User Content), Identifiers (User ID, Device ID), Usage Data (Other Usage Data), Other Data (Other Data Types) and Diagnostics (Other Diagnostic Data).
+5. In the **Data Types** section, click each data type and answer the questions:
+   - **Purposes:** the "Purposes to select" column.
+   - **Linked to the user's identity?** **Yes** for every row in Table A; **No** for the row in Table B.
+   - **Used for tracking?** **No** for every row. The app has no App Tracking Transparency prompt, no IDFA/AdSupport use, `NSPrivacyTracking = false`, and empty `NSPrivacyTrackingDomains` in `Resources/PrivacyInfo.xcprivacy`.
+6. Click **Save**. In the product page preview: **Data Used to Track You** has no rows, **Data Linked to You** shows the Table A rows, and **Data Not Linked to You** shows the Table B row.
+7. Click **Publish** and confirm. Before publishing, you can optionally generate the Xcode Privacy Report on a local 2.0 (16) archive (**Product → Archive → Generate Privacy Report**) and confirm it lists the same data types.
 
 ### Table A — Data Linked to You
 
@@ -344,68 +349,66 @@ Do **not** add any of these unless you later add a feature and update `PrivacyIn
 
 ### Copy-paste review notes (App Review Information → Notes)
 
-```text
-Team Hub is a 100% free team workspace app for FIRST Tech Challenge teams. It has no ads, no in-app purchases, no subscriptions, and no tracking. It is an independent project and is not affiliated with, sponsored by, or endorsed by FIRST. FTCScout provides public FTC event and match data; verify official results with FIRST.
+Paste this block into **Notes** (limit **4,000 bytes**). With placeholders it is about 2,900 bytes. Replace `<admin-email>`, `<admin-password>`, `<viewer-email>`, `<viewer-password>` and `<workspace-code>` with the real values. App Store Connect has only one username/password pair, so put the administrator pair in **Sign-In Information** and keep the viewer account and workspace code in this Notes text. Apple's help says: "Details for additional accounts should be included in the Notes field."
 
-REVIEWER ACCESS
-Use the demo administrator account (email/password sign-in is enabled). The email, password, and workspace code are entered in App Store Connect → App Review Information → Sign-In Information and are intentionally not stored in the app repository or screenshots. The workspace is seeded with sample tasks, inventory, scouting, meeting, and finance records. No real student data is used.
-A second demo member account (viewer role) is listed in Sign-In Information to test restricted finance access. Sign in with Apple and Sign in with Google are also available for reviewers who have their own accounts; email/password is provided so review does not depend on a third-party account.
+```text
+Team Hub (App Store name: FTC Workspace) is a free team workspace app for FIRST Tech Challenge teams. No ads, in-app purchases, subscriptions or tracking. It is an independent project, not affiliated with or endorsed by FIRST. FTCScout provides public FTC event and match data.
+
+DEMO ACCOUNTS (email/password; keep both active during review)
+- Administrator / coordinator (also in Sign-In Information): <admin-email> / <admin-password>
+- Viewer / restricted finance: <viewer-email> / <viewer-password>
+- Workspace code: <workspace-code>
 
 WHAT TO TEST
-1. First launch, legal documents and About: Before the app opens, a consent gate asks the reviewer to agree to the Privacy Policy and Terms of Use. Both documents open inside the app; no web browser or GitHub page is used. On the sign-in screen, "By continuing, you agree to our Terms of Use and Privacy Policy." appears directly below the Email, Sign in with Apple, and Google buttons, and both open inside the app. In Hub → Settings → Legal & Support, Privacy Policy and Terms of Use open inside the app, while Support / Contact Us and Report an App Issue open Mail addressed to ftc36611@gmail.com. Settings → About Team Hub shows the full creator credit: "Made and created by Aabheer Singh", "FTC Team 36611 · Wild Circuits", and "© 2026 Aabheer Singh. All rights reserved."
-2. Sign in with Apple: The system Sign in with Apple button is on the login screen beside Google and under Continue with Email. Sign in with Apple requires a signed build and the Sign in with Apple capability.
-3. Create Account: Email sign-up asks for "Your name" and requires ticking agreement to the Terms of Use and Privacy Policy before the Create Account button is enabled. The display name is saved to the profile; a generic "Team member" label is replaced by a name derived from the email address when no name is available.
-4. Workspace access: After sign-in, Team Access shows the seeded team. Open it, or use Join a Team / Create a Team. Invitations are bound to the invited email address and require the workspace code. The invite screen shows a link (ftcteamhub://join?code=...) and the code for sharing; the app does not send email.
-5. Roles and finance privacy: Administrators, coaches, and mentors are coordinators and can open Operations and finance screens. The member/viewer account sees a restricted-finance notice and cannot read finance records. The invite screen lists Member, Scout, Viewer, Mentor, and Coach as single-line rows.
-6. Parts catalog: Finance & Budget, Procurement, and Part Plan each include "Choose from parts catalog" with common parts from goBILDA, REV Robotics, AndyMark, and TETRIX. Picking a part fills the form with vendor, part number, and an estimated USD price; the reviewer can edit the values or type a part manually.
-7. Chat safety: Every message from another teammate has a visible Report and Block control (also in the message context menu). Reporting opens reasons and sends a report to team leads. Block hides that teammate's messages on the device and can be undone in Team Chat → Blocked Teammates. Team leads can open Message Reports, add a review note, and remove a reported message for the whole team.
-8. Account deletion: Hub → Settings → Delete Account shows the reauthentication and sole-administrator handoff flow. Do not delete the reviewer demo accounts. You can create a disposable account to test deletion; it needs a verified email.
-9. Local Assistant and AI disclosure: Local Assistant opens with a first-time AI Data Disclosure. No AI answer, film review, or optional model download runs until the user taps "I Agree". Processing runs on device with Apple Foundation Models or an optional local MLX model on supported physical iPhones (not the simulator). The optional model downloads open files over HTTPS from Hugging Face (huggingface.co); prompts, team facts, and film frames are not sent to Hugging Face or any cloud AI service. Every AI answer and film observation has a visible Report button. Team-fact lookups work without a model, and the app is fully usable without AI features.
-10. Camera: Camera permission is used only to scan inventory QR labels (Hub → Pit → Scan Inventory). Frames are processed on device and are not stored or uploaded. Manual part-code lookup works if camera access is denied.
-11. Offline and errors: First sign-in and team sync need internet. Restored members can reopen cached non-finance data offline; coordinator finance requires an online role check. Offline and failed requests show a message and a retry path instead of spinning or crashing.
-12. iPad and large text: The app supports iPhone and iPad. Layouts use scrolling and adaptive stacks; test at your preferred size. Sign in with Apple and Google require their providers.
+1. First launch and legal: Agree & Continue gate before sign-in. Privacy Policy and Terms of Use open inside the app; no browser is used. Hub > Settings > Legal & Support has the same documents and Support opens Mail to ftc36611@gmail.com. Settings > About Team Hub shows the creator credit.
+2. Sign in: use the administrator account with email/password. Sign in with Apple and Google are also on the sign-in screen.
+3. Workspace: Team Access lists "Wild Circuits Reviewer Demo". Open it. It is seeded with sample tasks, a notebook entry, inventory, a robot issue, a meeting, chat and finance records. No real student data is used.
+4. Roles and finance: the administrator is a coordinator and sees Finance & Budget, Procurement and Message Reports in Hub. Sign out and sign in with the viewer account. If the workspace is not listed yet, open Join a Team, enter the workspace code, and tap Accept Invitation. The viewer has no Finance & Budget row; Operations Overview shows the restricted-finance notice and finance records cannot be read.
+5. Invites: Hub > Invite a Teammate creates an email-bound invitation. Roles are listed on single lines: Member, Scout, Viewer, Mentor, Coach. The app shows the invite link and code; it does not send email.
+6. Chat safety: Team Chat messages from another teammate have Report and Block. Coordinators can open Message Reports and remove a reported message. Team Chat > Blocked Teammates unblocks someone.
+7. Account deletion: Settings > Delete Account shows reauthentication and sole-administrator handoff. Use a disposable account, not the demo accounts.
+8. Local Assistant (optional): a first-time AI Data Disclosure requires I Agree. Processing is on device (Apple Foundation Models, or an optional ~290 MB local model on supported physical iPhones; at least 5 GB RAM and 700 MB free). The app works fully without AI. Camera access is only for inventory QR scanning; frames stay on device.
+9. Offline: cached non-finance data reopens offline. Coordinator finance needs an online role check.
 
 NOTES FOR REVIEW
-- Data Used to Track You: none. No App Tracking Transparency prompt is used.
-- Local Assistant film review requires a supported iOS 26/27 device with Apple Intelligence; it is optional.
-- The optional local MLX model requires a physical iPhone with at least 5 GB RAM and about 700 MB free space; it is optional and not required to review the app.
-- Account deletion removes the Firebase Authentication account, membership index, personal watchlists, and local workspaces. Shared team records remain with the team as disclosed in the Privacy Policy and Terms of Use.
-- Privacy Policy and Terms of Use open inside the app (first-launch consent gate, Create Account checkbox, sign-in footer, Settings → Legal & Support). Support and issue reports open Mail to ftc36611@gmail.com. The app does not open GitHub or any web page for legal content.
+- Account required: the core features are private team workspaces; there is no anonymous or public section. Public FTC data is context inside a workspace only.
+- No App Tracking Transparency prompt. No data is used for tracking.
+- Sign in with Apple and Google need real provider accounts and a network connection.
 ```
 
 ### Demo credentials setup (paste only in App Store Connect)
 
-Never commit real credentials, passwords, verification links, `.p8` keys, or service-account JSON to this repository. Use this procedure before submitting:
+Never commit real credentials, passwords, verification links, `.p8` keys, or service-account JSON to this repository. The full walkthrough with exact app labels and sample records is section 7 of [`docs/app-store/app-store-connect-listing.md`](docs/app-store/app-store-connect-listing.md). In short:
 
-1. **Create two dedicated reviewer accounts** in the Firebase project `wild-circuits-team-hub` (Authentication → Users). Use mailboxes you control and strong unique passwords. Email/password accounts must have a verified email before the app opens Team Access: create them through the app or with a trusted local Firebase Admin SDK script and set `emailVerified: true`; do not add that script or its credentials to the repository.
-2. **Seed the workspace.** Sign in as the demo administrator, open Team Access, create a team (for example "Reviewer Demo Team"), and add sample records under Work, Pit, and Operations (tasks, inventory, scouting, meetings, budget/finance). Copy the workspace code.
-3. **Invite the second reviewer account** from Hub → Invite a Teammate with role Viewer, then sign in as that account, accept the invitation with the workspace code, and confirm finance screens stay restricted.
-4. **Test the flow** on a signed TestFlight build: first-launch consent gate, Create Account name and agreement, in-app legal reader, mailto contact rows, parts catalog, invite link, both demo accounts, report/block, AI disclosure, and a disposable account deletion.
-5. **Enter these values only in App Store Connect → App Review Information:**
+1. **Pick two mailboxes you control.** Gmail `+` aliases of your own account work (for example `yourname+reviewadmin@gmail.com` and `yourname+reviewviewer@gmail.com`). Use a different strong password for each and keep both in a password manager. Do not use a personal Apple ID, a student's email, or a shared password.
+2. **Create the administrator account in the signed TestFlight build 2.0 (16):** Continue with Email → Create an Account → name `Review Admin` → open the verification email link → **I’ve Verified My Email**.
+3. **Create and seed the workspace as the administrator:** Team Access → Create a Team → `Wild Circuits Reviewer Demo`, FTC team number `36611`, unique lowercase workspace code (for example `review-wildcircuits-2026`) → Create Team. Add sample records through the app: a task (Hub → Work), notebook entry (Work → Notebook), inventory part and robot issue (Hub → Pit), meeting (Hub → Meetings & Minutes), budget category and expense (Hub → Finance & Budget), and a Team Chat message. A scouting report is optional (it needs public FTCScout data and an event schedule). Copy the workspace code from the Hub masthead.
+4. **Invite the second reviewer account:** Hub → Invite a Teammate → viewer email → Role **Viewer** → Create Invitation. The app does not send email; the email must match the viewer sign-in exactly.
+5. **Create the viewer account and join:** sign out, Create an Account with name `Review Viewer` and the viewer email, verify it, then Team Access → Join a Team → workspace code → Accept Invitation. Confirm the viewer has no Finance & Budget row and Operations Overview shows the restricted-finance notice.
+6. **Test both accounts on the signed build**, then enter values only in App Store Connect → App Review Information:
    - Sign-in required: **Yes**
-   - Demo administrator email: your seeded administrator email
-   - Demo administrator password: its password
-   - Demo workspace code: the seeded workspace code
-   - Demo member email and password: your seeded viewer account
-   - Review contact name, email, and phone: a monitored contact for Apple
-6. **Review notes field:** paste the block above and add the demo email/password/workspace code only if App Store Connect asks for them in the notes text. The demo accounts must stay active until review is complete.
-7. **Do not** use a personal Apple ID, a team member's real student email, or a shared password for the demo accounts. Do not put demo credentials in screenshots, public GitHub issues, or `docs/app-store/review-notes.md`.
+   - User name: demo administrator email
+   - Password: its password
+   - Notes: the block above with the real `<admin-email>`, `<admin-password>`, `<viewer-email>`, `<viewer-password>` and `<workspace-code>` values (limit 4,000 bytes). App Store Connect has only one username/password pair; the viewer account and workspace code belong in Notes.
+   - Contact Information: your name, a monitored email, and a phone number in international format
+7. **Keep both accounts and the workspace active until review completes.** Do not change the passwords or delete the accounts after submitting. Do not put demo credentials in screenshots, public issues or `docs/app-store/review-notes.md`.
 
-The repository template in [`docs/app-store/review-notes.md`](docs/app-store/review-notes.md) mirrors the notes block. Keep real values out of that file.
+`docs/app-store/review-notes.md` is the detailed companion to the notes block; paste the block above (not the whole file). Keep real values out of that file.
 
 ---
 
 ## Final submission checklist
 
 - [ ] Host `docs/app-store/privacy-policy.md` and `docs/app-store/support.md` on a public HTTPS web host and enter those URLs only in App Store Connect (App Information and App Privacy). The app does not open these URLs.
+- [ ] Save the Firebase Apple provider fields in `wild-circuits-team-hub` (runbook step 4) and confirm Sign in with Apple works on build 2.0 (16) before submitting.
 - [ ] Run `python scripts/static-audit.py --write-manifest` after any app-target source change, then `python scripts/swift-sanity.py` and `python scripts/static-audit.py`; both must pass.
 - [ ] Confirm CI passes on the commit you submit (unit, UI, emulator, static audit, unsigned IPAs).
 - [x] Build and upload the signed 2.0 (13) archive with the four Apple secrets: run `51501641803` (run 3, commit `7323020`) uploaded it to App Store Connect on 2026-12-24; the downloaded IPA passes `verify-ipa.py --signed`.
 - [x] Uploaded builds **2.0 (14)** (run `51517258062`, commit `32f2b9d`) and **2.0 (15)** (run `51524324170`, commit `27fce07`); the build 15 IPA passes `verify-ipa.py --signed --version 2.0 --build 15`.
 - [x] Firestore security-pass rules deployed to `wild-circuits-team-hub` on 2026-12-24 15:02 UTC (ruleset `3e605f0f-a46e-4292-bbe6-b9152bbe0fda`, identical to `firebase/firestore.rules`).
-- [ ] Upload build **2.0 (16)** from `main` (Xcode archive and upload, or the App Store signed release workflow run 6) and run the TestFlight checklist in `docs/app-store/submission-runbook.md`.
-- [ ] Generate the Xcode Privacy Report from a local signed archive and compare it with Section 3.
+- [ ] Upload build **2.0 (16)** from `main` with the App Store signed release workflow run 6 (recommended) or an Xcode archive, not both; follow [`docs/app-store/app-store-connect-listing.md`](docs/app-store/app-store-connect-listing.md) and the TestFlight checklist in `docs/app-store/submission-runbook.md`.
+- [x] Compare the bundled privacy manifests with Section 3: every `PrivacyInfo.xcprivacy` in the signed 2.0 (15) IPA was parsed on 2026-12-24 and the 12-type answers match. An Xcode Privacy Report on a local 2.0 (16) archive is an optional extra check.
 - [x] Re-run the **App Store screenshots** workflow after the login footer, Settings legal rows, and Team Access footer changes: run `51435711687` on commit `c3f9b09`, 10 PNGs per set, 30 PNGs reviewed.
 - [ ] Upload the refreshed ten-screen sets from `docs/app-store/screenshots/` (6.3-inch iPhone medium required, 13-inch iPad required, 6.9-inch iPhone optional).
-- [ ] Complete App Privacy answers from Section 3, pricing Free, no in-app purchases, no ads, age rating, export compliance, and the review notes and demo accounts from Section 4.
+- [ ] Complete the App Store Connect listing with the exact answers and the two demo accounts in [`docs/app-store/app-store-connect-listing.md`](docs/app-store/app-store-connect-listing.md): App Privacy (Section 3), age rating 13+ (calculated 9+, override to 13+), pricing Free, availability All Countries or Regions, export compliance (exempt encryption only), and the Section 4 review notes (under 4,000 bytes; viewer account and workspace code in Notes).
 - [ ] Complete a clean-device TestFlight walkthrough before submitting for review.

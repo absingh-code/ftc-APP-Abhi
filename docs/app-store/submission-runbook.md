@@ -12,7 +12,7 @@ This runbook is the shortest path from the current repository to a Team Hub buil
 
 | Area | Status | Evidence |
 |---|---|---|
-| App source, unit tests, UI smoke tests, emulator rules | Source done; `main` is 2.0 (16); emulator rules pass 189/189 | Commits `767adad`, `b365a14` and `4fd9ff8` harden the Firestore rules and client (legacy finance record list, practice readiness pairing, checklist sign-off lock, approver identity, task and note schema, revoke timestamps, stale-invite rejection). 189/189 emulator tests pass. CI run `51538465792` on `4fd9ff8`: `firebase` (189 tests), `film-ipa` and `ipa` passed. The `simulator` job was cancelled in the GitHub macOS runner queue on attempts 1–3 (0 steps); attempt 4 ran on 2026-12-24 and passed 41 unit tests and 14 UI smoke tests, but `AppStoreScreenshotTests.testCaptureAppStoreScreenshots` captured all 10 screens in 214 s and exceeded the 180 s test allowance, so the job failed. `scripts/test-ios.sh` now allows 420 s per test. |
+| App source, unit tests, UI smoke tests, emulator rules | Source done; `main` is 2.0 (16); emulator rules pass 189/189 | Commits `767adad`, `b365a14` and `4fd9ff8` harden the Firestore rules and client (legacy finance record list, practice readiness pairing, checklist sign-off lock, approver identity, task and note schema, revoke timestamps, stale-invite rejection). 189/189 emulator tests pass. CI run `51538465792` on `4fd9ff8`: `firebase` (189 tests), `film-ipa` and `ipa` passed. The `simulator` job was cancelled in the GitHub macOS runner queue on attempts 1–3 (0 steps); attempt 4 ran on 2026-12-24 and passed 41 unit tests and 14 UI smoke tests, but `AppStoreScreenshotTests.testCaptureAppStoreScreenshots` captured all 10 screens in 214 s and exceeded the 180 s test allowance, so the job failed. `scripts/test-ios.sh` now allows 420 s per test. Run `51621483091` on `8a8623a` (the allowance fix): `firebase` passed and the `simulator` job passed on attempt 2 (41 unit tests and 15 UI tests, 0 failures, `** TEST SUCCEEDED **`); the unsigned `ipa` and `film-ipa` jobs were cancelled in the GitHub macOS runner queue. |
 | Live backend | Firestore rules deployed 2026-12-24; Apple provider pending | `wild-circuits-team-hub` has Email/Password and Google providers, Firestore rules and index override deployed. The security-pass rules from `4fd9ff8` were deployed on 2026-12-24 15:02 UTC (ruleset `3e605f0f-a46e-4292-bbe6-b9152bbe0fda`); the live ruleset matches `firebase/firestore.rules` byte for byte (35,478 bytes). App ID `com.wildcircuits36611.teamhub` (Sign in with Apple), Services ID `com.wildcircuits36611.teamhub.web` and the Sign in with Apple key are created; save the Firebase Apple provider fields in step 4. |
 | Privacy manifest and export-compliance key | Done | `Resources/PrivacyInfo.xcprivacy` and `ITSAppUsesNonExemptEncryption = false` in `Resources/Info.plist`. |
 | Signed release pipeline | **Working; builds 13–15 uploaded; build 16 next** | `.github/workflows/app-store.yml` and `scripts/build-app-store-ipa.sh`. Run `51493182234` (run 1, commit `637609b`) lost attempt 1 to the GitHub macOS runner queue (cancelled after 15 minutes with no steps) and failed attempt 2 in `xcodebuild archive`: automatic signing asked Apple for an iOS App Development profile and the team has no registered devices. Commit `f279b68` archives unsigned, ad-hoc signs embedded frameworks and the app with the device entitlements, and cloud-signs at export. Run `51498210424` (run 2, build 12, commit `f279b68`) archived and exported a valid signed IPA but stopped at the `codesign -dv` authority check on macOS 26.6 (no `Authority=` lines, so nothing was uploaded). Commit `7323020` uses `codesign -dvv`. Run `51501641803` (run 3, build 13, commit `7323020`) passed every step and uploaded `FTCTeamHub-2.0-13-app-store.ipa` to App Store Connect on 2026-12-24 (artifact `FTCTeamHub-app-store-3`; SHA-256 `6ee88559…21599349`; `verify-ipa.py --signed` PASS, 29 checks). The four Apple secrets and the Firebase plist secret are set in GitHub (verified 2026-12-24). **Build 2.0 (14):** after device testing of build 13, commit `32f2b9d` added bundled in-app legal documents with a first-launch Agree gate and Create Account checkbox, mailto contact to `ftc36611@gmail.com`, Mentor and Coach roles, a single-line invite role list, display-name capture, an invite link card and a parts catalog picker. Run `51517258062` (run 4, build 14, commit `32f2b9d`) was cancelled in the 15-minute macOS queue on attempt 1 and passed every step on attempt 2, uploading `FTCTeamHub-2.0-14-app-store.ipa` (artifact `FTCTeamHub-app-store-4`; SHA-256 `be0280dc…d450e8`; `verify-ipa.py --signed --version 2.0 --build 14` PASS; the three `legal-*.md` files are inside the IPA bundle). **Build 2.0 (15):** run `51524324170` (run 5, attempt 2, commit `27fce07`) uploaded `FTCTeamHub-2.0-15-app-store.ipa` (artifact `FTCTeamHub-app-store-5`; SHA-256 `cca02cb2…ca3ba9`; `verify-ipa.py --signed --version 2.0 --build 15` PASS). The later security pass on `main` changes the Swift client and Firestore rules; archive that commit in Xcode or run this workflow for a build with those fixes. |
@@ -104,6 +104,8 @@ Commits `32f2b9d`, `27fce07` and the security pass changed the Firestore rules (
 
 `main` is pinned to **2.0 (16)**. Both options below upload build **16**. Use one option only: App Store Connect rejects a second upload with the same build number.
 
+**Recommended: Option A (GitHub Actions).** It already built, signed and uploaded builds 13–15 with the App Store Connect API key and needs no Mac, local Xcode setup or registered device. Use Option B only if you prefer to archive on the Mac.
+
 ### Option A — GitHub Actions (no Mac needed; used for builds 13–15)
 
 1. Open GitHub → **Actions** → **App Store signed release** → **Run workflow**. Select branch `main`.
@@ -186,7 +188,7 @@ The `main` project already contains the live public `Resources/GoogleService-Inf
 
 ## 7. Fill in the App Store listing — You
 
-Use [`app-store-listing.md`](app-store-listing.md) for the name, subtitle, promotional text, description, keywords, URLs, category and copyright. Use the **App Privacy answers** table in [`README.md`](README.md). Use [`review-notes.md`](review-notes.md) for App Review notes.
+Follow [`app-store-connect-listing.md`](app-store-connect-listing.md) for the exact App Privacy answers, age rating, pricing, availability, App Review Information (one sign-in pair, with the second account in Notes) and the two review demo accounts; its section 8 has the final order. Use [`app-store-listing.md`](app-store-listing.md) for the name, subtitle, promotional text, description, keywords, URLs, category and copyright. Use section 3 of the root [`APP_STORE_SUBMISSION_GUIDE.md`](../../APP_STORE_SUBMISSION_GUIDE.md) for the App Privacy tables and [`review-notes.md`](review-notes.md) for App Review notes.
 
 ### Screenshots
 
@@ -202,27 +204,28 @@ The captures use the labeled fixture workspace (`--ui-testing-workspace`, `--ui-
 
 ### App Privacy, rating and pricing
 
-- **App Privacy:** follow section 3 of the root [`APP_STORE_SUBMISSION_GUIDE.md`](../../APP_STORE_SUBMISSION_GUIDE.md). The app manifest declares six types under **Data Linked to You**, purpose **App Functionality**, not used for tracking: Name, Email Address, Other Financial Info, Emails or Text Messages, Other User Content, User ID. The app has no phone feature. Bundled SDK manifests (FirebaseAuth 12.6.0, Firestore, GoogleSignIn 9.0.0) add SDK-declared rows (including Phone Number, Coarse Location, Device ID, Other Usage Data, Other Data Types for GoogleSignIn, and Other Diagnostic Data for Firebase) that are listed in the guide; confirm them with the Xcode Privacy Report. No ads or tracking SDKs. Film and Local Assistant processing stays on device.
-- **Age rating:** complete the current questionnaire. Expect a teen rating (13+ in the current system) because the app includes private team chat and user-generated content. Do not choose the Kids Category. The app has no gambling, contests, medical information or unrestricted web browsing.
-- **Pricing:** Free; no in-app purchases; no ads.
+- **App Privacy:** follow section 3 of the root [`APP_STORE_SUBMISSION_GUIDE.md`](../../APP_STORE_SUBMISSION_GUIDE.md), checked on 2026-12-24 against every `PrivacyInfo.xcprivacy` in the signed 2.0 (15) IPA. Select **12 data types**: 11 linked to the user (Name, Email Address, Phone Number, Other Financial Info, Coarse Location, Emails or Text Messages, Other User Content, User ID, Device ID, Other Usage Data, Other Data Types) and 1 not linked (Other Diagnostic Data). Purposes and sources are in the guide's Table A and Table B. **No data is used for tracking.** No ads, analytics or crash-reporting SDKs. Film and Local Assistant processing stays on device.
+- **Age rating:** answer the current questionnaire exactly as in [`app-store-connect-listing.md`](app-store-connect-listing.md) section 3: select only **User-Generated Content** and **Messaging and Chat**; Social Media, Unrestricted Web Access, Shared Location, Advertising and the rest are **No**; Profanity or Crude Humor is **Infrequent**; every other content section is **None**. The calculated rating is **9+**; choose **Override to Higher Age Rating → 13+** because the Terms of Use require users to be 13 or older. Do not choose Made for Kids or the Kids Category.
+- **Pricing:** Free; keep the default tax category **App Store software**; no in-app purchases; no ads.
 - **Category:** Primary Productivity; Secondary Education is optional.
-- **Availability:** choose the countries or regions where you want the app available.
+- **Availability:** **All Countries or Regions** (175), **Public** distribution, iPhone and iPad, Apple silicon Mac on; turn Apple Vision Pro off by deselecting **Make this app available on Apple Vision Pro** under **Apple Vision Pro Availability** and saving (compatible iPhone and iPad apps are listed on Vision Pro by default); release option **Manually release this version**.
 
 ### Review demo accounts
 
-App Review needs working credentials and a workspace with sample data. The repository does not contain them and must not contain them.
+App Review needs two working email/password accounts and a seeded workspace. The repository does not contain them and must not contain them. The full walkthrough with exact app labels and sample records is [`app-store-connect-listing.md`](app-store-connect-listing.md) section 7.
 
-1. Before submitting, create two dedicated accounts in the app (or in Firebase Authentication) and mark their email addresses verified:
-   - a coordinator/administrator account for the full workspace and finance screens;
-   - a member account for the restricted-finance view.
-2. Sign in as the coordinator, create a workspace with a simple code, invite the member account, accept the invitation, and add sample tasks, scouting reports, inventory, a robot issue, a meeting and finance rows.
-3. Put both email/password pairs, the workspace code, your review contact name, email and phone number, and the notes from [`review-notes.md`](review-notes.md) into **App Review Information** in App Store Connect.
-4. Do not put the credentials in this repository, screenshots, commit messages or public issues.
+1. Create the **administrator** account in the signed TestFlight build 2.0 (16) with a Gmail `+` alias (for example `yourname+reviewadmin@gmail.com`), verify the email link, then **Create a Team** (`Wild Circuits Reviewer Demo`, team number `36611`, unique lowercase workspace code).
+2. Seed sample records through the app: task, notebook entry, inventory part, robot issue, meeting, budget category and one expense, and a Team Chat message (scouting report optional).
+3. Invite the second account with the **Viewer** role (Hub → Invite a Teammate). Sign out, create the **Viewer** account with the second alias, verify it, then Join a Team with the workspace code. Confirm the restricted-finance view.
+4. Enter in App Store Connect → **App Review Information**: Sign-in required **Yes**; User name and Password = the **administrator** account; **Notes** = the section 4 block with the Viewer account and workspace code filled in, under **4,000 bytes**; contact name, monitored email and phone number. Keep both accounts and the workspace active until review finishes.
+5. Do not put the credentials in this repository, screenshots, commit messages or public issues.
 
 ## 8. Submit for review — You
 
+Follow the exact order and values in [`app-store-connect-listing.md`](app-store-connect-listing.md) section 8.
+
 1. In App Store Connect, open version **2.0**.
-2. Select the processed build from TestFlight.
+2. Select the processed build **2.0 (16)** from TestFlight.
 3. Complete **App Privacy**, **Age Rating**, **Pricing**, **Availability** and **App Review Information**.
 4. Choose **Manually release this version** so you control the release date after approval.
 5. Click **Add for Review**, then **Submit to App Review**.

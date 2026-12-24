@@ -10,7 +10,7 @@ This is a draft for iOS / App Store Connect submission (iPhone, iPad, and Apple 
 | Platform | iOS only (do not tick macOS; the iPad app runs on Apple silicon Macs as Designed for iPad) |
 | Subtitle (30 characters max) | `Robotics team command center` |
 | Bundle ID | `com.wildcircuits36611.teamhub` |
-| Version / build | `2.0` (TestFlight build 13 tested; the next signed workflow run uploads build 14) |
+| Version / build | `2.0` (16) on `main`; build 2.0 (15) is the latest uploaded build; the next upload is build 16 (Actions run 6 or Xcode, one path only). See [`app-store-connect-listing.md`](app-store-connect-listing.md) |
 | Primary category | Productivity |
 | Secondary category | Education (optional) |
 | Price | Free |
@@ -101,10 +101,11 @@ The 24 captures in `docs/screenshots/` are internal iPhone 17 Pro (1206×2622, i
 
 ## Age rating and content
 
-- Complete Apple's current age-rating questionnaire.
+- Exact answers for every question: [`app-store-connect-listing.md`](app-store-connect-listing.md) section 3.
+- Select only **User-Generated Content** and **Messaging and Chat** under capabilities; Social Media, Unrestricted Web Access, Shared Location, Advertising and the rest are **No**.
+- Calculated rating: **9+** (Infrequent profanity or crude humor in teammate chat; the app's ContentSafety filter blocks severe terms). Choose **Override to Higher Age Rating → 13+** because the Terms of Use require users to be 13 or older.
 - Do not select the Kids Category or Made for Kids.
-- Expect at least a teen rating because the app includes private team chat and user-generated content, even with team moderation.
-- No gambling, contests, loot boxes, medical info, or unrestricted web browsing.
+- No gambling, contests, loot boxes, medical info, unrestricted web browsing or in-app browser.
 
 ## Export compliance
 
@@ -114,12 +115,13 @@ The 24 captures in `docs/screenshots/` are internal iPhone 17 Pro (1206×2622, i
 
 ## App Privacy answers
 
-Use section 3 of the root [`APP_STORE_SUBMISSION_GUIDE.md`](../../APP_STORE_SUBMISSION_GUIDE.md) for the exact App Privacy tables, including SDK-declared rows from FirebaseAuth, Firestore, and GoogleSignIn. No data is used for tracking. Verify the Xcode privacy report after archiving.
+Use section 3 of the root [`APP_STORE_SUBMISSION_GUIDE.md`](../../APP_STORE_SUBMISSION_GUIDE.md) for the exact App Privacy tables (12 data types: 11 linked to the user, 1 not linked, none used for tracking), including SDK-declared rows from FirebaseAuth, Firestore and GoogleSignIn. The tables were checked against every bundled privacy manifest in the signed 2.0 (15) IPA on 2026-12-24; [`app-store-connect-listing.md`](app-store-connect-listing.md) section 2 has the manifest inventory and the current click-by-click flow.
 
 ## App Review information
 
-- Provide a working demo workspace and reviewer account credentials in App Store Connect, not in this repository.
-- The reviewer must be able to open a workspace with seeded records, switch to a non-coordinator role to see restricted finance, and access Delete Account.
+- Exact steps and the two demo accounts: [`app-store-connect-listing.md`](app-store-connect-listing.md) sections 6 and 7. Provide a working demo workspace and the credentials only in App Store Connect, never in this repository.
+- App Store Connect has one username/password pair under **Sign-In Information**: use the demo administrator (coordinator) account. Put the Viewer account and the workspace code in **Notes** (limit 4,000 bytes). The copy-paste block is in section 4 of the root [`APP_STORE_SUBMISSION_GUIDE.md`](../../APP_STORE_SUBMISSION_GUIDE.md) and in [`review-notes.md`](review-notes.md).
+- The reviewer must be able to open the seeded workspace, sign in as the Viewer to confirm finance is restricted, and access Delete Account.
 - Sign in with Apple must work in the signed build; attach the capability to the App ID and provisioning profile.
-- Note that Local Assistant model download is optional and needs about 290 MB and a physical supported iPhone; core review flows must work without it.
-- Backend must be live and seeded before review. See `docs/app-store/review-notes.md`.
+- Local Assistant and the optional local model (~290 MB download; at least 5 GB RAM and 700 MB free) are optional and need a supported physical iPhone; core review flows must work without them.
+- Backend must be live and seeded before review.
