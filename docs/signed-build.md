@@ -185,7 +185,7 @@ You do not need a Mac for the App Store path. `.github/workflows/app-store.yml` 
 
 1. In GitHub → **Actions** → **App Store signed release** → **Run workflow**, leave **Upload** checked for TestFlight, or uncheck it for a signed build that is only verified and stored as an artifact.
 2. Leave **build number** blank to use `10 + run number`, or type a unique build number.
-3. The workflow prepares the `.p8` key in a temporary folder, archives `FTCTeamHub` with automatic cloud signing and the `app-store-connect` export method, verifies the archive and exported IPA with `codesign` and `verify-ipa.py --signed`, uploads with `destination = upload`, and deletes the key at the end.
+3. The workflow prepares the `.p8` key in a temporary folder, archives `FTCTeamHub` unsigned, ad-hoc signs the embedded frameworks and the app with `scripts/Device.entitlements` so Sign in with Apple survives export, cloud-signs the App Store IPA at `xcodebuild -exportArchive` with the `app-store-connect` export method and `Apple Distribution`, verifies the exported IPA (signature, nested framework signatures, Team ID, Sign in with Apple entitlement, provisioning profile) with `codesign` and `verify-ipa.py --signed`, uploads with `destination = upload`, and deletes the key at the end. The archive step must stay unsigned: XcodeGen writes `CODE_SIGN_IDENTITY = iPhone Developer` for the iOS app target, so a signed archive on a fresh runner asks Apple for an iOS App Development profile and a registered device.
 4. Download the `FTCTeamHub-app-store-<run number>` artifact to inspect the signed IPA, `sha256.txt`, `commit.txt`, `release.txt`, `codesign` output and logs.
 
 The local scripted path above (`scripts/build-signed-ipa.sh` with `release-testing`) still builds an Ad Hoc IPA for registered devices. The App Store workflow does not replace physical-device testing: install the TestFlight build and run the matrix below before submission.
@@ -227,6 +227,7 @@ The entitlement output must contain `com.apple.developer.applesignin`, and the b
 | Error | Fix |
 |---|---|
 | `Sign in with Apple` unavailable / entitlement missing | Enable the capability on the App ID, regenerate the profile, and confirm the device target uses `scripts/Device.entitlements`. |
+| `Your team has no devices from which to generate a provisioning profile` / `No profiles ... iOS App Development provisioning profiles` | Xcode tried to sign with a development profile. App Store distribution profiles do not need devices; archive unsigned, ad-hoc sign the device entitlements, and sign at export as `scripts/build-app-store-ipa.sh` does. |
 | `Provisioning profile doesn't include the com.apple.developer.applesignin entitlement` | The App ID or profile was created before the capability. Recreate/regenerate the profile after enabling it. |
 | `No signing certificate ... found` | Add the correct Apple Development/Distribution certificate to the login keychain, or enable automatic signing. Run a development install once in Xcode before using the script. |
 | Xcode asks to trust a package plugin | Choose **Trust & Enable** for the pinned MLX plugin; the script uses `-skipPackagePluginValidation` for the reviewed dependency graph. |
