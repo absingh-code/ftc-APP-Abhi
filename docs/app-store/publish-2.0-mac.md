@@ -154,18 +154,20 @@ open FTCTeamHub.xcodeproj
 7. Open the **General** tab.
 
 - **You should see:** Bundle Identifier `com.wildcircuits36611.teamhub`; Signing Certificate "Apple Development"; the capability **Sign in with Apple** in the list; Version `2.0`; Build `16`. The red "requires a development team" message is gone.
-- **If it fails:** red "No profiles for 'com.wildcircuits36611.teamhub' were found" or "Your team has no devices from which to generate a provisioning profile" → do Step 7, then come back here. Xcode asks to change the Bundle Identifier → click **Cancel**; the bundle ID must stay `com.wildcircuits36611.teamhub`. Version or Build shows a different number → stop and check `git log --oneline -1`; do not archive with another number.
+- **If it fails:** a yellow or red signing warning that says "Communication with Apple failed", "Your team has no devices from which to generate a provisioning profile", or "No profiles for 'com.wildcircuits36611.teamhub' were found" → click **Try Again** once. If it comes back, do Step 7, then return here. Xcode asks to change the Bundle Identifier → click **Cancel**; the bundle ID must stay `com.wildcircuits36611.teamhub`. Version or Build shows a different number → stop and check `git log --oneline -1`; do not archive with another number.
+- **Warnings you can ignore:** the yellow "Update to recommended settings" warning in the left sidebar, the yellow warning count in the top toolbar, and warnings under `mix-swift_Cmlx` (for example "Constexpr if is a C++17"). Do **not** click "Update to recommended settings" now. They do not stop the build.
 
 ## Step 7 — Register an iPhone (only if Step 6 asked for a device or a provisioning profile)
 
 Do this step only if Step 6 shows a profile or device error. Xcode needs one registered device before it can make a development provisioning profile with Sign in with Apple. The team had no registered device when builds 13–15 were uploaded.
 
 1. Plug an iPhone or iPad (iOS/iPadOS 17 or later) into the Mac with a cable. Unlock it. If the phone asks "Trust This Computer?", tap **Trust**.
-2. In Xcode's top toolbar, open the destination menu (next to the Run ▶ button) and select **your iPhone** (not a simulator).
+2. In Xcode's top toolbar, open the destination menu (next to the Run ▶ button). It may show a simulator name such as "iPhone 18 Pro" now. Select **your iPhone** under the device list (not a simulator). If Xcode shows a **Register Device** button under Signing or in a pop-up, click it.
 3. Click **Run ▶**. Xcode registers the device, creates the provisioning profile, builds the app and installs it on the phone.
 4. If the iPhone asks to trust the developer: **Settings → General → VPN & Device Management** → trust "Apple Development: …". On iOS 16 or later, turn on **Settings → Privacy & Security → Developer Mode** and restart the phone when asked.
 
 - **You should see:** the Xcode toolbar shows `FTCTeamHub → <your iPhone>`, the build finishes, and the FTC Workspace app opens on the phone.
+- **Then check:** open **Signing & Capabilities** again. The "Communication with Apple failed" and "No profiles …" warnings are gone.
 - **If it fails:** "device not paired" → re-plug, unlock, tap Trust. "Developer Mode disabled" → turn it on and restart. "Could not launch" → if Xcode already says the device is registered, that is enough; continue below. No iPhone/iPad available → see the troubleshooting table at the end (manual signing).
 - **Now change the destination at the top back to Any iOS Device (arm64).**
 
@@ -488,8 +490,7 @@ App Store Connect → version **2.0** page → **App Review Information**.
 | `xcodebuild: requires Xcode, but active developer directory ... is a command line tools instance` | Only Command Line Tools are installed, or Xcode is not the active developer folder | Install Xcode from the App Store, open it once, then run `sudo xcode-select -s /Applications/Xcode.app/Contents/Developer` and check `xcodebuild -version` |
 | `brew: command not found` | Homebrew is not on your PATH | Run the two `echo` / `eval` lines Homebrew printed, open a new Terminal window, check `brew --version` |
 | `xcodegen: command not found` | XcodeGen is not installed | `brew install xcodegen` |
-| `Your team has no devices from which to generate a provisioning profile` | The team has no registered device, so Xcode cannot make a development profile | Plug in an iPhone/iPad, trust the Mac, select the device as the destination and click Run once (Step 7). Then select **Any iOS Device (arm64)** and archive |
-| `No profiles for 'com.wildcircuits36611.teamhub' were found` | Automatic signing has not made the profile yet | Confirm the team ends in `63A8R325TS` in Signing & Capabilities; do Step 7; or Xcode → Settings → Accounts → team → **Download Manual Profiles** |
+| `Communication with Apple failed` + `Your team has no devices from which to generate a provisioning profile` + `No profiles for 'com.wildcircuits36611.teamhub' were found` | The team has no registered device, so Xcode cannot make a development profile | Confirm the team ends in `63A8R325TS` and **Automatically manage signing** is ticked; do Step 7: plug in an iPhone/iPad, trust the Mac, select the device as the destination and click Run once (click **Register Device** if shown). Then select **Any iOS Device (arm64)** and archive |
 | No iPhone or iPad to plug in | Xcode cannot register a device | Manual signing: in Apple Developer → Certificates create an **Apple Distribution** certificate; in Profiles create an **App Store** profile for `com.wildcircuits36611.teamhub` (with Sign in with Apple). Then in Signing & Capabilities untick **Automatically manage signing**, choose that certificate and profile, and archive. Ask me if this happens |
 | Xcode asks to change the Bundle Identifier | Wrong target or wrong team | Click Cancel. The bundle ID must stay `com.wildcircuits36611.teamhub` |
 | Xcode asks to trust the MLX package plugin | The project uses the pinned MLX package | Click **Trust & Enable** |
