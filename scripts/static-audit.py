@@ -851,6 +851,7 @@ def main() -> int:
                     "xcode-select -p", "command line tools instance", "xcode-select -s /Applications/Xcode.app/Contents/Developer",
                     "Update to recommended settings", "Communication with Apple failed", "mix-swift_Cmlx",
                     "Register Device", "Personal Team", "Membership details", "Perform Changes",
+                    "Upload Symbols Failed", "dSYM", "FirebaseFirestoreInternal", "Uploaded to Apple",
                     "Distribute App", "App Store Connect", "Upload succeeded.", "24–48 hours",
                     "GitHub Actions build route is **not used**", "Re-run failed jobs",
                     "two uploads with the same build number", "Do not start GitHub Actions run 6",

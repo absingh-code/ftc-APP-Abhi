@@ -187,12 +187,13 @@ Do this step only if Step 6 shows a profile or device error. Xcode needs one reg
 2. Click **Distribute App** (right side).
 3. Choose **App Store Connect** (Xcode 26 or 27 may label the choice **TestFlight & App Store** or similar with an App Store Connect / Upload option) → **Next**.
 4. Choose **Upload** (the button may say **Distribute** or **Next** depending on the Xcode 26 or 27 screen) → **Next**.
-5. On the options screen: tick **Upload your app's symbols**. If **Manage version and build number** is ticked, untick it → **Next**.
-6. Choose **Automatically manage signing** → **Next**. Select the team ending in **(63A8R325TS)** → **Next**.
-7. On the review screen, check **Version `2.0`**, **Build `16`** and bundle ID `com.wildcircuits36611.teamhub` → click **Upload**.
+5. If an **options screen** appears: tick **Upload your app's symbols**. If **Manage version and build number** is ticked, untick it → **Next**. (Xcode 27 may skip this screen.)
+6. If a **signing screen** appears: choose **Automatically manage signing** → **Next**, and select the team ending in **(63A8R325TS)** → **Next**. (Xcode 27 may skip this screen and use the team you picked in Step 6.)
+7. If a **review screen** appears: check **Version `2.0`**, **Build `16`** and bundle ID `com.wildcircuits36611.teamhub` → click **Upload**. (Xcode 27 may go straight to the upload.)
 8. Wait 5–15 minutes while Xcode uploads.
 
-- **You should see:** a green check mark and **"Upload succeeded."** Click **Done**.
+- **You should see:** a green check mark and **"Upload succeeded."** Click **Done**. The Organizer then shows your archive with status **Uploaded to Apple**, version **2.0 (16)**, build number **16** and identifier `com.wildcircuits36611.teamhub`. Xcode 27 may skip some extra bundle ID or option screens; the Organizer status is the proof that it worked.
+- **About the "Upload Symbols Failed" warnings:** Xcode may show five warnings: "The archive did not include a dSYM for FirebaseFirestoreInternal.framework / absl.framework / grpc.framework / grpcpp.framework / openssl_grpc.framework". A dSYM is a debug-symbol file used to read crash reports. These five frameworks are Firebase's prebuilt binaries and ship without dSYMs. The warnings do not block the upload. Build 13's upload log had the same five missing dSYMs and Apple accepted the upload; this build has the same Firebase 12.6.0 frameworks. Ignore them and do not upload again. On future builds, leave **Upload your app's symbols** ticked; the warning only means crash reports from those Firebase frameworks may not show full function names.
 
 **Xcode ends here.** Do not archive or upload build 16 again. App Store Connect will reject a second upload with the same build number.
 
@@ -499,6 +500,7 @@ App Store Connect → version **2.0** page → **App Review Information**.
 | Xcode offers to change the version or build number at upload | "Manage version and build number" is on | Cancel; archive again; keep that option off; confirm Version 2.0 and Build 16 |
 | No Apple Distribution certificate | Xcode has not created it yet | Xcode → Settings → Accounts → team → **Manage Certificates…** → **+** → **Apple Distribution** |
 | Upload succeeded, but TestFlight says **Missing Compliance** | Apple needs the export answer | Open the build in TestFlight and answer **exempt encryption only** |
+| "Upload Symbols Failed" for FirebaseFirestoreInternal, absl, grpc, grpcpp or openssl_grpc (no dSYM) | Firebase's prebuilt frameworks ship without debug-symbol files | Non-blocking warning. Build 13's upload log had the same five missing dSYMs and Apple accepted it; this build has the same Firebase 12.6.0 frameworks. Ignore it; never re-upload build 16 to silence it |
 | TestFlight never shows 2.0 (16) | Processing is slow, or the upload failed | Wait 30–60 minutes; check email; confirm TestFlight shows only builds 13–15 so far. Do not re-upload 16 until you confirm 16 is not listed |
 | Sign in with Apple fails on build 16 | Firebase Apple provider is not saved | Finish Step 11 and test again |
 
