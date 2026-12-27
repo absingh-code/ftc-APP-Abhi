@@ -36,8 +36,8 @@ This guide is written for a first-time Xcode user. Each step says what to click,
 
 ## Before you start
 
-- **Mac:** macOS Tahoe **26.2 or newer** (Xcode 26.6 needs it). Apple silicon is recommended. Xcode 27 needs an Apple silicon Mac and macOS Tahoe 26.6 or newer.
-- **Xcode:** **26.6 or newer** (the version that built uploads 13–15). It is free in the Mac App Store. Free at least 30 GB of disk space (40 GB is safer).
+- **Mac:** macOS Tahoe **26.2 or newer** (Xcode 26.6 needs it). Apple silicon is recommended. On macOS 27, the App Store offers Xcode 27.x; it needs an Apple silicon Mac and macOS Tahoe 26.6 or newer. This project also builds on Xcode 27 (CI job `film-ipa`).
+- **Xcode:** **26.6 or newer**. Uploads 13–15 were built with Xcode 26.6. Install the current Xcode from the Mac App Store (on macOS 27 it is Xcode 27.x). It is free. Free at least 30 GB of disk space (40 GB is safer).
 - **Apple ID:** the one that owns the paid Apple Developer Program membership for team `63A8R325TS`, with the Account Holder or Admin role. Have the password and two-factor code ready.
 - **Hardware:** an iPhone or iPad with a cable (iOS/iPadOS 17 or later), and a password manager.
 - **Time:** about 30–45 minutes for the Mac part, then about 45 minutes of browser clicks while Apple processes the build, then about 45–60 minutes for the TestFlight part. Apple review usually takes **24–48 hours** after you submit.
@@ -56,10 +56,16 @@ Xcode work starts at Step 1 and **ends at Step 9**, when you see **"Upload succe
 4. Open **Xcode** once. If it asks to install additional components, click **Install** and enter your Mac password. If it asks to agree to the license, click **Agree**.
 5. Open **Terminal** (Applications → Utilities → Terminal; or press Cmd+Space and type "Terminal") and type:
    ```bash
+   xcode-select -p
    xcodebuild -version
    ```
-6. **You should see:** `Xcode 26.6` (or a newer number).
-7. **If it fails:** "Xcode requires a newer macOS" → update macOS first. The download stops → check internet and disk space, then resume it in App Store. `xcodebuild: command not found` → Xcode is not installed yet, or it is still downloading.
+6. **You should see:** `/Applications/Xcode.app/Contents/Developer` and `Xcode 26.6` (or a newer number, for example Xcode 27.3 on macOS 27).
+7. **If it fails:**
+   - `xcode-select: error: tool 'xcodebuild' requires Xcode, but active developer directory '/Library/Developer/CommandLineTools' is a command line tools instance` → only the small Command Line Tools are installed, not Xcode. Install Xcode from the App Store (item 3), open it once (item 4), then run the two commands again.
+   - `command not found` → Xcode is not installed yet, or it is still downloading.
+   - "Xcode requires a newer macOS" → update macOS first (item 2).
+   - Xcode is installed and opened, but `xcodebuild -version` still shows the Command Line Tools error → switch the active developer folder: `sudo xcode-select -s /Applications/Xcode.app/Contents/Developer`, type your Mac password (it does not show on screen), press Return, then run `xcodebuild -version` again.
+   - The download stops → check internet and disk space, then resume it in App Store.
 
 ## Step 2 — Install git, Homebrew and XcodeGen
 
@@ -177,8 +183,8 @@ Do this step only if Step 6 shows a profile or device error. Xcode needs one reg
 
 1. In the Organizer, select the `FTCTeamHub 2.0 (16)` archive.
 2. Click **Distribute App** (right side).
-3. Choose **App Store Connect** (Xcode 26 may label the choice **TestFlight & App Store** or similar with an App Store Connect / Upload option) → **Next**.
-4. Choose **Upload** (the button may say **Distribute** or **Next** depending on the Xcode 26 screen) → **Next**.
+3. Choose **App Store Connect** (Xcode 26 or 27 may label the choice **TestFlight & App Store** or similar with an App Store Connect / Upload option) → **Next**.
+4. Choose **Upload** (the button may say **Distribute** or **Next** depending on the Xcode 26 or 27 screen) → **Next**.
 5. On the options screen: tick **Upload your app's symbols**. Leave **Manage version and build number** **OFF** → **Next**.
 6. Choose **Automatically manage signing** → **Next**. Select the team ending in **(63A8R325TS)** → **Next**.
 7. On the review screen, check **Version `2.0`**, **Build `16`** and bundle ID `com.wildcircuits36611.teamhub` → click **Upload**.
@@ -479,6 +485,7 @@ App Store Connect → version **2.0** page → **App Review Information**.
 | What you see | What it means | What to do |
 |---|---|---|
 | Xcode will not install, or asks for a newer macOS | macOS is older than Tahoe 26.2 | Update macOS (System Settings → General → Software Update), then install Xcode 26.6 or newer |
+| `xcodebuild: requires Xcode, but active developer directory ... is a command line tools instance` | Only Command Line Tools are installed, or Xcode is not the active developer folder | Install Xcode from the App Store, open it once, then run `sudo xcode-select -s /Applications/Xcode.app/Contents/Developer` and check `xcodebuild -version` |
 | `brew: command not found` | Homebrew is not on your PATH | Run the two `echo` / `eval` lines Homebrew printed, open a new Terminal window, check `brew --version` |
 | `xcodegen: command not found` | XcodeGen is not installed | `brew install xcodegen` |
 | `Your team has no devices from which to generate a provisioning profile` | The team has no registered device, so Xcode cannot make a development profile | Plug in an iPhone/iPad, trust the Mac, select the device as the destination and click Run once (Step 7). Then select **Any iOS Device (arm64)** and archive |
