@@ -155,7 +155,7 @@ open FTCTeamHub.xcodeproj
 
 - **You should see:** Bundle Identifier `com.wildcircuits36611.teamhub`; the Team name (with or without the number in brackets); Signing Certificate "Apple Development"; the capability **Sign in with Apple** in the list; Version `2.0`; Build `16`. The red "requires a development team" message is gone.
 - **If it fails:** a yellow or red signing warning that says "Communication with Apple failed", "Your team has no devices from which to generate a provisioning profile", or "No profiles for 'com.wildcircuits36611.teamhub' were found" → click **Try Again** once. If it comes back, do Step 7, then return here. Xcode asks to change the Bundle Identifier → click **Cancel**; the bundle ID must stay `com.wildcircuits36611.teamhub`. Version or Build shows a different number → stop and check `git log --oneline -1`; do not archive with another number.
-- **Warnings you can ignore:** the yellow "Update to recommended settings" warning in the left sidebar, the yellow warning count in the top toolbar, and warnings under `mix-swift_Cmlx` (for example "Constexpr if is a C++17"). Do **not** click "Update to recommended settings" now. They do not stop the build.
+- **Warnings you can ignore:** the yellow "Update to recommended settings" warning in the left sidebar, the yellow warning count in the top toolbar, and warnings under `mix-swift_Cmlx` (for example "Constexpr if is a C++17"). Do **not** click "Update to recommended settings" now. If its sheet opens with **Cancel** and **Perform Changes**, click **Cancel**. They do not stop the build or the archive.
 
 ## Step 7 — Register an iPhone (only if Step 6 asked for a device or a provisioning profile)
 
@@ -173,7 +173,7 @@ Do this step only if Step 6 shows a profile or device error. Xcode needs one reg
 
 ## Step 8 — Archive
 
-1. Check the top toolbar: the destination must be **Any iOS Device (arm64)**.
+1. Check the top toolbar: the destination must be **Any iOS Device (arm64)**. Open **General** and confirm Version `2.0` and Build `16`. Open **Signing & Capabilities** and confirm the device and profile warnings are gone.
 2. In the menu bar choose **Product → Archive**. The build runs for 5–15 minutes.
 3. If Xcode asks to trust the pinned MLX package plugin, click **Trust & Enable**.
 4. When it finishes, the **Organizer** window opens on the **Archives** tab. (You can reopen it with **Window → Organizer**.)
@@ -187,7 +187,7 @@ Do this step only if Step 6 shows a profile or device error. Xcode needs one reg
 2. Click **Distribute App** (right side).
 3. Choose **App Store Connect** (Xcode 26 or 27 may label the choice **TestFlight & App Store** or similar with an App Store Connect / Upload option) → **Next**.
 4. Choose **Upload** (the button may say **Distribute** or **Next** depending on the Xcode 26 or 27 screen) → **Next**.
-5. On the options screen: tick **Upload your app's symbols**. Leave **Manage version and build number** **OFF** → **Next**.
+5. On the options screen: tick **Upload your app's symbols**. If **Manage version and build number** is ticked, untick it → **Next**.
 6. Choose **Automatically manage signing** → **Next**. Select the team ending in **(63A8R325TS)** → **Next**.
 7. On the review screen, check **Version `2.0`**, **Build `16`** and bundle ID `com.wildcircuits36611.teamhub` → click **Upload**.
 8. Wait 5–15 minutes while Xcode uploads.
@@ -494,6 +494,7 @@ App Store Connect → version **2.0** page → **App Review Information**.
 | No iPhone or iPad to plug in | Xcode cannot register a device | Manual signing: in Apple Developer → Certificates create an **Apple Distribution** certificate; in Profiles create an **App Store** profile for `com.wildcircuits36611.teamhub` (with Sign in with Apple). Then in Signing & Capabilities untick **Automatically manage signing**, choose that certificate and profile, and archive. Ask me if this happens |
 | Xcode asks to change the Bundle Identifier | Wrong target or wrong team | Click Cancel. The bundle ID must stay `com.wildcircuits36611.teamhub` |
 | Xcode asks to trust the MLX package plugin | The project uses the pinned MLX package | Click **Trust & Enable** |
+| "Update to recommended settings" sheet with Cancel and Perform Changes | Optional project-setting suggestion | Click **Cancel**. It is not needed; the build and archive work with the current settings. The yellow warning can stay; it does not block archive or upload |
 | `You already have a build with the same number` / "redundant binary" | Build 16 is already uploaded | Do not upload 16 again. Use 2.0 (16) in TestFlight. A new upload needs build 17 |
 | Xcode offers to change the version or build number at upload | "Manage version and build number" is on | Cancel; archive again; keep that option off; confirm Version 2.0 and Build 16 |
 | No Apple Distribution certificate | Xcode has not created it yet | Xcode → Settings → Accounts → team → **Manage Certificates…** → **+** → **Apple Distribution** |
