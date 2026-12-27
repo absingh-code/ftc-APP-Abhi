@@ -10,7 +10,7 @@ This is a draft for iOS / App Store Connect submission (iPhone, iPad, and Apple 
 | Platform | iOS only (do not tick macOS; the iPad app runs on Apple silicon Macs as Designed for iPad) |
 | Subtitle (30 characters max) | `Robotics team command center` |
 | Bundle ID | `com.wildcircuits36611.teamhub` |
-| Version / build | `2.0` (16) on `main`; build 2.0 (15) is the latest uploaded build; the next upload is build 16 (Actions run 6 or Xcode, one path only). See [`app-store-connect-listing.md`](app-store-connect-listing.md) |
+| Version / build | `2.0` (16) on `main`; build 2.0 (15) is the latest uploaded build; build 16 is archived and uploaded in Xcode on the Mac only (GitHub Actions is not used; do not start run 6). See [`publish-2.0-mac.md`](publish-2.0-mac.md) |
 | Primary category | Productivity |
 | Secondary category | Education (optional) |
 | Price | Free |
@@ -120,7 +120,7 @@ Use section 3 of the root [`APP_STORE_SUBMISSION_GUIDE.md`](../../APP_STORE_SUBM
 ## App Review information
 
 - Exact steps and the two demo accounts: [`app-store-connect-listing.md`](app-store-connect-listing.md) sections 6 and 7. Provide a working demo workspace and the credentials only in App Store Connect, never in this repository.
-- App Store Connect has one username/password pair under **Sign-In Information**: use the demo administrator (coordinator) account. Put the Viewer account and the workspace code in **Notes** (limit 4,000 bytes). The copy-paste block is in section 4 of the root [`APP_STORE_SUBMISSION_GUIDE.md`](../../APP_STORE_SUBMISSION_GUIDE.md) and in [`review-notes.md`](review-notes.md).
+- App Store Connect has one username/password pair under **Sign-In Information**: use the demo administrator (coordinator) account. Put the Viewer account and the workspace code in **Notes** (limit 4,000 bytes). The copy-paste block is in section 4 of the root [`APP_STORE_SUBMISSION_GUIDE.md`](../../APP_STORE_SUBMISSION_GUIDE.md); [`review-notes.md`](review-notes.md) is the detailed companion.
 - The reviewer must be able to open the seeded workspace, sign in as the Viewer to confirm finance is restricted, and access Delete Account.
 - Sign in with Apple must work in the signed build; attach the capability to the App ID and provisioning profile.
 - Local Assistant and the optional local model (~290 MB download; at least 5 GB RAM and 700 MB free) are optional and need a supported physical iPhone; core review flows must work without them.

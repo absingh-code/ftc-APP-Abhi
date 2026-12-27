@@ -4,7 +4,7 @@
 **Guide date:** December 24, 2026
 **App status:** 100% free. No subscriptions, in-app purchases, ads, or tracking. We do not sell personal information.
 
-This guide is the single checklist for the App Store Connect submission. It covers the bundled in-app legal documents and mailto contact, the App Privacy nutrition-label answers for the app code and bundled SDKs, and copy-pasteable App Review notes with demo-account guidance. It does not replace the signed build, App Store Connect record, or live device testing described in [`docs/app-store/submission-runbook.md`](docs/app-store/submission-runbook.md).
+This guide is the single checklist for the App Store Connect submission. It covers the bundled in-app legal documents and mailto contact, the App Privacy nutrition-label answers for the app code and bundled SDKs, and copy-pasteable App Review notes with demo-account guidance. It does not replace the signed build, App Store Connect record, or live device testing described in [`docs/app-store/submission-runbook.md`](docs/app-store/submission-runbook.md). For build 2.0 (16), the only build path is the Mac archive and upload in [`docs/app-store/publish-2.0-mac.md`](docs/app-store/publish-2.0-mac.md); GitHub Actions is not used.
 
 ---
 
@@ -31,7 +31,7 @@ The app does not open GitHub, Safari, or any web page for legal or support conte
 
 **App Store Connect URLs (separate from the app)**
 
-App Store Connect still requires a public HTTPS **Privacy Policy URL** and **Support URL**. The app never opens these URLs. Host `docs/app-store/privacy-policy.md` and `docs/app-store/support.md` on any public web host (for example a static site or GitHub Pages used only as a public web page) before submission, then paste those URLs only in App Store Connect → App Information. No app source edit or rebuild is needed to change those listing URLs. If the documents change, update both `Resources/legal-*.md` and the copies in `docs/app-store/`, then regenerate `release/app-source-manifest.2.0.txt` with `python scripts/static-audit.py --write-manifest` because the bundled Markdown files are in the app-target manifest.
+App Store Connect still requires a public HTTPS **Privacy Policy URL** and **Support URL**. The app never opens these URLs. Use the two public GitHub links (both returned HTTP 200 on 2026-12-24): the Privacy Policy URL goes on the **App Privacy** page; the Support URL goes on the **version** page. If App Information also shows a Privacy Policy URL field, paste the same link there. No app source edit or rebuild is needed to change those listing URLs. If the documents change, update both `Resources/legal-*.md` and the copies in `docs/app-store/`, then regenerate `release/app-source-manifest.2.0.txt` with `python scripts/static-audit.py --write-manifest` because the bundled Markdown files are in the app-target manifest.
 
 ---
 
@@ -39,7 +39,7 @@ App Store Connect still requires a public HTTPS **Privacy Policy URL** and **Sup
 
 The app ships the legal text inside the bundle as `Resources/legal-privacy-policy.md`, `Resources/legal-terms-of-use.md`, and `Resources/legal-support.md`. `Shared/LegalViews.swift` renders the Markdown locally in an in-app reader; no web view, browser, or GitHub link is used. Contact rows open Mail to `ftc36611@gmail.com`.
 
-The text below matches `docs/app-store/privacy-policy.md` and `docs/app-store/terms-of-use.md`. App Store Connect still requires a public HTTPS URL for the Privacy Policy and Support pages: host these copies on any public web host and paste those URLs only in App Store Connect. The app never opens them.
+The text below matches `docs/app-store/privacy-policy.md` and `docs/app-store/terms-of-use.md`. App Store Connect still requires a public HTTPS URL for the Privacy Policy and Support pages: paste the two public GitHub links in App Store Connect (Privacy Policy URL on the App Privacy page; Support URL on the version page). The app never opens them.
 
 # Privacy Policy — Team Hub
 
@@ -349,7 +349,7 @@ Do **not** add any of these unless you later add a feature and update `PrivacyIn
 
 ### Copy-paste review notes (App Review Information → Notes)
 
-Paste this block into **Notes** (limit **4,000 bytes**). With placeholders it is about 2,900 bytes. Replace `<admin-email>`, `<admin-password>`, `<viewer-email>`, `<viewer-password>` and `<workspace-code>` with the real values. App Store Connect has only one username/password pair, so put the administrator pair in **Sign-In Information** and keep the viewer account and workspace code in this Notes text. Apple's help says: "Details for additional accounts should be included in the Notes field."
+Paste this block into **Notes** (limit **4,000 bytes**). With placeholders it is about 3,200 bytes. Replace `<admin-email>`, `<admin-password>`, `<viewer-email>`, `<viewer-password>` and `<workspace-code>` with the real values. App Store Connect has only one username/password pair, so put the administrator pair in **Sign-In Information** and keep the viewer account and workspace code in this Notes text. Apple's help says: "Details for additional accounts should be included in the Notes field."
 
 ```text
 Team Hub (App Store name: FTC Workspace) is a free team workspace app for FIRST Tech Challenge teams. No ads, in-app purchases, subscriptions or tracking. It is an independent project, not affiliated with or endorsed by FIRST. FTCScout provides public FTC event and match data.
@@ -366,7 +366,7 @@ WHAT TO TEST
 4. Roles and finance: the administrator is a coordinator and sees Finance & Budget, Procurement and Message Reports in Hub. Sign out and sign in with the viewer account. If the workspace is not listed yet, open Join a Team, enter the workspace code, and tap Accept Invitation. The viewer has no Finance & Budget row; Operations Overview shows the restricted-finance notice and finance records cannot be read.
 5. Invites: Hub > Invite a Teammate creates an email-bound invitation. Roles are listed on single lines: Member, Scout, Viewer, Mentor, Coach. The app shows the invite link and code; it does not send email.
 6. Chat safety: Team Chat messages from another teammate have Report and Block. Coordinators can open Message Reports and remove a reported message. Team Chat > Blocked Teammates unblocks someone.
-7. Account deletion: Settings > Delete Account shows reauthentication and sole-administrator handoff. Use a disposable account, not the demo accounts.
+7. Account deletion: Hub > Settings > Delete Account. Use a fresh disposable account, not the demo accounts (for example, sign in with Sign in with Apple first to create one). A fresh account with no team shows reauthentication, Type DELETE to confirm, and Delete Account Permanently. An account that is the only administrator of a team with another active member also shows the Ownership handoff picker before deletion.
 8. Local Assistant (optional): a first-time AI Data Disclosure requires I Agree. Processing is on device (Apple Foundation Models, or an optional ~290 MB local model on supported physical iPhones; at least 5 GB RAM and 700 MB free). The app works fully without AI. Camera access is only for inventory QR scanning; frames stay on device.
 9. Offline: cached non-finance data reopens offline. Coordinator finance needs an online role check.
 
@@ -399,14 +399,14 @@ Never commit real credentials, passwords, verification links, `.p8` keys, or ser
 
 ## Final submission checklist
 
-- [ ] Host `docs/app-store/privacy-policy.md` and `docs/app-store/support.md` on a public HTTPS web host and enter those URLs only in App Store Connect (App Information and App Privacy). The app does not open these URLs.
+- [ ] Use the two public links that returned HTTP 200 on 2026-12-24 (exact URLs in [`docs/app-store/publish-2.0-mac.md`](docs/app-store/publish-2.0-mac.md) Step 10): Privacy Policy URL on the **App Privacy** page and Support URL on the **version** page. The app does not open these URLs.
 - [ ] Save the Firebase Apple provider fields in `wild-circuits-team-hub` (runbook step 4) and confirm Sign in with Apple works on build 2.0 (16) before submitting.
 - [ ] Run `python scripts/static-audit.py --write-manifest` after any app-target source change, then `python scripts/swift-sanity.py` and `python scripts/static-audit.py`; both must pass.
 - [ ] Confirm CI passes on the commit you submit (unit, UI, emulator, static audit, unsigned IPAs).
 - [x] Build and upload the signed 2.0 (13) archive with the four Apple secrets: run `51501641803` (run 3, commit `7323020`) uploaded it to App Store Connect on 2026-12-24; the downloaded IPA passes `verify-ipa.py --signed`.
 - [x] Uploaded builds **2.0 (14)** (run `51517258062`, commit `32f2b9d`) and **2.0 (15)** (run `51524324170`, commit `27fce07`); the build 15 IPA passes `verify-ipa.py --signed --version 2.0 --build 15`.
 - [x] Firestore security-pass rules deployed to `wild-circuits-team-hub` on 2026-12-24 15:02 UTC (ruleset `3e605f0f-a46e-4292-bbe6-b9152bbe0fda`, identical to `firebase/firestore.rules`).
-- [ ] Upload build **2.0 (16)** from `main` with the App Store signed release workflow run 6 (recommended) or an Xcode archive, not both; follow [`docs/app-store/app-store-connect-listing.md`](docs/app-store/app-store-connect-listing.md) and the TestFlight checklist in `docs/app-store/submission-runbook.md`.
+- [ ] Archive and upload build **2.0 (16)** from `main` in Xcode on the Mac only; follow [`docs/app-store/publish-2.0-mac.md`](docs/app-store/publish-2.0-mac.md). GitHub Actions is not used: do not start run 6, and never upload build 16 twice.
 - [x] Compare the bundled privacy manifests with Section 3: every `PrivacyInfo.xcprivacy` in the signed 2.0 (15) IPA was parsed on 2026-12-24 and the 12-type answers match. An Xcode Privacy Report on a local 2.0 (16) archive is an optional extra check.
 - [x] Re-run the **App Store screenshots** workflow after the login footer, Settings legal rows, and Team Access footer changes: run `51435711687` on commit `c3f9b09`, 10 PNGs per set, 30 PNGs reviewed.
 - [ ] Upload the refreshed ten-screen sets from `docs/app-store/screenshots/` (6.3-inch iPhone medium required, 13-inch iPad required, 6.9-inch iPhone optional).

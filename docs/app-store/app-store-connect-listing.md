@@ -6,13 +6,13 @@
 
 This file gives the exact answer for each remaining App Store Connect field for version 2.0: build upload, App Privacy, age rating, pricing, availability, App Review Information, and the two review demo accounts. Enter real credentials and contact details **only in App Store Connect**. Values in angle brackets are placeholders; never commit passwords, phone numbers or verification links to this repository.
 
-**Start here:** [`publish-2.0.md`](publish-2.0.md) is the single start-to-finish checklist from the current state to the live release. Use this page for the exact answer to each field.
+**Start here:** [`publish-2.0-mac.md`](publish-2.0-mac.md) is the beginner guide for the only path (archive and upload in Xcode on the Mac, then App Store Connect). [`publish-2.0.md`](publish-2.0.md) is the short step list. Use this page for the exact answer to each field.
 
 ## At a glance
 
 | Field | Exact answer | Section |
 |---|---|---|
-| Build | **2.0 (16)** from `main` (app source `8a8623a`; later docs-only commits do not change the app). Upload with the **App Store signed release** workflow, run 6 (recommended; if a queued job is cancelled with no steps, click **Re-run failed jobs**), or with an Xcode archive. Use one path only. | 1 |
+| Build | **2.0 (16)** from `main` (app source `8a8623a`; later docs-only commits do not change the app). Archive and upload in Xcode on the Mac only, per [`publish-2.0-mac.md`](publish-2.0-mac.md). **GitHub Actions is not used; do not start run 6.** | 1 |
 | App Privacy | **11 data types linked to the user + 1 type not linked**; **no tracking**; no ads. | 2 |
 | Age rating | Select **User-Generated Content** and **Messaging and Chat** only; calculated rating **9+**; choose **Override to Higher Age Rating → 13+** because the Terms of Use require users to be 13 or older. Do not choose Made for Kids. | 3 |
 | Pricing | **Free**. Tax category: keep the default **App Store software**. No in-app purchases, subscriptions or ads. | 4 |
@@ -23,27 +23,19 @@ This file gives the exact answer for each remaining App Store Connect field for 
 
 ---
 
-## 1. Build 2.0 (16) — use GitHub Actions (recommended)
+## 1. Build 2.0 (16) — archive and upload in Xcode on the Mac (only path)
 
-**Recommendation: upload build 2.0 (16) with the GitHub Actions workflow, not Xcode.** The **App Store signed release** workflow already built, signed, verified and uploaded builds 13, 14 and 15 with the same project and the same App Store Connect API key (all four Apple secrets are set). It needs no Mac, no local Xcode setup and no registered device. Run 6 builds **2.0 (16)** because the workflow uses `10 + run number`.
+**The GitHub Actions build route is not used for build 16. Do not start run 6, do not click Re-run failed jobs, and do not click Run workflow.** Run 6 never uploaded anything. **Apple rejects two uploads with the same build number.**
 
-Use Xcode on the Mac (Option B in [`submission-runbook.md`](submission-runbook.md#option-b--archive-and-upload-in-xcode-on-your-mac)) only if you prefer to archive locally. Xcode automatic signing can stop with `Your team has no devices from which to generate a provisioning profile` because the team has no registered device; the fix is to connect an iPhone or iPad by cable, trust the Mac, select the device and tap **Run** once, then archive again. The workflow has no such problem.
-
-**Do not use both paths.** App Store Connect rejects a second upload with the same build number. If **2.0 (16)** is already in TestFlight, skip this section.
-
-### Steps — GitHub Actions (Option A)
+Follow the beginner guide [`publish-2.0-mac.md`](publish-2.0-mac.md) Steps 1–9 for the Mac work: install Xcode 26.6 or newer on macOS Tahoe 26.2 or newer, install Homebrew and `xcodegen`, pull `main`, run `xcodegen generate`, sign in with the Apple ID for team `63A8R325TS`, choose scheme `FTCTeamHub`, enable **Automatically manage signing**, confirm version `2.0` and build `16`, and connect an iPhone to click **Run** once if Xcode asks for a provisioning profile.
 
 1. Open App Store Connect → **TestFlight** → iOS. If build **2.0 (16)** is already listed, skip to section 2. (Build 2.0 (15) is the latest uploaded build; do not submit it for version 2.0.)
-2. Open GitHub → **Actions** → **App Store signed release** → **Run workflow**.
-3. Select branch **`main`**. Keep **Upload the signed build to App Store Connect / TestFlight** checked. Leave **build number** blank (run 6 = `2.0 (16)`); you may also type `16`.
-4. Click **Run workflow** and wait 30–60 minutes.
-5. If the job is cancelled after about 15 minutes with **no steps**, click **Re-run failed jobs**. The build number stays 16. (Run 6 attempt 1 was cancelled in the queue with no steps on 2026-12-24, and a re-run was started. Earlier queued jobs were also cancelled; the upload runs succeeded on a retry. A new run would be run 7 = build 17 unless you type `16` in the build number box, so use **Re-run failed jobs** on run 6.)
-6. Confirm the run is green. Open artifact **`FTCTeamHub-app-store-6`** and check `release.txt` (uploaded to App Store Connect), `upload.log` (`Upload succeeded.`), `commit.txt` (equals `git rev-parse main` when you run the workflow; the app source is `8a8623a` plus any later docs-only commits) and `sha256.txt`.
-7. Wait 10–30 minutes, then open App Store Connect → **TestFlight** → iOS → **2.0 (16)**. If it shows **Missing Compliance**, answer the export question: the app uses only exempt encryption (`ITSAppUsesNonExemptEncryption = false` in `Info.plist`).
+2. In Xcode, set the destination to **Any iOS Device (arm64)** and choose **Product → Archive**.
+3. In the Organizer: **Distribute App → App Store Connect → Upload**. Keep **Upload your app's symbols** on. Leave **Manage version and build number** off. Choose **Automatically manage signing** and the team ending in `63A8R325TS`. Confirm version `2.0` and build `16`, then click **Upload**.
+4. Wait for **"Upload succeeded."** That is the end of the Xcode work. Do not archive or upload build 16 again.
+5. Wait 10–30 minutes, then open App Store Connect → **TestFlight** → iOS → **2.0 (16)**. If it shows **Missing Compliance**, answer the export question: the app uses only exempt encryption (`ITSAppUsesNonExemptEncryption = false` in `Info.plist`).
 
-### If you archive in Xcode instead (Option B)
-
-Follow the seven Xcode steps in [`submission-runbook.md`](submission-runbook.md#option-b--archive-and-upload-in-xcode-on-your-mac) (pull `main`, `xcodegen generate`, team `63A8R325TS`, scheme `FTCTeamHub`, destination **Any iOS Device (arm64)**, version `2.0` build `16`, **Product → Archive**, Organizer → **Distribute App → App Store Connect**, keep **Upload your app's symbols** on, leave **Manage version and build number** off, **Automatically manage signing**, **Upload**). If Archive fails for a missing provisioning profile, use the Actions workflow above. Do not run the workflow after a successful Xcode upload.
+If Xcode wants a device for a provisioning profile, connect an iPhone or iPad by cable, trust the Mac, select the device as the destination and click **Run** once. Then select **Any iOS Device (arm64)** and archive again. The beginner guide has a failure row for every common error.
 
 ---
 
@@ -194,7 +186,7 @@ App Store Connect → version **2.0** → **App Review Information** has three p
    - `<admin-email>` and `<admin-password>`: the coordinator account (same as Sign-In Information)
    - `<viewer-email>` and `<viewer-password>`: the Viewer account
    - `<workspace-code>`: the seeded workspace code
-3. Check the length: Notes accepts up to **4,000 bytes** (not just 4,000 characters). The block with placeholders is about 2,900 bytes, so typical emails, 12–16 character passwords and a short workspace code leave more than 900 bytes free. If it goes over, shorten the "WHY" phrases, not the account details or the account-requirement explanation.
+3. Check the length: Notes accepts up to **4,000 bytes** (not just 4,000 characters). The block with placeholders is about 3,200 bytes, so typical emails, 12–16 character passwords and a short workspace code leave more than 700 bytes free. If it goes over, shorten the "WHY" phrases, not the account details or the account-requirement explanation.
 4. Leave **Attachment** empty unless you want to add a screen recording.
 
 ### Other answers on the version page
@@ -283,16 +275,16 @@ Goal: two working **email/password** accounts and one seeded workspace. Reviewer
 
 ## 8. Final order and checklist
 
-Steps 1 and 2 are the remaining blockers outside App Store Connect. Finish them before you submit.
+The single step order is in [`publish-2.0-mac.md`](publish-2.0-mac.md) Parts 2–4. This section is a cross-reference to the exact answer for each item. Steps 1 and 2 are the remaining blockers outside App Store Connect. Finish them before you submit.
 
 1. **Hosted legal pages and Apple sign-in (blockers):** (a) use the two public links that already returned HTTP 200 on 2026-12-24: Privacy Policy URL `https://github.com/absingh-code/ftc-APP-Abhi/blob/main/docs/app-store/privacy-policy.md` and Support URL `https://github.com/absingh-code/ftc-APP-Abhi/blob/main/docs/app-store/support.md` (the app itself uses the bundled copies); (b) finish runbook step 4: save the Firebase Apple provider fields in `wild-circuits-team-hub` (Services ID, Team ID, Key ID, private key, return URL), then confirm **Sign in with Apple** works on build 2.0 (16). The review notes tell the reviewer that Apple sign-in is on the sign-in screen.
 2. **Demo accounts:** create and seed both accounts and the workspace (section 7), then rehearse them with the values you will submit.
-3. **Build 2.0 (16):** upload with GitHub Actions run 6 (section 1) or Xcode, not both. Confirm TestFlight shows **2.0 (16)** and answer **Missing Compliance** if shown (exempt encryption only).
+3. **Build 2.0 (16):** archive and upload in Xcode on the Mac only (section 1 and [`publish-2.0-mac.md`](publish-2.0-mac.md)). GitHub Actions is not used; do not start run 6. Confirm TestFlight shows **2.0 (16)** and answer **Missing Compliance** if shown (exempt encryption only).
 4. **Screenshots:** on the version 2.0 page, upload the ten images per set in filename order from `docs/app-store/screenshots/`: `iphone-medium/` (6.3-inch, required), `ipad/` (13-inch, required) and `iphone/` (6.9-inch, optional). Apple may show the sets in any order; assign each file to the matching display size.
-5. **App Information:** name `FTC Workspace`, subtitle `Robotics team command center`, primary category **Productivity** (secondary **Education** optional), copyright `© 2026 Aabheer Singh`, **Privacy Policy URL** and **Support URL** (the hosted copies from step 1). Do not tick macOS.
-6. **Version 2.0 metadata:** promotional text, description, keywords and support URL from [`app-store-listing.md`](app-store-listing.md); select build **2.0 (16)**; release option **Manually release this version**. If App Store Connect shows **What's New in This Version**, enter: `First public release of Team Hub 2.0: match-day tools, scouting, engineering notebook, team chat, robot readiness, parts catalog and coordinator-only finance. Free, with no ads or tracking.`
+5. **App Information:** name `FTC Workspace`, subtitle `Robotics team command center`, primary category **Productivity** (secondary **Education** optional), copyright `© 2026 Aabheer Singh`, **Support URL** (the hosted copy from step 1). Do not tick macOS. The Privacy Policy URL is entered on the App Privacy page (item 8). If App Information also shows a Privacy Policy URL field, paste the same link there.
+6. **Version 2.0 page:** if the sidebar under **iOS App** shows **1.0** (new records start at 1.0), rename it to **2.0** first with the version number edit control, or click **+** next to **iOS App** to create version `2.0`. Then add promotional text, description, keywords and support URL from [`app-store-listing.md`](app-store-listing.md); select build **2.0 (16)**; release option **Manually release this version**. A first version usually hides **What's New in This Version**; if it is shown, enter: `First public release of Team Hub 2.0: match-day tools, scouting, engineering notebook, team chat, robot readiness, parts catalog and coordinator-only finance. Free, with no ads or tracking.`
 7. **Age rating:** section 3 (calculated 9+, override to **13+**, not Made for Kids).
-8. **App Privacy:** section 2 (12 data types; 11 linked, 1 not linked; no tracking) → **Publish**.
+8. **App Privacy:** section 2 (12 data types; 11 linked, 1 not linked; no tracking; **Privacy Policy URL**) → **Publish**.
 9. **Pricing:** section 4 (Free).
 10. **Availability:** section 5 (All Countries or Regions; Public; Apple silicon Mac on; Apple Vision Pro off by deselecting **Make this app available on Apple Vision Pro** and saving).
 11. **App Review Information:** section 6 and the credentials from section 7 (admin in Sign-In Information; viewer + workspace code in Notes; Notes under 4,000 bytes; contact details filled in).

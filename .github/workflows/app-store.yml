@@ -1,3 +1,6 @@
+# NOT USED for build 2.0 (16). Archive and upload from the Mac instead:
+# docs/app-store/publish-2.0-mac.md. Do not run or re-run this workflow for
+# build 16; App Store Connect rejects a second upload with the same build number.
 name: App Store signed release
 
 on:

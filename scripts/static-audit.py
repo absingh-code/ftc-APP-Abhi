@@ -225,6 +225,7 @@ def main() -> int:
         "docs/app-store/review-notes.md", "docs/app-store/submission-runbook.md",
         "docs/app-store/app-store-connect-listing.md",
         "docs/app-store/publish-2.0.md",
+        "docs/app-store/publish-2.0-mac.md",
         "APP_STORE_SUBMISSION_GUIDE.md",
         "Shared/AppLinks.swift", "Shared/LegalViews.swift", "Shared/TeamRoles.swift", "Shared/AIPrivacy.swift",
         "Core/Data/PartsCatalog.swift", "Features/Operations/PartsCatalogView.swift",
@@ -827,15 +828,53 @@ def main() -> int:
                     "App Privacy", "Age rating", "Pricing", "Availability", "App Review Information",
                     "Create and seed the two review demo accounts", "Override to Higher Age Rating",
                     "All Countries or Regions", "App Store software", "Sign-in required", "4,000 bytes",
-                    "GitHub Actions"]))
+                    "GitHub Actions is not used", "publish-2.0-mac.md"]))
     publish_text = (store_docs / "publish-2.0.md").read_text(encoding="utf-8") \
         if (store_docs / "publish-2.0.md").is_file() else ""
-    audit.check("publish-2.0 checklist is the single start-to-finish path from build 16 to the live release",
+    audit.check("publish-2.0 start page points to the Mac-only guide and marks the Actions route not used",
                 all(marker in publish_text for marker in [
-                    "2.0 (16)", "Re-run failed jobs", "privacy-policy.md", "support.md",
-                    "Sign in with Apple", "Create a Team", "App Privacy", "Override to Higher Age Rating",
-                    "4,000 bytes", "Submit to App Review", "Release This Version",
-                    "Make this app available on Apple Vision Pro", "Sign-In Information", "TestFlight"]))
+                    "2.0 (16)", "publish-2.0-mac.md", "GitHub Actions build route is not used",
+                    "Do not start run 6", "Do not upload build 16 twice", "24–48 hours",
+                    "Release This Version", "Review Admin", "Review Viewer"]))
+    mac_guide_text = (store_docs / "publish-2.0-mac.md").read_text(encoding="utf-8") \
+        if (store_docs / "publish-2.0-mac.md").is_file() else ""
+    audit.check("Mac beginner guide has all four parts, the Xcode boundary and per-step failure fixes",
+                all(marker in mac_guide_text for marker in [
+                    "# Part 1 — On the Mac in Xcode", "# Part 2 — In App Store Connect",
+                    "# Part 3 — On iPhone and iPad with TestFlight", "# Part 4 — Submit, wait, release",
+                    "Xcode ends here", "Step 9 — Upload to App Store Connect",
+                    "Step 24 — Release after approval",
+                    "absingh-code/ftc-APP-Abhi", "63A8R325TS", "FTCTeamHub", "2.0 (16)",
+                    "com.wildcircuits36611.teamhub", "macOS Tahoe", "Xcode 26.6", "xcodegen generate",
+                    "brew install xcodegen", "Any iOS Device (arm64)", "Automatically manage signing",
+                    "Xcode → Settings…", "Accounts", "Sign in with Apple", "Product → Archive",
+                    "Distribute App", "App Store Connect", "Upload succeeded.", "24–48 hours",
+                    "GitHub Actions build route is **not used**", "Re-run failed jobs",
+                    "two uploads with the same build number", "Do not start GitHub Actions run 6",
+                    "Privacy Policy URL", "wild-circuits-team-hub", "Override to Higher Age Rating",
+                    "Make this app available on Apple Vision Pro", "Release This Version",
+                    "Delete Account Permanently"])
+                and mac_guide_text.count("If it fails:") >= 12
+                and mac_guide_text.count("You should see:") >= 10)
+    audit.check("Mac beginner guide defines each term in plain words for a first-time Xcode user",
+                all(marker in mac_guide_text for marker in [
+                    "| **Xcode** |", "| **certificate** |", "| **provisioning profile** |",
+                    "| **archive** |", "| **upload** |", "| **TestFlight** |",
+                    "| **App Store Connect** |", "| **App Review** |", "| **bundle ID** |",
+                    "| **XcodeGen** |", "| **Homebrew**"]))
+    audit.check("GitHub Actions build route is marked not used and gives no runnable steps",
+                all(marker in runbook_text for marker in [
+                    "NOT USED for build 16", "publish-2.0-mac.md", "Do not start run 6"])
+                and "Click **Run workflow** and wait" not in runbook_text
+                and "You can now trigger **App Store signed release**" not in runbook_text
+                and "Open GitHub → **Actions** → **App Store signed release** → **Run workflow**" not in runbook_text
+                and "FTCTeamHub-app-store-6" not in runbook_text
+                and all(marker in listing_text for marker in [
+                    "GitHub Actions is not used", "do not start run 6", "publish-2.0-mac.md"])
+                and all(marker in guide_text for marker in [
+                    "GitHub Actions is not used", "publish-2.0-mac.md"])
+                and all(marker in app_store_workflow for marker in [
+                    "NOT USED for build 2.0 (16)", "publish-2.0-mac.md"]))
     audit.check("review notes block fits App Store Connect's 4,000-byte limit and puts the second demo account in Notes",
                 notes_fence >= 0 and notes_close > notes_fence and 0 < notes_bytes <= 4000
                 and all(token in notes_block for token in ["<admin-email>", "<admin-password>", "<viewer-email>", "<viewer-password>", "<workspace-code>"])
