@@ -852,6 +852,7 @@ def main() -> int:
                     "Update to recommended settings", "Communication with Apple failed", "mix-swift_Cmlx",
                     "Register Device", "Personal Team", "Membership details", "Perform Changes",
                     "Upload Symbols Failed", "dSYM", "FirebaseFirestoreInternal", "Uploaded to Apple",
+                    "copy-paste plain text", "no asterisks or backticks", "2026 Aabheer Singh", "Apple adds the ©",
                     "Distribute App", "App Store Connect", "Upload succeeded.", "24–48 hours",
                     "GitHub Actions build route is **not used**", "Re-run failed jobs",
                     "two uploads with the same build number", "Do not start GitHub Actions run 6",
@@ -879,6 +880,20 @@ def main() -> int:
                     "GitHub Actions is not used", "publish-2.0-mac.md"])
                 and all(marker in app_store_workflow for marker in [
                     "NOT USED for build 2.0 (16)", "publish-2.0-mac.md"]))
+    app_listing_text = (store_docs / "app-store-listing.md").read_text(encoding="utf-8") \
+        if (store_docs / "app-store-listing.md").is_file() else ""
+    desc_start = app_listing_text.find("## Description (copy-paste plain text)")
+    desc_fence = app_listing_text.find("```text", desc_start) if desc_start >= 0 else -1
+    desc_close = app_listing_text.find("\n```", desc_fence + 7) if desc_fence >= 0 else -1
+    desc_block = (app_listing_text[desc_fence + 7:desc_close].strip("\n")
+                  if desc_fence >= 0 and desc_close > desc_fence else "")
+    audit.check("App Store description has a plain-text copy block with no Markdown and fits 4,000 characters",
+                desc_start >= 0 and 0 < len(desc_block) <= 4000
+                and "**" not in desc_block and "`" not in desc_block
+                and all(marker in desc_block for marker in [
+                    "Match day and scouting", "Team collaboration", "Operations for coordinators",
+                    "made and created by Aabheer Singh", "not affiliated with", "FTCScout"]),
+                f"{len(desc_block)} characters")
     audit.check("review notes block fits App Store Connect's 4,000-byte limit and puts the second demo account in Notes",
                 notes_fence >= 0 and notes_close > notes_fence and 0 < notes_bytes <= 4000
                 and all(token in notes_block for token in ["<admin-email>", "<admin-password>", "<viewer-email>", "<viewer-password>", "<workspace-code>"])

@@ -252,9 +252,8 @@ App Store Connect → **Apps** → **FTC Workspace** → **App Information**.
 | Primary category | **Productivity** |
 | Secondary category | **Education** (optional) |
 | Content rights | The app shows public FTC event, match and team data from FTCScout (credited in the app and description). Answer that the app uses third-party content and that you have the rights you need. |
-| Copyright | `© 2026 Aabheer Singh` |
 
-Platform stays **iOS only**. Do not tick macOS. If several platforms show, leave only iOS. The record values should read: primary language **English (U.S.)**, bundle ID `com.wildcircuits36611.teamhub`, SKU `wildcircuits-teamhub-2`.
+Platform stays **iOS only**. Do not tick macOS. If several platforms show, leave only iOS. The record values should read: primary language **English (U.S.)**, bundle ID `com.wildcircuits36611.teamhub`, SKU `wildcircuits-teamhub-2`. Do not look for Copyright or Support URL here. Both are on the version 2.0 page (Step 13).
 
 - **You should see:** your values after you click **Save**.
 - **If it fails:** a greyed-out Bundle ID or SKU is normal (Apple does not let you edit them after creation). Category will not save → pick from the list and save again.
@@ -269,14 +268,15 @@ Open **Apps → FTC Workspace**. In the left sidebar under **iOS App**, look at 
 Copy the text from `docs/app-store/app-store-listing.md`:
 
 - **Promotional text:** `Match-day briefings, scouting, engineering records, team chat, robot readiness and coordinator-only finance in one native workspace for FTC teams.`
-- **Description:** the full description in `app-store-listing.md`. Paste it exactly. Keep the closing "not affiliated with FIRST" paragraph and the creator credit.
+- **Description:** open `docs/app-store/app-store-listing.md` (on the Mac: `open -e ~/ftc-APP-Abhi/docs/app-store/app-store-listing.md`) → section **Description (copy-paste plain text)**. Copy from `Team Hub gives a FIRST Tech Challenge team...` down to `...verify official results with FIRST.` Do not copy the fence lines (the lines with three backticks). Paste the text into the Description field. It has no asterisks or backticks, because App Store Connect shows plain text only. Keep the closing "not affiliated with FIRST" paragraph and the creator credit.
 - **Keywords:** `FTC,robotics,team,scouting,engineering,notebook,workspace,budget,inventory,competition`
 - **Support URL:** the Support link from Step 10. **Marketing URL:** leave blank.
 - **Build:** click **Select a build** (or **+** next to Build) → choose **2.0 (16)** → **Done**. If 2.0 (16) is not listed yet, wait — it shows 10–30 minutes after the upload. Come back and pick it. Do not choose 2.0 (15).
 - **What's New in This Version** (shown only if present): `First public release of Team Hub 2.0: match-day tools, scouting, engineering notebook, team chat, robot readiness, parts catalog and coordinator-only finance. Free, with no ads or tracking.`
+- **Copyright:** `2026 Aabheer Singh`. Apple adds the © symbol itself, so do not type ©.
 - **Release option:** **Manually release this version**.
 
-- **You should see:** the version title **2.0**, the Build section shows **2.0 (16)**, and the release option shows **Manually release this version**.
+- **You should see:** the version title **2.0**, the Build section shows **2.0 (16)**, the copyright shows **2026 Aabheer Singh**, and the release option shows **Manually release this version**.
 - **If it fails:** 2.0 (16) is still missing after 30–60 minutes → open **TestFlight → iOS** and check the build status in Step 18. If TestFlight says **Missing Compliance**, answer the export question: **exempt encryption only** (the app sets `ITSAppUsesNonExemptEncryption = false`). If the build shows another status, ask me.
 - **Why:** selecting build 16 ties the listing to the checked build. Manual release lets you publish at a time you choose after Apple approves.
 
