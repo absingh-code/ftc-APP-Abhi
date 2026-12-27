@@ -186,7 +186,7 @@ App Store Connect → version **2.0** → **App Review Information** has three p
    - `<admin-email>` and `<admin-password>`: the coordinator account (same as Sign-In Information)
    - `<viewer-email>` and `<viewer-password>`: the Viewer account
    - `<workspace-code>`: the seeded workspace code
-3. Check the length: Notes accepts up to **4,000 bytes** (not just 4,000 characters). The block with placeholders is about 3,200 bytes, so typical emails, 12–16 character passwords and a short workspace code leave more than 700 bytes free. If it goes over, shorten the "WHY" phrases, not the account details or the account-requirement explanation.
+3. Check the length: Notes accepts up to **4,000 bytes** (not just 4,000 characters). The block with placeholders is about 3,200 bytes, so typical emails, 12–16 character passwords and a short workspace code leave more than 700 bytes free. If it goes over, shorten the longer "WHAT TO TEST" lines (for example items 7 and 8), not the account rows or the "Account required" explanation.
 4. Leave **Attachment** empty unless you want to add a screen recording.
 
 ### Other answers on the version page
@@ -289,4 +289,4 @@ The single step order is in [`publish-2.0-mac.md`](publish-2.0-mac.md) Parts 2�
 10. **Availability:** section 5 (All Countries or Regions; Public; Apple silicon Mac on; Apple Vision Pro off by deselecting **Make this app available on Apple Vision Pro** and saving).
 11. **App Review Information:** section 6 and the credentials from section 7 (admin in Sign-In Information; viewer + workspace code in Notes; Notes under 4,000 bytes; contact details filled in).
 12. **Export compliance:** exempt encryption only.
-13. **Submit:** App Store Connect → version 2.0 → **Add for Review** → **Submit to App Review**. After approval, release the version manually.
+13. **Submit:** App Store Connect → version 2.0 → **Add for Review** (status **Ready for Review**) → click **Submit for Review** in the **Draft Submission** panel → status **Waiting for Review**, then **In Review**. After approval the status is **Pending Developer Release**: click **Release This Version** → confirm → **Processing for Distribution** (the app usually appears on the App Store within 24 hours).

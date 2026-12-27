@@ -858,7 +858,9 @@ def main() -> int:
                     "two uploads with the same build number", "Do not start GitHub Actions run 6",
                     "Privacy Policy URL", "wild-circuits-team-hub", "Override to Higher Age Rating",
                     "Make this app available on Apple Vision Pro", "Release This Version",
-                    "Delete Account Permanently"])
+                    "Delete Account Permanently", "Add Builds", "WHAT TO TEST", "Ready for Review",
+                    "Draft Submission", "Submit for Review", "Pending Developer Release",
+                    "Processing for Distribution"])
                 and mac_guide_text.count("If it fails:") >= 12
                 and mac_guide_text.count("You should see:") >= 10)
     audit.check("Mac beginner guide defines each term in plain words for a first-time Xcode user",

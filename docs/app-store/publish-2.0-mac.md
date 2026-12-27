@@ -368,12 +368,12 @@ Do these steps when TestFlight shows **2.0 (16)** as ready (about 10–30 minute
 ## Step 18 — Confirm build 2.0 (16) in TestFlight
 
 1. App Store Connect → **TestFlight → iOS**. Look for **2.0 (16)**.
-2. If it says **Missing Compliance**, open the build and answer the export question: **exempt encryption only**.
-3. Add yourself as an internal tester: **Internal Testing** → **+** → create a group → add your Apple ID → enable build **2.0 (16)** for the group. (Internal testers do not need Beta App Review.)
+2. If it says **Missing Compliance**, click **Manage** beside the build and answer the export question: **exempt encryption only** (the app uses only HTTPS/TLS; `ITSAppUsesNonExemptEncryption = false` is in the app).
+3. Add yourself as an internal tester: **Internal Testing** → **+** → name the group (for example `Reviewers`) → **Create** → **Invite Testers** (or **Add Testers**) → tick your own name → **Add** → **Add Builds** → select **2.0 (16)** → **Next** → type a short **What to Test** (for example `Reviewer demo workspace. Check roles, chat report and finance limits.`) → **Add**. (Internal testers do not need Beta App Review.)
 4. On the iPhone and the iPad: install **TestFlight** from the App Store, accept the invite, then install **FTC Workspace 2.0 (16)**.
 
-- **You should see:** the app opens, and **Hub → Settings → About Team Hub** shows version **2.0**, build **16**.
-- **If it fails:** still "Processing" after 1 hour → check your email for a message from Apple. If an older build is installed, let TestFlight update it or delete the old app first. No invite email → confirm your email is in the internal group.
+- **You should see:** the app opens, and **Hub → Settings → About Team Hub** shows version **2.0**, build **16**. Because the version 2.0 page already lists build **2.0 (16)**, Apple finished processing it.
+- **If it fails:** still "Processing" after 1 hour → check your email for a message from Apple. If an older build is installed, let TestFlight update it or delete the old app first. No invite email → confirm your email is in the internal group. 2.0 (16) not in the list → confirm you clicked **Add Builds** for the group.
 
 ## Step 19 — Create the Review Admin account and seed the demo workspace (20 min)
 
@@ -420,13 +420,13 @@ App Store Connect → version **2.0** page → **App Review Information**.
 5. **Attachment:** leave empty. **Export compliance:** exempt encryption only (HTTPS/TLS). `ITSAppUsesNonExemptEncryption = false` is in the app.
 
 - **You should see:** the Sign-In Information shows the admin email, and no `<...>` placeholders remain in Notes.
-- **If it fails:** "Notes is too long" → shorten words in the "WHY" lines; never remove the account details or the account-requirement paragraph. Keep both demo accounts and the workspace active until review finishes, and do not change their passwords.
+- **If it fails:** "Notes is too long" → shorten the longer "WHAT TO TEST" lines (for example item 7 and item 8). Never remove the account rows or the "Account required" paragraph. Keep both demo accounts and the workspace active until review finishes, and do not change their passwords.
 - **Why:** the reviewer signs in with these exact values. Most "could not sign in" rejections come from a wrong password, a wrong viewer email, or a missing workspace code in Notes.
 
 ## Step 22 — Rehearse on build 16 (15 min)
 
 1. On the iPhone and the iPad: open TestFlight → **FTC Workspace 2.0 (16)**. Open **Hub → Settings → About Team Hub**: it must show version **2.0**, build **16**.
-2. Sign in with **Sign in with Apple** (from Step 11), with Google, and with email. Use an account you can delete afterward for Apple and Google — not the demo admin.
+2. Tap **Sign in with Apple** (enabled in Step 11), then Google, then email. Use a spare account you can delete afterward for Apple and Google — not the demo admin.
 3. Sign in with the exact values in **Sign-In Information** (`Review Admin`). Check: no verification screen, the workspace opens, **Finance & Budget** shows the $120 sample expense.
 4. Sign in with the Viewer values. Check: the workspace is listed, finance is restricted, **Save** is disabled in a task editor, and **Report** and **Block** show on the admin's chat message.
 5. Test **Settings → Delete Account** with a spare account you create yourself. **Do not delete the demo accounts.**
@@ -444,16 +444,17 @@ App Store Connect → version **2.0** page → **App Review Information**.
 ## Step 23 — Submit for App Review
 
 1. Open the version **2.0** page in App Store Connect. Check that no section shows a missing-item warning: screenshots, build **2.0 (16)**, age rating, App Privacy (Published), pricing, availability, export compliance, App Review Information.
-2. Click **Add for Review**, then **Submit to App Review**.
-3. **You should see:** the version status changes to **Waiting for Review**, and Apple sends a confirmation email. **Apple review usually takes 24–48 hours** after you submit, sometimes longer.
-4. **If Submit is grey:** a missing item is listed at the top of the page; open each item and fill it. If it says export compliance is missing, answer "exempt encryption only".
-5. **If Apple asks a question or rejects:** reply the same day in the **Resolution Center**. Give short facts and exact steps. Do not upload a new build unless Apple asks or the app itself needs a fix. Keep both demo accounts active and do not change their passwords while the review is open.
+2. Click **Add for Review** (top right). If a dialog asks what to include, select version **2.0** and confirm. The status becomes **Ready for Review**. The app is not sent yet.
+3. Open the **Draft Submission** panel (bottom right of the page) and click **Submit for Review**.
+4. **You should see:** the version status changes to **Waiting for Review**, then **In Review** when Apple starts. Apple sends a confirmation email. **Apple review usually takes 24–48 hours** after you submit, sometimes longer.
+5. **If Submit is grey:** a missing item is listed at the top of the page; open each item and fill it. If it says export compliance is missing, answer "exempt encryption only".
+6. **If Apple asks a question or rejects:** reply the same day in the **Resolution Center**. Give short facts and exact steps. Do not upload a new build unless Apple asks or the app itself needs a fix. Keep both demo accounts active and do not change their passwords while the review is open.
 
 ## Step 24 — Release after approval
 
 1. Watch your email and App Store Connect → **Resolution Center** every day.
-2. When Apple approves: the version waits because you chose **Manually release this version**. Click **Release This Version**.
-3. **You should see:** the app status changes to "Ready for Sale" (or "Processing for App Store"). The app usually appears on the App Store within 1–24 hours.
+2. When Apple approves: the version status is **Pending Developer Release**, because you chose **Manually release this version**. Click **Release This Version** and confirm.
+3. **You should see:** the status changes to **Processing for Distribution**. The app usually appears on the App Store within 24 hours.
 
 ---
 
