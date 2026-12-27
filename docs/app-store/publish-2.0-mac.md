@@ -140,8 +140,8 @@ open FTCTeamHub.xcodeproj
 2. Open the **Accounts** tab → click **+** (bottom-left) → **Apple ID** → **Continue**.
 3. Sign in with the Apple ID that owns the paid Apple Developer Program membership. Finish two-factor authentication.
 
-- **You should see:** the account in the list, with the team and team ID `63A8R325TS`. The team name may show a person's name (for example "Vivek Kadam"); that is fine. The role should say Account Holder or Admin.
-- **If it fails:** "Unable to sign in" → check your Apple ID password and two-factor code. The team code is missing or differs → you signed in with the wrong Apple ID. Sign in with the account that enrolled in the Apple Developer Program.
+- **You should see:** the account in the list, and a team whose role says Account Holder or Admin. The team may show as a person's name (for example "Vivek Kadam", the name on the Apple Distribution certificate from builds 13–15). Step 6 shows how to pick the right name and check Team ID `63A8R325TS`.
+- **If it fails:** "Unable to sign in" → check your Apple ID password and two-factor code. No team appears, or the role is not Account Holder or Admin → you signed in with the wrong Apple ID. Sign in with the account that enrolled in the Apple Developer Program. To check the team ID, open developer.apple.com/account → **Membership details**.
 
 ## Step 6 — Set the scheme, automatic signing, team and capabilities
 
@@ -150,10 +150,10 @@ open FTCTeamHub.xcodeproj
 3. In the middle pane, under **TARGETS**, select **FTCTeamHub** (not PROJECT).
 4. Open the **Signing & Capabilities** tab.
 5. Tick **Automatically manage signing**.
-6. In the **Team** menu, choose the team that ends in **(63A8R325TS)**.
+6. In the **Team** menu, choose your paid team. Xcode may show it by **name only** (for example "Vivek Kadam"; some versions add the Team ID in brackets — both are fine). Pick the name that matches the **Team Name** (or **Entity Name**) on developer.apple.com/account → **Membership details**; the Team ID there must be `63A8R325TS`. Do **not** choose "Personal Team": that is the free team and it cannot sign this app.
 7. Open the **General** tab.
 
-- **You should see:** Bundle Identifier `com.wildcircuits36611.teamhub`; Signing Certificate "Apple Development"; the capability **Sign in with Apple** in the list; Version `2.0`; Build `16`. The red "requires a development team" message is gone.
+- **You should see:** Bundle Identifier `com.wildcircuits36611.teamhub`; the Team name (with or without the number in brackets); Signing Certificate "Apple Development"; the capability **Sign in with Apple** in the list; Version `2.0`; Build `16`. The red "requires a development team" message is gone.
 - **If it fails:** a yellow or red signing warning that says "Communication with Apple failed", "Your team has no devices from which to generate a provisioning profile", or "No profiles for 'com.wildcircuits36611.teamhub' were found" → click **Try Again** once. If it comes back, do Step 7, then return here. Xcode asks to change the Bundle Identifier → click **Cancel**; the bundle ID must stay `com.wildcircuits36611.teamhub`. Version or Build shows a different number → stop and check `git log --oneline -1`; do not archive with another number.
 - **Warnings you can ignore:** the yellow "Update to recommended settings" warning in the left sidebar, the yellow warning count in the top toolbar, and warnings under `mix-swift_Cmlx` (for example "Constexpr if is a C++17"). Do **not** click "Update to recommended settings" now. They do not stop the build.
 
